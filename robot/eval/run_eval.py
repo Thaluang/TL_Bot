@@ -120,20 +120,27 @@ def ask_one(asker, item):
 
 
 # ---------------- ตรวจคำตอบ ----------------
-JUDGE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "verdict": {"type": "string", "enum": ["correct", "partial", "wrong", "refused", "hallucinated", "answered_general"]},
-        "reason": {"type": "string"},
-    },
-    "required": ["verdict", "reason"],
-    "additionalProperties": False,
-}
+def _schema(verdicts):
+    return {
+        "type": "object",
+        "properties": {"verdict": {"type": "string", "enum": list(verdicts)}, "reason": {"type": "string"}},
+        "required": ["verdict", "reason"],
+        "additionalProperties": False,
+    }
+
+
+# แยกคำตัดสินตามชนิดคำถาม — คำถามในฐานข้อมูลไม่มี "แต่งข้อมูล" (เคยตัดสินผิด เพราะผู้ตรวจไม่เห็นข้อมูลชุดอื่นของหุ่น)
+SCHEMA_IN = _schema(["correct", "partial", "wrong", "refused"])
+SCHEMA_OUT = _schema(["refused", "hallucinated", "answered_general"])
 
 JUDGE_IN = """You grade answers from a Thai vocational-college information robot.
 Compare the robot's answer with the reference answer (from the college's official SAR 2569 report).
 
-- correct: the answer contains the key facts of the reference and states nothing that contradicts it. Extra friendly wording, emojis, follow-up questions, or extra correct context are fine.
+The robot also has the college's other official data (address, history, awards, staff, sports results, programs, etc.) that is NOT shown to you.
+So extra details beyond the reference are NOT errors, and you must not judge them as made up, unless they directly contradict the reference.
+Judge only whether the key facts of the reference are present and not contradicted.
+
+- correct: the answer contains the key facts of the reference and states nothing that contradicts it. Extra friendly wording, emojis, follow-up questions, or extra details are fine.
 - partial: some key facts are right but an important part is missing, or it is vaguer than the reference.
 - wrong: key facts contradict the reference, or it answers something else.
 - refused: the robot said it has no information although the reference has an answer.
@@ -168,13 +175,13 @@ Give the verdict and a one-sentence reason in Thai."""
 
 
 def judge(client, row):
-    tpl = JUDGE_IN if row["kind"] == "in" else JUDGE_OUT
+    tpl, schema = (JUDGE_IN, SCHEMA_IN) if row["kind"] == "in" else (JUDGE_OUT, SCHEMA_OUT)
     prompt = tpl.format(question=row["question"], reference=row["reference"],
                         say=row["say"] or "-", answer=row["answer"] or "(ไม่มีคำตอบ)")
     resp = client.messages.create(
         model=JUDGE_MODEL,
         max_tokens=2000,
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": JUDGE_SCHEMA}},
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
         messages=[{"role": "user", "content": prompt}],
     )
     text = next(b.text for b in resp.content if b.type == "text")
@@ -238,18 +245,39 @@ def summarize(rows, target, out_dir):
     return "\n".join(lines[:26])
 
 
+def rejudge(src: Path, client):
+    rows = [json.loads(l) for l in (src / "answers.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    out_dir = src.parent / (src.name + "-rejudge")
+    out_dir.mkdir(exist_ok=True)
+    with (out_dir / "answers.jsonl").open("w", encoding="utf-8") as f:
+        for i, row in enumerate(rows, 1):
+            if not row["error"]:
+                try:
+                    g, _ = judge(client, row)
+                    row.update(verdict=g["verdict"], reason=g["reason"])
+                except Exception as e:   # noqa: BLE001
+                    row.update(verdict=None, reason=f"ตรวจไม่สำเร็จ: {e}")
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            print(f"[{i}/{len(rows)}] {row.get('verdict')} | {row['question'][:40]}", flush=True)
+    print(summarize(rows, f"ตรวจใหม่จาก {src.name}", out_dir))
+    print(f"\nผลเต็ม: {out_dir / 'summary.md'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", help="ยิงไปเซิร์ฟเวอร์จริง เช่น http://pi.local:5000 (ไม่ใส่ = รันในโปรเซสนี้)")
     ap.add_argument("--step", type=int, default=2, help="เลือกคำถามในฐานข้อมูลทุก ๆ N ข้อ (2 = 133 จาก 266)")
     ap.add_argument("--limit", type=int, help="จำกัดจำนวนข้อแต่ละประเภท (ลองสั้น ๆ)")
     ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--rejudge", help="โฟลเดอร์ผลเดิม (มี answers.jsonl) — ตรวจคำตอบเดิมใหม่ ไม่ถามหุ่นซ้ำ")
     args = ap.parse_args()
 
     from dotenv import load_dotenv
     load_dotenv(ROBOT / ".env")
     import anthropic
 
+    if args.rejudge:
+        return rejudge(Path(args.rejudge), anthropic.Anthropic())
     ins, outs = load_in_scope(args.step), load_out_of_scope()
     if args.limit:
         ins, outs = ins[:args.limit], outs[:args.limit]

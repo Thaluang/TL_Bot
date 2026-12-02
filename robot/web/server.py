@@ -1044,6 +1044,10 @@ def main():
         print("⚠  " + problem)
         print("!" * 70)
     port = config.WEB_PORT
+    if getattr(config, "CAMERA_GREET", False):   # กล้องทักทาย — เริ่มตอนเปิดเซิร์ฟเวอร์จริงเท่านั้น (เทสต์ import ไม่เปิดกล้อง)
+        from presence import CameraWatcher
+        CameraWatcher(request_greet, index=config.CAMERA_INDEX, min_frac=config.CAMERA_FACE_MIN_FRAC,
+                      empty_seconds=config.CAMERA_EMPTY_SECONDS, log=lambda m: print(m, flush=True)).start()
     print(f"เปิดหุ่นที่  http://127.0.0.1:{port}/screen  และ  /face")
     if config.WEB_HOST == "0.0.0.0":
         for ip in lan_ips():

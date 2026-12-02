@@ -574,8 +574,10 @@ async function ask(question, opts = {}) {
   }
 }
 
-// ---- ทักทาย: แขนโบก (เซิร์ฟเวอร์) + หน้าหุ่นยิ้ม (state greeting) + พูดคำทักทาย ----
-// ทักเมื่อไม่มีใครแตะจอนานเกิน GREET_IDLE_MS แล้วมีคนแตะครั้งแรก หรือเมื่อเซนเซอร์ส่ง "greet" มาทาง /events
+// ---- ทักทาย: หน้าหุ่นยิ้ม (state greeting) + พูดคำทักทาย (+ แขนโบก ที่เซิร์ฟเวอร์) ----
+// กล้องเห็นคนเดินมา → เซิร์ฟเวอร์ส่ง "greet" ทาง /events → ทักเต็ม (โบกแขนด้วย)
+// ไม่มีใครแตะจอนานเกิน GREET_IDLE_MS แล้วมีคนแตะครั้งแรก → พูดทักอย่างเดียว ไม่ขยับแขน
+// (กล้องเพิ่งทักไป = lastActive ใหม่ → แตะตามมาไม่ทักซ้ำ)
 const GREET_IDLE_MS = 60 * 1000;   // ให้ตรงกับ GREET_IDLE_SECONDS ใน config.py
 const GREET_MIN_MS = 3000;         // หน้ายิ้มค้างอย่างน้อยเท่ากับเวลาแขนโบก
 let lastActive = -Infinity;        // เปิดเครื่องมา คนแรกที่แตะได้รับการทักเลย
@@ -584,11 +586,11 @@ let greeting = null;               // Promise ระหว่างกำลั�
 // เตรียมเสียงคำทักทายไว้ตั้งแต่เปิดจอ (เซิร์ฟเวอร์เก็บไฟล์ไว้ ครั้งต่อไปได้ทันที)
 setTimeout(() => warmTts(T.th.greet, "th"), 2000);
 
-function greet() {
+function greet(withArm = true) {
   if (PREVIEW || greeting || busy() || listening) return;
   lastActive = Date.now();
   setState("greeting");
-  fetch("/greet", { method: "POST" }).catch(() => {});
+  if (withArm) fetch("/greet", { method: "POST" }).catch(() => {});
   const spoken = new Promise((res) => speak(t().greet, lang, res));
   const minTime = new Promise((res) => setTimeout(res, GREET_MIN_MS));
   greeting = Promise.all([spoken, minTime]).then(() => {
@@ -603,7 +605,7 @@ function onActivity(e) {
   if (e && e.target.closest && e.target.closest('[data-action="newChat"]')) return;
   // แตะคลิปหน้ารอ ("แตะจอเพื่อถามหุ่นยนต์") = มีคนมาใหม่ → โบกทักเสมอ
   // (ดักแบบ capture จึงทำงานก่อน stopAttract — attractOn ยังเป็น true ตอนนี้)
-  if (quiet || attractOn) greet();
+  if (quiet || attractOn) greet(false);   // แตะจอ: พูดทักอย่างเดียว (แขนโบกเฉพาะตอนกล้องเห็นคน)
 }
 document.addEventListener("pointerdown", onActivity, true);
 document.addEventListener("keydown", onActivity, true);
@@ -1056,7 +1058,12 @@ applyLang(lang);   // ตั้งภาษา + ส่งสถานะ idle �
 const evtSrc = PREVIEW ? {} : new EventSource("/events");
 evtSrc.onmessage = (e) => {
   if (e.data === "mic-start" && !listening && !busy()) { stopAttract(); closeTour(); onActivity(); toggleMic(); }
-  if (e.data === "greet") { stopAttract(); greet(); }   // เซนเซอร์เจอคนเดินมา
+  if (e.data === "greet") {   // กล้องเห็นคนเดินมา → ทักพร้อมโบกแขน
+    stopAttract();
+    // กำลังพูดทักจากการแตะจออยู่ (แตะพร้อมเดินเข้ามา) → โบกแขนตามอย่างเดียว ไม่พูดซ้ำ
+    if (greeting && !PREVIEW) fetch("/greet", { method: "POST" }).catch(() => {});
+    else greet(true);
+  }
 };
 
 // ---- โหมดรอ: ไม่มีใครใช้นาน → เปิดวิดีโอวนเต็มจอ, แตะจอ/เซนเซอร์เจอคน → กลับหน้าถามตอบ (เริ่มคุยใหม่) ----

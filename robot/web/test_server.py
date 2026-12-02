@@ -517,10 +517,10 @@ def test_screen_greets_as_male_tantawan():
 
 
 def test_tapping_attract_video_always_greets():
-    """แตะคลิปหน้ารอ ("แตะจอเพื่อถามหุ่นยนต์") → แขนโบกทักทุกครั้ง ไม่ต้องรอครบเวลาเงียบ"""
+    """แตะคลิปหน้ารอ ("แตะจอเพื่อถามหุ่นยนต์") → พูดทักทุกครั้ง ไม่ต้องรอครบเวลาเงียบ (แขนโบกเฉพาะตอนกล้องเห็นคน)"""
     c = make_client()
     js = c.get("/static/screen.js").data.decode("utf-8")
-    assert "if (quiet || attractOn) greet();" in js
+    assert "if (quiet || attractOn) greet(false);" in js
 
 
 # ---- สถิติ: เก็บคำถาม + ให้ดาว ----

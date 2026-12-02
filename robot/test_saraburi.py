@@ -141,3 +141,23 @@ def test_ayutthaya_section_loaded():
     ay = data["เที่ยวอยุธยา"]
     assert list(ay) == ["ที่เที่ยวอยุธยา", "วัดอยุธยา", "ที่พักอยุธยา", "ร้านอาหารอยุธยา"]
     assert all(e.get("จังหวัด") == "พระนครศรีอยุธยา" for items in ay.values() for e in items)
+
+
+def test_college_heavy_sections_only_when_relevant():
+    """ก้อนใหญ่ของข้อมูลวิทยาลัย (สมุดโทรศัพท์ กรรมการประกวด รายชื่อ ผอ.) แนบเฉพาะคำถามที่เกี่ยว — prompt เล็กลง ตอบเร็วขึ้น"""
+    from database import load_college_data
+    cd = load_college_data()
+    off = format_all_data(cd, {}, sar_text="", question="ระบบทวิภาคีคืออะไร")
+    assert "สมุดโทรศัพท์และบุคลากร" in off and "ไม่ได้แนบมา" in off
+    assert "อุบลวัตร" not in off
+    assert "อุบลวัตร" in format_all_data(cd, {}, sar_text="", question="ผอ.วิทยาลัยเทคนิคลพบุรีคือใคร")
+    assert "อุบลวัตร" in format_all_data(cd, {}, sar_text="", question="นายประสงค์ อุบลวัตร เป็นใคร")   # ชื่อคนในก้อน
+    assert len(off) < len(format_all_data(cd, {}, sar_text="")) / 2
+
+
+def test_saraburi_lists_collapse_when_off_topic():
+    data = load_saraburi_data()
+    off = format_all_data({}, data, sar_text="", question="สมัครเรียนยังไง")
+    trip = format_all_data({}, data, sar_text="", question="สระบุรีมีที่เที่ยวที่ไหนบ้าง")
+    assert len(off) < len(trip)
+    assert "น้ำตกเจ็ดสาวน้อย" in off   # ชื่อยังอยู่ AI ยังรู้ว่ามีที่นี้

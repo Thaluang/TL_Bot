@@ -1,4 +1,6 @@
 import json
+import re
+from functools import lru_cache
 from pathlib import Path
 
 import config
@@ -20,7 +22,8 @@ def load_saraburi_data() -> dict:
 
 
 def format_for_prompt(data: dict) -> str:
-    return json.dumps(data, ensure_ascii=False, indent=2)
+    # ไม่เว้นย่อหน้า — ช่องว่างย่อหน้าใน JSON ก้อนใหญ่กิน token เปล่า ๆ (AI อ่านแบบนี้ได้เหมือนกัน)
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
 def _without_photos(data):
@@ -40,7 +43,7 @@ def load_sar_text() -> str:
 
 def format_all_data(college_data: dict, saraburi_data: dict, sar_text: str = None, question: str = None) -> str:
     """รวมข้อมูลทั้งหมดให้ AI — ถ้าให้ question มา จะแนบ SAR เฉพาะส่วนที่เกี่ยวกับคำถาม (ตอบเร็วขึ้นมาก)"""
-    parts = ["ข้อมูลวิทยาลัย:\n" + format_for_prompt(college_data)]
+    parts = ["ข้อมูลวิทยาลัย:\n" + format_for_prompt(_focus_college(college_data, question))]
     sar = load_sar_text() if sar_text is None else sar_text
     if sar and question:
         import retrieval
@@ -58,7 +61,15 @@ _TOPICS = {
     "stay": ("ที่พัก", "พัก", "โรงแรม", "รีสอร์", "โฮม", "เกสต์", "โฮสเทล", "ค้างคืน", "นอน", "hotel", "resort", "stay"),
     "food": ("กิน", "อาหาร", "ร้าน", "ก๋วยเตี๋ยว", "หิว", "อร่อย", "ขนม", "กุ้ง", "เมนู", "food", "eat", "restaurant"),
     "trip": ("เที่ยว", "วัด", "ไหว้", "ทำบุญ", "พระ", "น้ำตก", "ถ้ำ", "ธรรมชาติ", "พิพิธภัณฑ์", "ตลาด", "สวน", "วัง",
-             "travel", "visit", "temple", "trip"),
+             "travel", "visit", "temple", "trip", "place", "sight"),
+    "souvenir": ("ของฝาก", "otop", "โอทอป", "ของขึ้นชื่อ", "สินค้า", "ของดี", "souvenir", "gift"),
+    "cafe": ("คาเฟ่", "กาแฟ", "ชา", "เครื่องดื่ม", "นั่งชิล", "cafe", "café", "coffee", "drink"),
+    "market": ("ตลาด", "ช้อป", "ซื้อของ", "market", "shop"),
+}
+# ส่วนอื่นของข้อมูลจังหวัด → หัวข้อ (ย่อเหลือชื่อเมื่อคำถามไม่เกี่ยว — ส่วนที่ไม่อยู่ในนี้และใน _DETAILED ส่งเต็มเสมอ)
+_SECTION_TOPIC = {
+    "ท่องเที่ยวสระบุรี": "trip", "OTOP_สระบุรี": "souvenir", "ที่พักใกล้วิทยาลัย": "stay",
+    "ร้านอาหารใกล้วิทยาลัย": "food", "คาเฟ่แนะนำ": "cafe", "ตลาดใกล้วิทยาลัย": "market",
 }
 _DETAILED = {   # (ส่วน, หมวด) → หัวข้อ
     ("ที่พักใกล้วิทยาลัย", "ทั่วจังหวัดสระบุรี"): "stay",
@@ -95,8 +106,52 @@ def _focus(data: dict, question) -> dict:
             continue
         out[sec] = {}
         for cat, items in cats.items():
-            topic = _DETAILED.get((sec, cat))
+            topic = _DETAILED.get((sec, cat)) or _SECTION_TOPIC.get(sec)
             if topic and topic not in want and isinstance(items, list):
-                items = [e if _named_in(e, q) else _brief(e) for e in items]
+                items = [e if not isinstance(e, dict) or _named_in(e, q) else _brief(e) for e in items]
             out[sec][cat] = items
+    return out
+
+
+# ---- ข้อมูลวิทยาลัย: ก้อนใหญ่ที่ใช้ตอบเฉพาะบางคำถาม ----
+# ส่งเต็มเมื่อคำถามมีคำในรายการ หรือมีชื่อคน/ชื่อวิทยาลัยที่อยู่ในก้อนนั้น — ไม่งั้นแทนด้วยบรรทัดเดียวบอกว่ามีข้อมูลเรื่องนี้
+# (เดิมส่งทุกก้อนทุกคำถาม ~67,000 ตัวอักษร ทำให้ AI อ่านนานและเปลือง)
+_COLLEGE_HEAVY = {
+    "คณะกรรมการประกวดสิ่งประดิษฐ์ของคนรุ่นใหม่ 2569": ("กรรมการ", "สิ่งประดิษฐ์", "ประกวด", "คนรุ่นใหม่", "คำสั่ง"),
+    "ผลงานที่ส่งประกวดสิ่งประดิษฐ์ของคนรุ่นใหม่ 2569 ระดับจังหวัดสระบุรี":
+        ("สิ่งประดิษฐ์", "ประกวด", "นวัตกรรม", "คนรุ่นใหม่", "concept", "ผลงาน", "invention"),
+    "สมุดโทรศัพท์และบุคลากร": ("เบอร์", "โทร", "ติดต่อ", "ภายใน", "ครู", "อาจารย์", "บุคลากร", "แผนก", "หัวหน้า",
+                               "เจ้าหน้าที่", "phone", "call", "contact", "teacher", "staff"),
+    "ผู้อำนวยการวิทยาลัยในจังหวัดสระบุรี": ("ผอ", "ผู้อำนวยการ", "ผู้บริหาร", "director"),
+    "ผู้อำนวยการวิทยาลัยอาชีวศึกษาภาคกลาง": ("ผอ", "ผู้อำนวยการ", "ผู้บริหาร", "director"),
+}
+_PERSON = re.compile(r"(?:นางสาว|นาย|นาง|ว่าที่ร้อยตรี|ว่าที่ ร\.ต\.|ดร\.)\s*([^\s\"'(),:]{2,})\s+([^\s\"'(),:]{2,})")
+_COLLEGE_NAME = re.compile(r"วิทยาลัย([^\s\"'(),:]{3,})")
+
+
+@lru_cache(maxsize=16)
+def _keys_of(text: str) -> frozenset:
+    """ชื่อต้น นามสกุล และชื่อวิทยาลัย (ไม่มีคำว่าวิทยาลัย) ที่อยู่ในก้อนข้อมูล — ใช้ดูว่าคำถามพูดถึงคนในก้อนนี้ไหม"""
+    keys = set()
+    for a, b in _PERSON.findall(text):
+        keys.update((a, b))
+    keys.update(_COLLEGE_NAME.findall(text))
+    return frozenset(k for k in keys if len(k) >= 3)
+
+
+def _focus_college(data: dict, question) -> dict:
+    if not question or not isinstance(data, dict):
+        return data
+    q = question.lower()
+    out = {}
+    for k, v in data.items():
+        words = _COLLEGE_HEAVY.get(k)
+        if words is None or any(w in q for w in words):
+            out[k] = v
+            continue
+        text = json.dumps(v, ensure_ascii=False)
+        if any(key in question for key in _keys_of(text)):
+            out[k] = v
+        else:
+            out[k] = "(มีข้อมูลเรื่องนี้ แต่ไม่เกี่ยวกับคำถามนี้จึงไม่ได้แนบมา)"
     return out

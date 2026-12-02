@@ -314,13 +314,14 @@ def ask_stream():
         stats.log_question(question, lang)
     state["value"] = "thinking"
     image = "/static/map.jpg" if wants_map(question) else None
+    fresh = request.headers.get("X-Eval") == "1"   # สคริปต์วัดผล: ถาม AI จริงทุกครั้ง ไม่ใช้/ไม่เก็บคำตอบที่จำไว้
 
     def generate():
         line = lambda obj: json.dumps(obj, ensure_ascii=False) + "\n"   # noqa: E731
         pieces, raw = [], []   # pieces = ที่โชว์บนจอ / raw = ทั้งหมดที่ AI ส่งมา (รวมบรรทัด [พูด]) ไว้จำตอบซ้ำ
         t0 = time.monotonic()
         try:
-            cached = answers.get(question, lang)
+            cached = None if fresh else answers.get(question, lang)
             offline_now = not cached and _net["level"] == "down"   # จอเพิ่งเห็นว่าไม่มีเน็ต → ไม่ต้องรอ AI ล้มก่อน
             if offline_now:
                 source = replay_pieces(offline.answer(question, lang))
@@ -341,7 +342,7 @@ def ask_stream():
                 pieces.append(piece)
                 yield line({"t": piece})
             state["value"] = "answering"
-            if not cached and not offline_now:
+            if not cached and not offline_now and not fresh:
                 answers.put(question, lang, "".join(raw))   # ตอบครบแล้วค่อยจำ (ขาดกลางทางไม่จำ)
             # หารูปจากคำตอบที่ต่อครบแล้ว (ชื่อสถานที่อาจถูกตัดคร่อมสองท่อน)
             photos = [] if image else answer_photos(question, "".join(pieces), lang)

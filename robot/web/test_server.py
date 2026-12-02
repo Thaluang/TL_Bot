@@ -1337,3 +1337,18 @@ def test_ask_falls_back_to_offline_bank(monkeypatch):
     monkeypatch.setattr(server, "ask_ai", down)
     d = make_client().post("/ask", json={"question": "ผอ.ชื่ออะไร"}).get_json()
     assert "เฉลิมชนม์" in d["say"] + d["answer"]
+
+
+def test_eval_requests_skip_answer_cache(monkeypatch):
+    """วัดผลซ้ำต้องถาม AI จริงทุกครั้ง — ไม่ใช้และไม่เก็บคำตอบที่จำไว้"""
+    calls = []
+
+    def fake(q, c_, s, lang="th"):
+        calls.append(q)
+        yield "[พูด] ตอบ\nตอบเต็ม"
+    set_valid_key(monkeypatch)
+    monkeypatch.setattr(server, "ask_ai_stream", fake)
+    c = make_client()
+    for _ in range(2):
+        c.post("/ask/stream", json={"question": "สาขาพิเศษ"}, headers={"X-Eval": "1"}).get_data()
+    assert len(calls) == 2 and server.answers.get("สาขาพิเศษ", "th") is None

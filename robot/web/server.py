@@ -25,6 +25,7 @@ from ai import ask_ai, ask_ai_stream, is_quota_error, speak_wav, transcribe     
 from wayfinding import wants_map                               # noqa: E402
 from places import photos_for, menu_tree                       # noqa: E402
 import directors                                               # noqa: E402
+import offline                                                 # noqa: E402
 import portrait_systems                                        # noqa: E402
 import json                                                    # noqa: E402
 import queue                                                   # noqa: E402
@@ -254,8 +255,13 @@ def ask():
     try:
         answer = answers.get(question, lang)
         if answer is None:
-            answer = ask_ai(question, college_data, saraburi_data, lang=lang)   # สมองเดิม — กฎกันตอบมั่วอยู่ในนี้
-            answers.put(question, lang, answer)
+            try:
+                answer = ask_ai(question, college_data, saraburi_data, lang=lang)   # สมองเดิม — กฎกันตอบมั่วอยู่ในนี้
+                answers.put(question, lang, answer)
+            except Exception as e:
+                if not offline.is_offline_error(e):
+                    raise
+                answer = offline.answer(question, lang)   # เน็ตล่ม → ตอบจากคลังคำถามในเครื่อง (ไม่จำไว้)
         state["value"] = "answering"
         say, answer = strip_spoken(answer)
         result = {"answer": answer, "photos": []}
@@ -315,11 +321,15 @@ def ask_stream():
         t0 = time.monotonic()
         try:
             cached = answers.get(question, lang)
-            source = replay_pieces(cached) if cached else ask_ai_stream(question, college_data, saraburi_data, lang=lang)
+            offline_now = not cached and _net["level"] == "down"   # จอเพิ่งเห็นว่าไม่มีเน็ต → ไม่ต้องรอ AI ล้มก่อน
+            if offline_now:
+                source = replay_pieces(offline.answer(question, lang))
+            else:
+                source = replay_pieces(cached) if cached else ask_ai_stream(question, college_data, saraburi_data, lang=lang)
 
             def tap(src):
                 for piece in src:
-                    if not raw and not cached:
+                    if not raw and not cached and not offline_now:
                         note_ai_latency(time.monotonic() - t0)   # ป้ายเน็ตช้า/เน็ตดี บนจอ
                     raw.append(piece)
                     yield piece
@@ -331,14 +341,21 @@ def ask_stream():
                 pieces.append(piece)
                 yield line({"t": piece})
             state["value"] = "answering"
-            if not cached:
+            if not cached and not offline_now:
                 answers.put(question, lang, "".join(raw))   # ตอบครบแล้วค่อยจำ (ขาดกลางทางไม่จำ)
             # หารูปจากคำตอบที่ต่อครบแล้ว (ชื่อสถานที่อาจถูกตัดคร่อมสองท่อน)
             photos = [] if image else answer_photos(question, "".join(pieces), lang)
             yield line({"done": True, "image": image, "photos": photos})
         except Exception as e:
-            state["value"] = "error"
             print(f"[ask/stream] {e}")   # ข้อความเต็มไว้ดูในหน้าต่างเซิร์ฟเวอร์
+            if not raw and offline.is_offline_error(e):
+                # ต่อ AI ไม่ได้ก่อนได้สักคำ → ตอบจากคลังคำถามในเครื่องแทน (โหมดออฟไลน์)
+                state["value"] = "answering"
+                for kind, piece in split_spoken([offline.answer(question, lang)]):
+                    yield line({"say": piece} if kind == "say" else {"t": piece})
+                yield line({"done": True, "image": image, "photos": [], "offline": True})
+                return
+            state["value"] = "error"
             yield line({"error": friendly_error(e, lang)})
 
     return Response(generate(), mimetype="application/x-ndjson",

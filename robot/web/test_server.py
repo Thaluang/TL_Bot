@@ -1289,3 +1289,51 @@ def test_ask_stream_sends_say_line_separately_and_caches_it(monkeypatch):
         assert rows[0] == {"say": "มีสาขาเดียวครับ"}
         assert "".join(r.get("t", "") for r in rows) == "สาขายานยนต์ไฟฟ้าครับ"
     assert len(calls) == 1
+
+
+# ---- โหมดออฟไลน์: ต่อ AI ไม่ได้ → ตอบจากคลังคำถามในเครื่อง ----
+class APIConnectionError(Exception):
+    pass
+
+
+def test_ask_stream_falls_back_to_offline_bank(monkeypatch):
+    def down(q, c_, s, lang="th"):
+        raise APIConnectionError("Connection error.")
+        yield ""
+    set_valid_key(monkeypatch)
+    monkeypatch.setattr(server, "ask_ai_stream", down)
+    monkeypatch.setattr(server, "wants_map", lambda q: False)
+    body = make_client().post("/ask/stream", json={"question": "วิทยาลัยชื่อเต็มว่าอะไร"}).get_data(as_text=True)
+    rows = [_json.loads(l) for l in body.splitlines() if l.strip()]
+    assert rows[0] == {"say": "วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์"}
+    assert rows[-1]["done"] and rows[-1]["offline"] is True
+    assert not any("error" in r for r in rows)
+    assert server.answers.get("วิทยาลัยชื่อเต็มว่าอะไร", "th") is None   # คำตอบออฟไลน์ไม่จำ
+
+
+def test_ask_stream_skips_ai_when_net_known_down(monkeypatch):
+    calls = []
+    set_valid_key(monkeypatch)
+    monkeypatch.setattr(server, "ask_ai_stream", lambda *a, **k: calls.append(1) or iter(["x"]))
+    monkeypatch.setitem(server._net, "level", "down")
+    body = make_client().post("/ask/stream", json={"question": "เบอร์โทรวิทยาลัย"}).get_data(as_text=True)
+    assert "0-3628-1295" in body and calls == []
+
+
+def test_ask_stream_other_errors_still_reported(monkeypatch):
+    def quota(q, c_, s, lang="th"):
+        raise RuntimeError("429 RESOURCE_EXHAUSTED")
+        yield ""
+    set_valid_key(monkeypatch)
+    monkeypatch.setattr(server, "ask_ai_stream", quota)
+    body = make_client().post("/ask/stream", json={"question": "ทดสอบ"}).get_data(as_text=True)
+    assert '"error"' in body
+
+
+def test_ask_falls_back_to_offline_bank(monkeypatch):
+    def down(q, c_, s, lang="th"):
+        raise APIConnectionError("Connection error.")
+    set_valid_key(monkeypatch)
+    monkeypatch.setattr(server, "ask_ai", down)
+    d = make_client().post("/ask", json={"question": "ผอ.ชื่ออะไร"}).get_json()
+    assert "เฉลิมชนม์" in d["say"] + d["answer"]

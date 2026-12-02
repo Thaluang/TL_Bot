@@ -106,3 +106,14 @@ def test_tantawan_history_and_invention_entries_reach_ai_prompt():
     prompt = format_all_data(data, {}, sar_text="")
     for text in ("ที่มาของชื่อ", "ABU อาชีวศึกษา ครั้งที่ 32", "IV-PING", "ระบบวินิจฉัยโรคใบข้าวด้วยปัญญาประดิษฐ์"):
         assert text in prompt
+
+
+def test_staff_directory_reaches_prompt_only_when_relevant():
+    """ทำเนียบบุคลากร 122 คน: ถามเรื่องครู/แผนก/ชื่อคน ได้รายชื่อ, ถามเรื่องอื่นไม่แนบ (prompt ไม่บวม)"""
+    data = load_college_data()
+    st = data["บุคลากรวิทยาลัย (ทำเนียบ 122 คน)"]
+    assert sum(len(v) for v in st["รายชื่อ"].values()) == 122 == st["สรุปจำนวน"]["ทั้งหมด"]
+    assert len(st["รายชื่อ"]["หัวหน้าแผนกวิชา"]) == 15 and len(st["รายชื่อ"]["เจ้าหน้าที่"]) == 33
+    assert "ยุทธพล โสวัตร์" in format_all_data(data, {}, sar_text="", question="หัวหน้าแผนกช่างยนต์คือใคร")
+    assert "ยุทธพล โสวัตร์" in format_all_data(data, {}, sar_text="", question="นายยุทธพล โสวัตร์ สอนอะไร")
+    assert "ยุทธพล โสวัตร์" not in format_all_data(data, {}, sar_text="", question="สมัครเรียนยังไง")

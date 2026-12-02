@@ -89,7 +89,8 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 echo "จอ: ${OUTS:-0}"
-"$BROWSER" $FLAGS --class=tlbot-screen --user-data-dir=/dev/shm/kiosk-screen "$URL/screen" &
+# --kiosk-printing: ปุ่มพิมพ์ในเว็บ (เช่น เกียรติบัตรระบบคนดี) ส่งเข้าเครื่องพิมพ์ค่าเริ่มต้นเลย ไม่ขึ้นหน้าต่างตั้งค่าพิมพ์
+"$BROWSER" $FLAGS --kiosk-printing --class=tlbot-screen --user-data-dir=/dev/shm/kiosk-screen "$URL/screen" &
 if [ "${OUTS:-1}" -ge 2 ]; then
   sleep 3
   "$BROWSER" $FLAGS --class=tlbot-face --user-data-dir=/dev/shm/kiosk-face "$URL/face" &

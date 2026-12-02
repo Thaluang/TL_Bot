@@ -98,12 +98,13 @@ def test_systems_endpoint_marks_embed(monkeypatch):
     ps.clear_cache()
     rows = make_client().get("/pv/systems").get_json()
     by = {r["key"]: r for r in rows}
-    assert set(by) == {"admit", "mis", "sch", "room"}
+    assert set(by) == {"admit", "mis", "sch", "dee", "room"}
     assert by["mis"]["url"] == blocked and by["mis"]["embed"] is False
     assert by["admit"]["embed"] is True
     assert by["admit"]["url"] == "https://tctatc.github.io/thaluang-admission/"
     assert by["sch"]["url"] == "https://thaluangcementhaianusorn.github.io/scholarship-system/"
     assert by["room"]["url"] == "https://tctatc.github.io/nasakorn-thaluang-room-booking2/#/"
+    assert by["dee"]["url"] == "https://thaluangcementhaianusorn.github.io/TLDee/#/"
 
 
 def test_systems_endpoint_fetch_error_means_qr(monkeypatch):
@@ -277,3 +278,13 @@ def test_screen_v_boots_without_preview(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
     assert 'data-pv-ready="1"' in out, out[-800:]
+
+
+def test_tldee_qr_login_wired_to_scanner():
+    """บัตร QR ระบบคนดี (ลิงก์ .../TLDee/#/q/<id>/<sig>) สแกนที่หุ่น → เปิดระบบเข้าบัญชีนั้น; ปิดหน้า → #/out ออกจากระบบ"""
+    js = (Path(__file__).resolve().parent / "static" / "screen.js").read_text(encoding="utf-8")
+    dee = next(s for s in ps.SYSTEMS if s["key"] == "dee")
+    assert f'base: "{dee["url"].split("#")[0]}"' in js      # ที่อยู่เดียวกับปุ่ม 5
+    assert 'out: "#/out"' in js and "openLoginQr(code)" in js
+    sh = (Path(__file__).resolve().parent.parent / "pi" / "start.sh").read_text(encoding="utf-8")
+    assert "--kiosk-printing --class=tlbot-screen" in sh   # ปุ่มพิมพ์เกียรติบัตรออกเครื่องพิมพ์เลย

@@ -1,5 +1,5 @@
 """
-ระบบภายนอกของวิทยาลัยที่ปุ่ม 2–5 บนจอแนวตั้งเปิด (screen_v.html / portrait.js อ่านจาก GET /pv/systems)
+ระบบภายนอกของวิทยาลัยที่ปุ่ม 2–5 + ปุ่มจองห้องประชุมแถบล่าง บนจอแนวตั้งเปิด (screen_v.html / portrait.js อ่านจาก GET /pv/systems)
 
 แต่ละเว็บอาจห้ามเปิดซ้อนในหน้าอื่น (X-Frame-Options / CSP frame-ancestors) — ถ้าห้าม จอต้องขึ้น QR ให้สแกน
 แทนการเปิด iframe ที่จะกลายเป็นจอว่าง เซิร์ฟเวอร์จึงเช็กหัวข้อตอบกลับของแต่ละเว็บให้ (จำผลไว้ CACHE_SECONDS)
@@ -17,8 +17,11 @@ SYSTEMS = [
      "url": "https://tl-mis.vercel.app/login", "color": "#16924a", "icon": "i-users"},
     {"key": "sch", "title": "TL Scholarship", "sub": "ระบบบริหารจัดการและสรุปผลทุนการศึกษา",
      "url": "https://thaluangcementhaianusorn.github.io/scholarship-system/", "color": "#6b3fd1", "icon": "i-award"},
+    {"key": "dee", "title": "TLDee ระบบคนดี", "sub": "จัดเก็บผลงานผู้เรียนด้านคุณธรรม จริยธรรม และจิตอาสา",
+     "url": "https://thaluangcementhaianusorn.github.io/TLDee/#/", "color": "#0a8fb0", "icon": "i-heart"},
+    # จองห้องประชุม: ปุ่มแถบล่าง (.quick) ของหน้าแรก ไม่ใช่ปุ่มใหญ่ 2–5 แล้ว
     {"key": "room", "title": "ระบบจองห้องประชุม", "sub": "จองห้อง ส่งคำขอ และอนุมัติ ครบในที่เดียว",
-     "url": "https://tctatc.github.io/nasakorn-thaluang-room-booking2/#/", "color": "#0a8fb0", "icon": "i-board"},
+     "url": "https://tctatc.github.io/nasakorn-thaluang-room-booking2/#/", "color": "#3d4f7a", "icon": "i-board"},
 ]
 CACHE_SECONDS = 10 * 60
 RETRY_SECONDS = 60

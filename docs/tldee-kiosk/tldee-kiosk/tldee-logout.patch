@@ -1,0 +1,23 @@
+--- app.orig.js	2026-12-01 19:23:53.245055600 +0700
++++ app.js	2026-12-01 19:23:53.312146200 +0700
+@@ -510,6 +510,9 @@
+ 
+   var QrLogin = {
+     render: function (el, args) {
++      // ล้างคนก่อนหน้าก่อนเสมอ — ตู้/หุ่นใช้ร่วมกัน: ถ้า QR นี้เข้าไม่สำเร็จ ต้องไม่ค้างบัญชีคนเดิมไว้
++      API.token = ''; S.user = null;
++      try { localStorage.removeItem('tldee_session'); } catch (e) {}
+       el.innerHTML = '<div class="auth-wrap"><div class="card center"><img src="' + esc(UI.logo()) + '" referrerpolicy="no-referrer" alt="" width="110"><h2>กำลังเข้าสู่ระบบด้วย QR Code</h2><div class="skel" style="height:60px"></div></div></div>';
+       API.call('qrLogin', { id: decodeURIComponent(args[0] || ''), sig: args[1] || '' }).then(function (r) {
+         saveSession(r.token, r.user);
+@@ -1759,7 +1762,9 @@
+   };
+ 
+   /* ---------------- Router ---------------- */
+-  var routes = { '': Home, verify: Verify, login: Login, q: QrLogin, register: Register, student: Student, teacher: Teacher, admin: Admin, account: Account };
++  // #/out = ออกจากระบบทันที (หุ่นน้องทานตะวันเรียกตอนปิดหน้าระบบคนดี ให้คนต่อไปไม่เห็นบัญชีคนเดิม)
++  var Logout = { render: function () { logout(true); } };
++  var routes = { '': Home, verify: Verify, login: Login, q: QrLogin, out: Logout, register: Register, student: Student, teacher: Teacher, admin: Admin, account: Account };
+   function route() {
+     var parts = location.hash.replace(/^#\/?/, '').split('/');
+     var name = routes.hasOwnProperty(parts[0]) ? parts[0] : '';

@@ -847,6 +847,7 @@ document.addEventListener("keydown", (e) => {
 
 // รหัสใน qr_codes.json → ส่งเป็นคำถามให้ AI (ได้รูป/แผนผังเหมือนถามเอง) หรือพูดคำตอบตายตัวเลย
 function onScan(code) {
+  if (openLoginQr(code)) return;   // บัตร QR เข้าระบบคนดี → เปิดระบบเข้าบัญชีคนนั้น
   if (attractOn) stopAttract();
   closeTour();
   if (busy() || announcing) return;
@@ -994,21 +995,55 @@ const tourEl = $("tourView"), tourFrame = tourEl.querySelector("iframe");
 // ใช้เปิดลิงก์ในคำตอบด้วย (เช่น ฟอร์มสมัครเรียนออนไลน์) — เว็บนอกดักการแตะใน iframe ไม่ได้ (คนละ origin)
 // เลยให้เวลานานกว่าก่อนกลับโหมดรอ จะได้กรอกฟอร์มทัน
 const EXTERNAL_IDLE_MS = 15 * 60 * 1000;
+// ระบบที่นักเรียนเข้าด้วยบัตร QR ที่หุ่น (QR = ลิงก์เข้าระบบ) — ใช้เครื่องร่วมกัน จึงต้อง:
+// เปิดจากปุ่มหน้าแรก = ออกจากระบบคนก่อนก่อน, ปิดหน้า = สั่งออกจากระบบ, ไม่มีใครแตะสั้น ๆ ก็ปิดเอง
+const LOGIN_SITES = [{
+  base: "https://thaluangcementhaianusorn.github.io/TLDee/",   // ระบบคนดี (TLDee)
+  qr: /#\/q\/[^\/\s?#]+\/[0-9a-fA-F]{12}/,                     // แบบเดียวกับ parseQrLogin ของ TLDee
+  out: "#/out",                                                  // หน้าออกจากระบบของ TLDee
+  idleMs: 2 * 60 * 1000,
+}];
+const loginSite = (url) => LOGIN_SITES.find((s) => String(url || "").startsWith(s.base));
 let tourOpen = false, tourIdleMs = TOUR_IDLE_MS;
 function openTour(src = TOUR_SRC) {
   if (tourOpen) return;
   cancelMic();
   stopSpeech();
   tourOpen = true; idleSince = Date.now();
-  tourIdleMs = src === TOUR_SRC ? TOUR_IDLE_MS : EXTERNAL_IDLE_MS;
+  const site = loginSite(src);
+  if (site && !site.qr.test(src)) src = site.base + site.out;   // ปุ่มหน้าแรก → เริ่มจากยังไม่เข้าระบบเสมอ
+  tourIdleMs = src === TOUR_SRC ? TOUR_IDLE_MS : site ? site.idleMs : EXTERNAL_IDLE_MS;
   tourFrame.src = src;
   tourEl.classList.add("open");
 }
+// สแกนบัตร QR เข้าระบบ: เปิดหน้าระบบ (หรือสลับคน ถ้าเปิดอยู่แล้ว) — ใช้แค่ส่วน #/q/... กับที่อยู่ที่รู้จัก ไม่เปิดเว็บอื่นตาม QR
+function openLoginQr(code) {
+  const site = LOGIN_SITES.find((s) => s.qr.test(code));
+  if (!site) return false;
+  const url = site.base + code.match(site.qr)[0];
+  if (attractOn) stopAttract();
+  if (tourOpen && loginSite(tourFrame.src) === site) { tourFrame.src = url; idleSince = Date.now(); return true; }
+  closeTour();
+  openTour(url);
+  return true;
+}
+// แตะในเว็บระบบ (คนละ origin) หน้านี้มองไม่เห็น แต่โฟกัสย้ายเข้า iframe → นับว่ามีคนใช้ แล้วดึงโฟกัสกลับ
+// ไม่งั้นเครื่องสแกนจะ "พิมพ์" รหัสคนถัดไปลงเว็บนั้นแทนหน้าหุ่น (คีย์บอร์ดบนจอก็พิมพ์ลงเว็บที่ฝังไม่ได้อยู่แล้ว)
+window.addEventListener("blur", () => {
+  if (!tourOpen || !loginSite(tourFrame.src)) return;
+  idleSince = Date.now();
+  setTimeout(() => { if (document.activeElement === tourFrame) tourEl.focus({ preventScroll: true }); }, 50);
+});
+tourEl.tabIndex = -1;
 function closeTour() {
   if (!tourOpen) return;
   tourOpen = false; idleSince = Date.now();
   tourEl.classList.remove("open");
-  tourFrame.src = "about:blank";
+  const site = loginSite(tourFrame.src);
+  if (site) {   // ออกจากระบบให้ก่อน (โหลดหน้า #/out ซ่อนไว้) แล้วค่อยทิ้งหน้า
+    tourFrame.src = site.base + site.out;
+    setTimeout(() => { if (!tourOpen) tourFrame.src = "about:blank"; }, 8000);
+  } else tourFrame.src = "about:blank";
   stopSpeech();   // ปิดทัวร์ตอนหุ่นยังพูดชื่อสถานที่อยู่ → หยุดด้วย
 }
 // แตะ/ลากในทัวร์ไม่ถึง document หน้านี้ → ดักใน iframe เองเพื่อนับว่ายังมีคนใช้อยู่ (ไฟล์เดียวกัน origin เดียวกัน)

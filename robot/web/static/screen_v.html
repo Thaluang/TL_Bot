@@ -428,11 +428,11 @@
   @keyframes pulse{50%{box-shadow:0 0 0 4px #fff,0 0 0 12px #f7d77c99,0 18px 34px -16px #a77a14cc}}
 
   /* ---------- ปุ่มรอง + ท้ายจอ ---------- */
-  .quick{position:absolute;left:32px;right:32px;top:1574px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  .qb{all:unset;cursor:pointer;box-sizing:border-box;height:86px;border-radius:24px;display:flex;align-items:center;gap:16px;padding:0 26px;font:500 26px var(--head);color:#fff;
+  .quick{position:absolute;left:32px;right:32px;top:1574px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .qb{all:unset;cursor:pointer;box-sizing:border-box;height:86px;border-radius:24px;display:flex;align-items:center;gap:12px;padding:0 16px;font:500 23px/1.2 var(--head);color:#fff;
     background:#ffffff14;border:1.5px solid #ffffff55}
-  .qb .qi{width:50px;height:50px;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:26px}
-  .qb .go{margin-left:auto;font-size:24px;opacity:.7}
+  .qb .qi{width:48px;height:48px;flex:none;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px}
+  .qb .go{display:none}
   .qb:active{background:#ffffff26}
   .ft{position:absolute;left:0;right:0;bottom:0;height:240px}
   .ft::before{content:"";position:absolute;left:32px;right:32px;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffffff55,transparent)}
@@ -613,6 +613,7 @@
   <symbol id="i-clip" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
   <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
   <symbol id="i-board" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/><path d="M8 11h3M8 8h8"/></symbol>
   <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
@@ -712,7 +713,7 @@
       <button type="button" class="mb c2" data-pv-sys="admit"><span class="ic"><span class="n">2</span><svg class="i"><use href="#i-clip"/></svg></span><span class="tx"><b>ระบบรับสมัครเรียน</b><small>สมัคร ปวช. / ปวส. ออนไลน์</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
       <button type="button" class="mb c3" data-pv-sys="mis"><span class="ic"><span class="n">3</span><svg class="i"><use href="#i-users"/></svg></span><span class="tx"><b>ระบบบริการนักเรียน</b><small>ยื่นคำร้อง · ดูผลการเรียน</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
       <button type="button" class="mb c4" data-pv-sys="sch"><span class="ic"><span class="n">4</span><svg class="i"><use href="#i-award"/></svg></span><span class="tx"><b>ระบบทุนการศึกษา</b><small>ทุนการศึกษาและสวัสดิการ</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c5" data-pv-sys="room"><span class="ic"><span class="n">5</span><svg class="i"><use href="#i-board"/></svg></span><span class="tx"><b>ระบบจองห้องประชุม</b><small>จองห้อง · ส่งคำขอ · อนุมัติ</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c5" data-pv-sys="dee"><span class="ic"><span class="n">5</span><svg class="i"><use href="#i-heart"/></svg></span><span class="tx"><b>TLDee ระบบคนดี</b><small>คุณธรรม · จริยธรรม · จิตอาสา</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
       <button type="button" class="mb c6" data-action="campusTour"><span class="ic"><span class="n">6</span><svg class="i"><use href="#i-cube"/></svg></span><span class="tx"><b>ทัวร์วิทยาลัย 3 มิติ</b><small>ชมวิทยาลัยแบบเสมือนจริง</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
       <button type="button" class="mb c7" data-pv="chat"><span class="ic"><span class="n">7</span><svg class="i"><use href="#i-mic"/></svg></span><span class="tx"><b>สอบถามน้องทานตะวัน</b><small>แตะเพื่อพูด หรือพิมพ์คำถาม</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
       <button type="button" class="mb c8" data-pv="more"><span class="ic"><span class="n">8</span><svg class="i"><use href="#i-grid"/></svg></span><span class="tx"><b>เมนูอื่นๆ</b><small>ที่เที่ยว · ร้านอาหาร · ที่พัก</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
@@ -720,7 +721,8 @@
 
     <section class="quick">
       <button type="button" class="qb" data-action="showGuide" data-img="/static/guides/user-guide.jpg" data-msg="guideMsg"><span class="qi"><svg class="i"><use href="#i-book"/></svg></span>คู่มือการใช้งาน<svg class="i go"><use href="#i-chev"/></svg></button>
-      <button type="button" class="qb" data-action="showSurvey"><span class="qi"><svg class="i"><use href="#i-star"/></svg></span>แบบประเมินความพึงพอใจ<svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb" data-action="showSurvey"><span class="qi"><svg class="i"><use href="#i-star"/></svg></span><span>แบบประเมิน<br>ความพึงพอใจ</span><svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb" data-pv-sys="room"><span class="qi"><svg class="i"><use href="#i-board"/></svg></span>ระบบจองห้องประชุม<svg class="i go"><use href="#i-chev"/></svg></button>
     </section>
 
     <footer class="ft">

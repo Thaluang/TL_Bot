@@ -93,7 +93,9 @@
   // แถบบนของหน้าเว็บเต็มจอ: ระบบของวิทยาลัย / ทัวร์ 3 มิติ / ลิงก์จากคำตอบ AI
   const origOpenTour = openTour;
   openTour = function (src) {
-    const sys = src && Object.values(systems).find((s) => s.url === src);
+    // ตรงลิงก์ปุ่มเป๊ะ ๆ ก่อน ไม่งั้นดูว่าอยู่ใต้ที่อยู่ของระบบไหน (เช่น สแกนบัตรเข้าระบบคนดี = .../TLDee/#/q/...)
+    const all = Object.values(systems);
+    const sys = src && (all.find((s) => s.url === src) || all.find((s) => src.startsWith(s.url.split("#")[0])));
     if (sys) setBar(sys.title, sys.sub, sys.color, sys.icon, sys.url);
     else if (!src || /campus_tour/.test(src)) setBar("ทัวร์วิทยาลัย 3 มิติ", "ชมวิทยาลัยแบบเสมือนจริง", "#d0356c", "i-cube");
     else { let host = src; try { host = new URL(src).host; } catch (e) {} setBar("เว็บไซต์", host, "#1d5fd6", "i-globe"); }

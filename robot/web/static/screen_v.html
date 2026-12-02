@@ -379,10 +379,11 @@
   body.state-greeting .robot .wave-arm{animation:wave 1.2s ease-in-out infinite}
   @keyframes wave{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-12deg)}75%{transform:rotate(3deg)}85%{transform:rotate(-8deg)}}
   /* ปุ่มสลับภาษา ไทย/EN (portrait.js) */
-  .lang-tg{position:absolute;right:36px;top:30px;z-index:3;display:flex;padding:5px;border-radius:999px;background:#fff;box-shadow:0 10px 24px -14px #0a2463aa;border:1.5px solid var(--line)}
-  .lang-tg button{all:unset;cursor:pointer;min-width:76px;text-align:center;padding:12px 18px;border-radius:999px;font:600 24px var(--head);color:var(--navy)}
+  .lang-tg{position:absolute;right:30px;bottom:26px;z-index:3;display:flex;padding:5px;border-radius:999px;background:#fff;box-shadow:0 10px 24px -14px #0a2463aa;border:1.5px solid var(--line)}
+  .lang-tg button{all:unset;cursor:pointer;min-width:62px;text-align:center;padding:9px 14px;border-radius:999px;font:600 21px var(--head);color:var(--navy)}
   .lang-tg button.on{background:var(--navy);color:#fff}
   .lang-tg.sm{position:static;padding:3px;box-shadow:none}
+  .hd-tg{padding:4px;box-shadow:0 6px 16px -8px #0006}
   .lang-tg.sm button{min-width:54px;padding:9px 12px;font-size:20px}
   .welcome{position:absolute;left:486px;right:36px;top:44px}
   .welcome .kick{display:flex;align-items:center;gap:12px;font:500 24px var(--head);color:var(--royal)}
@@ -661,6 +662,7 @@
   <!-- ===== หน้าแรก ===== -->
   <section id="home">
     <header class="hd">
+      <div class="lang-tg hd-tg" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th">ไทย</button><button type="button" data-lang="en">EN</button></div>
       <div class="logo"></div>
       <div class="names">
         <h1>วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์</h1>
@@ -671,7 +673,6 @@
 
     <section class="hero">
       <div class="halo"></div><div class="podium"></div>
-      <div class="lang-tg" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th">ไทย</button><button type="button" data-lang="en">EN</button></div>
       <svg class="robot" viewBox="0 0 470 560" aria-hidden="true">
         <defs>
           <linearGradient id="rbWh" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f0f5ff"/><stop offset="1" stop-color="#cbd9f0"/></linearGradient>

@@ -25,6 +25,20 @@ DIRECTORS = [
 ]
 MAX_PHOTOS = len(DIRECTORS)
 
+# ผู้อำนวยการภาคกลางจังหวัดอื่น (directors_central.py) — ชื่อซ้ำกันได้ (เช่น ประสงค์ 2 ท่าน) จึงจับเฉพาะชื่อ+นามสกุล
+from directors_central import CENTRAL   # noqa: E402
+
+CENTRAL_DIRECTORS = [{
+    "name": r[1], "first": r[1].split()[0], "photo": f"/static/directors/c{r[0]}.jpg",
+    "role": f"{r[4]} {r[2]}" if len(r) > 4 else f"ผอ.{r[2]}",   # ช่องที่ 5 = ตำแหน่งพิเศษ (เช่น รักษาการ)
+    "role_en": r[2], "college": r[2], "province": r[3], "central": True,
+} for r in CENTRAL]
+for _d in CENTRAL_DIRECTORS:   # ชื่อต้นตัดคำนำหน้าออก (ใช้จับ "ชื่อ นามสกุล" ในข้อความ)
+    for _pre in ("ว่าที่ร้อยตรี", "นางสาว", "ดร.", "นาย", "นาง"):
+        if _d["first"].startswith(_pre):
+            _d["first"] = _d["first"][len(_pre):]
+            break
+
 
 def _surname(d: dict) -> str:
     return d["name"].split()[-1]
@@ -35,8 +49,8 @@ def _find(text: str, short: bool) -> list[dict]:
     คำถาม (short=True): ชื่อต้นอย่างเดียวก็นับ — คนถามมักพิมพ์สั้น ๆ
     คำตอบ (short=False): ต้องมีชื่อ+นามสกุล — ชื่อต้นสั้น ๆ อย่าง 'ณรงค์' อาจเป็นคนอื่นในรายชื่อกรรมการ"""
     hits = []
-    for d in DIRECTORS:
-        keys = [f"{d['first']} {_surname(d)}", f"{d['first']}{_surname(d)}"] + ([d["first"]] if short else [])
+    for d in DIRECTORS + CENTRAL_DIRECTORS:
+        keys = [f"{d['first']} {_surname(d)}", f"{d['first']}{_surname(d)}"] + ([d["first"]] if short and not d.get("central") else [])
         pos = [i for i in (text.find(k) for k in keys) if i >= 0]
         if pos:
             hits.append((min(pos), d))
@@ -51,6 +65,29 @@ def photos_for(question: str, answer: str, lang: str = "th") -> list[dict]:
     """รูป ผอ. ที่จะขึ้นทางซ้าย: ชื่อในคำถามก่อน ถ้าไม่มีค่อยดูชื่อในคำตอบ"""
     found = _find(question, short=True) or _find(answer, short=False)
     return [_photo(d, lang) for d in found][:MAX_PHOTOS]
+
+
+def _item(d: dict) -> dict:
+    if d.get("central"):
+        return {"name": {"th": d["name"], "en": d["name"]}, "role": {"th": d["role"], "en": d["role_en"]},
+                "photo": d["photo"],
+                "q": {"th": f"ผู้อำนวยการ{d['college']} จังหวัด{d['province']} คือใคร",
+                      "en": f"Who is the director of {d['college']} in {d['province']}?"}}
+    return {
+        "name": {"th": d["name"], "en": d["name"]},
+        "role": {"th": d["role"], "en": d["role_en"]},
+        "photo": d["photo"],
+        "q": {"th": f"ขอประวัติและผลงานของ {d['name']} {d['role'].split(' · ')[0]}",
+              "en": f"Tell me about {d['name']}, {d['role_en'].split(' · ')[0]}"},
+    }
+
+
+def menu_groups() -> list[dict]:
+    """เมนูผู้บริหารภาคกลาง: เลือกจังหวัด → รายชื่อ (สระบุรีก่อน แล้วจังหวัดอื่นเรียงตามตัวอักษร)"""
+    groups = [{"province": "สระบุรี", "items": [_item(d) for d in DIRECTORS]}]
+    for prov in sorted({d["province"] for d in CENTRAL_DIRECTORS}, key=lambda p: p.lstrip("เแโใไ")):   # ไม่นับสระหน้า
+        groups.append({"province": prov, "items": [_item(d) for d in CENTRAL_DIRECTORS if d["province"] == prov]})
+    return groups
 
 
 def menu_list() -> list[dict]:

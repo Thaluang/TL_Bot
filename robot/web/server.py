@@ -1016,7 +1016,7 @@ def qr():
 @app.get("/menu")
 def menu():
     """โครงเมนูที่เที่ยว/ของฝาก — หน้าจอโหลดครั้งเดียว ไม่เรียก AI"""
-    return jsonify(**menu_tree(saraburi_data), directors=directors.menu_list())
+    return jsonify(**menu_tree(saraburi_data), directors=directors.menu_list(), director_groups=directors.menu_groups())
 
 
 def lan_ips():

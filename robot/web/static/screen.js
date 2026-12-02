@@ -25,8 +25,8 @@ const T = {
     send: "ส่ง", mic: "กดเพื่อพูด", replay: "ฟังอีกครั้ง", theme: "สลับโหมดมืด/สว่าง",
     cMap: "แผนผังวิทยาลัย", cPrograms: "หลักสูตร", cApply: "สมัครเรียน",
     cContact: "ช่องทางติดต่อ", cTrips: "ที่เที่ยวสระบุรี", cSouvenir: "ของฝากสระบุรี",
-    cDirectors: "ข้อมูล ผอ.สอจ.สระบุรี", cDirectorsShort: "ผอ.สอจ.สระบุรี", cDirectorsSub: "ผู้อำนวยการวิทยาลัยในสระบุรี",
-    directorsTitle: "ข้อมูล ผอ.สอจ.สระบุรี", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน",
+    cDirectors: "ผู้บริหารอาชีวศึกษาภาคกลาง", cDirectorsShort: "ผู้บริหารภาคกลาง", cDirectorsSub: "ผู้อำนวยการวิทยาลัย 14 จังหวัด",
+    directorsTitle: "ผู้บริหารอาชีวศึกษาภาคกลาง", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน", directorsPick: "เลือกจังหวัด", directorsProv: "ผู้อำนวยการ จ.", dirCount: "ท่าน",
     cMapShort: "แผนผัง", cTripsShort: "สถานที่ท่องเที่ยว", cApplySub: "คุณสมบัติ วิธีสมัคร", cProgramsSub: "สาขาที่เปิดสอน",
     cMapSub: "อาคาร ห้องต่าง ๆ", cTourSub: "เดินชมวิทยาลัยเสมือนจริง", cTripsSub: "วัด น้ำตก ธรรมชาติ",
     cSouvenirSub: "OTOP ของกินขึ้นชื่อ", cStay: "ที่พักใกล้วิทยาลัย", cStaySub: "รีสอร์ท ห้องพัก 5 แห่ง",
@@ -76,8 +76,8 @@ const T = {
     send: "Send", mic: "Tap to speak", replay: "Play again", theme: "Switch dark/light mode",
     cMap: "Campus map", cPrograms: "Programs", cApply: "Apply",
     cContact: "Contact us", cTrips: "Places to visit", cSouvenir: "Local souvenirs",
-    cDirectors: "Saraburi college directors", cDirectorsShort: "Directors", cDirectorsSub: "Vocational college directors in Saraburi",
-    directorsTitle: "Saraburi college directors", directorsSub: "Tap a director to see their profile",
+    cDirectors: "Central region college directors", cDirectorsShort: "Directors", cDirectorsSub: "Vocational college directors in the central region",
+    directorsTitle: "Central region college directors", directorsSub: "Tap a director to see their profile", directorsPick: "Pick a province", directorsProv: "Directors · ", dirCount: "people",
     cMapShort: "Map", cTripsShort: "Places to visit", cApplySub: "Requirements, how to apply", cProgramsSub: "Programs offered",
     cMapSub: "Buildings and rooms", cTourSub: "Virtual campus walk", cTripsSub: "Temples, waterfalls, nature",
     cSouvenirSub: "OTOP and local food", cStay: "Places to stay", cStaySub: "5 resorts and rooms nearby",
@@ -962,7 +962,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (action === "showMap") { showMap(); return; }
-  if (action === "showDirectors") { (menuData ? Promise.resolve() : loadMenu()).then(showDirectors); return; }
+  if (action === "showDirectors") { (menuData ? Promise.resolve() : loadMenu()).then(() => showDirectors(b.dataset.prov)); return; }
   if (action === "showGuide") { addMsg("bot", t()[b.dataset.msg] || "", { image: b.dataset.img, noTour: true, imageName: b.textContent.trim() }); return; }   // คู่มือเป็นรูป → ขึ้นแผงซ้ายเหมือนแผนผัง
   if (action === "campusTour") { openTour(); return; }
   // ปฏิทินแนะแนว / คลังภาพ / แบบประเมิน และปุ่มข้างในแผง (extras.js)
@@ -974,14 +974,29 @@ function showAllMenu() {
   Board.show("menu", $("allMenuTpl").innerHTML, t().allMenuTitle, t().allMenuSub, "☰");
   $("boardBody").querySelectorAll("[data-t]").forEach((e) => { if (t()[e.dataset.t]) e.innerHTML = t()[e.dataset.t]; });
 }
-// ข้อมูล ผอ.สอจ.สระบุรี: รายชื่อพร้อมรูปทางซ้าย → แตะท่านไหน ถาม AI ประวัติท่านนั้น (คำตอบขึ้นรูปท่านทางซ้ายเอง)
-function showDirectors() {
-  const list = (menuData && menuData.directors) || [];
-  if (!list.length) return;
-  Board.show("menu", '<div class="menu-list">' + list.map((d) =>
+// ข้อมูลผู้บริหารอาชีวศึกษาภาคกลาง: เลือกจังหวัด → รายชื่อพร้อมรูป → แตะท่านไหน ถาม AI (คำตอบขึ้นรูปท่านทางซ้ายเอง)
+function showDirectors(prov) {
+  const groups = (menuData && menuData.director_groups) || [];
+  if (!groups.length) {   // เซิร์ฟเวอร์รุ่นเก่า: มีแต่สระบุรี
+    const list = (menuData && menuData.directors) || [];
+    if (list.length) dirList(list, t().directorsTitle, "");
+    return;
+  }
+  const g = prov !== undefined && groups[+prov];
+  if (!g) {
+    menuStep(t().directorsTitle, '<div class="menu-grid">' + groups.map((x, k) =>
+      `<button type="button" class="menu-btn" data-action="showDirectors" data-prov="${k}"><em>👔</em>` +
+      `<span>${escapeHtml(x.province)}<small>${x.items.length} ${t().dirCount}</small></span></button>`).join("") +
+      "</div>", "", t().directorsPick);
+    return;
+  }
+  dirList(g.items, `${t().directorsProv}${g.province}`, 'data-action="showDirectors"');
+}
+function dirList(list, title, back) {
+  menuStep(title, '<div class="menu-list">' + list.map((d) =>
     `<button type="button" class="menu-item" data-q="${escapeHtml(d.q.th)}" data-q-en="${escapeHtml(d.q.en)}">` +
     `<img class="person" src="${d.photo}" alt=""><span><b>${L(d.name)}</b><small>${L(d.role)}</small></span></button>`).join("") +
-    "</div>", t().directorsTitle, t().directorsSub, "👔");
+    "</div>", back, t().directorsSub);
 }
 function askChip(b) {
   const q = (lang === "en" && b.dataset.qEn) || b.dataset.q || b.textContent.trim();

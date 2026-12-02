@@ -430,7 +430,7 @@ def test_menu_endpoint_returns_tree_without_ai(monkeypatch):
     r = make_client().get("/menu")
     assert r.status_code == 200
     m = r.get_json()
-    assert set(m) == {"trips", "souvenirs", "stay", "food", "cafe", "market", "directors"}   # directors = รายชื่อ ผอ.สอจ.
+    assert set(m) == {"trips", "souvenirs", "stay", "food", "cafe", "market", "directors", "director_groups"}   # directors = ผอ.สอจ. / director_groups = ผู้บริหารภาคกลางแยกจังหวัด
     assert [c["key"] for c in m["trips"]["categories"]] == list(server.saraburi_data["ท่องเที่ยวสระบุรี"])
 
 

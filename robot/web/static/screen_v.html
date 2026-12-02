@@ -88,6 +88,7 @@
   .gallery figcaption{padding:12px 18px;font-size:20px}
   .gallery figcaption small{color:var(--muted)}
   .gallery img.person{object-fit:contain;background:#f6f8fd}   /* รูป ผอ. ไม่ตัดหัว/ไหล่ */
+  .menu-item img.sign{width:150px;height:118px;flex:none;object-fit:cover;border-radius:14px;border:1px solid var(--line)}   /* รูปย่อป้ายแผนกวิชา */
   .menu-item img.person{width:84px;height:84px;object-fit:cover;object-position:top}
   .tour3d{all:unset;cursor:pointer;position:absolute;right:22px;bottom:22px;display:flex;align-items:center;gap:10px;padding:16px 28px;border-radius:999px;
     font:600 24px var(--head);color:#fff;background:linear-gradient(135deg,#1d5fd6,#123a8c);box-shadow:0 14px 30px -10px #1d5fd6cc}
@@ -801,7 +802,7 @@
         <button type="button" class="tile" data-action="showCalendar"><span class="ti"><svg class="i"><use href="#i-cal"/></svg></span><span data-en="Guidance calendar">ปฏิทินแนะแนว</span></button>
         <button type="button" class="tile" data-action="showGallery"><span class="ti"><svg class="i"><use href="#i-img"/></svg></span><span data-en="Photo gallery">คลังภาพกิจกรรม</span></button>
         <button type="button" class="tile" data-q="ประวัติความเป็นมาของวิทยาลัย" data-q-en="Tell me the history of the college"><span class="ti"><svg class="i"><use href="#i-land"/></svg></span><span data-en="History">ประวัติวิทยาลัย</span></button>
-        <button type="button" class="tile" data-q="เปิดสอนสาขาอะไรบ้าง" data-q-en="What programs do you offer?"><span class="ti"><svg class="i"><use href="#i-layers"/></svg></span><span data-en="Programs">สาขาที่เปิดสอน</span></button>
+        <button type="button" class="tile" data-action="showPrograms"><span class="ti"><svg class="i"><use href="#i-layers"/></svg></span><span data-en="Our programs">แนะนำสาขาวิชา</span></button>
         <button type="button" class="tile" data-q="วิทยาลัยมีผลงานและรางวัลอะไรบ้าง" data-q-en="What awards has the college won?"><span class="ti"><svg class="i"><use href="#i-trophy"/></svg></span><span data-en="Awards">ผลงานและรางวัล</span></button>
         <button type="button" class="tile" data-action="showMap"><span class="ti"><svg class="i"><use href="#i-map"/></svg></span><span data-en="Campus map">แผนผังวิทยาลัย</span></button>
         <button type="button" class="tile" data-action="showDirectors"><span class="ti"><svg class="i"><use href="#i-tie"/></svg></span><span data-en="College directors">ผู้บริหารภาคกลาง</span></button>

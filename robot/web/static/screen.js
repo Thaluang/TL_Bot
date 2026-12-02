@@ -25,6 +25,8 @@ const T = {
     send: "ส่ง", mic: "กดเพื่อพูด", replay: "ฟังอีกครั้ง", theme: "สลับโหมดมืด/สว่าง",
     cMap: "แผนผังวิทยาลัย", cPrograms: "หลักสูตร", cApply: "สมัครเรียน",
     cContact: "ช่องทางติดต่อ", cTrips: "ที่เที่ยวสระบุรี", cSouvenir: "ของฝากสระบุรี",
+    programsTitle: "แนะนำสาขาวิชา", programsSub: "แตะแผนกวิชาเพื่อดูป้ายแนะนำ",
+    programMsg: "นี่คือป้ายแนะนำแผนกวิชา{name}ครับ แตะรูปเพื่อขยายเต็มจอ อยากรู้เรื่องไหนของสาขานี้ ถามต่อได้เลยครับ",
     cDirectors: "ผู้บริหารอาชีวศึกษาภาคกลาง", cDirectorsShort: "ผู้บริหารภาคกลาง", cDirectorsSub: "ผู้อำนวยการวิทยาลัย 14 จังหวัด",
     directorsTitle: "ผู้บริหารอาชีวศึกษาภาคกลาง", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน", directorsPick: "เลือกจังหวัด", directorsProv: "ผู้อำนวยการ จ.", dirCount: "ท่าน",
     cMapShort: "แผนผัง", cTripsShort: "สถานที่ท่องเที่ยว", cApplySub: "คุณสมบัติ วิธีสมัคร", cProgramsSub: "สาขาที่เปิดสอน",
@@ -76,6 +78,8 @@ const T = {
     send: "Send", mic: "Tap to speak", replay: "Play again", theme: "Switch dark/light mode",
     cMap: "Campus map", cPrograms: "Programs", cApply: "Apply",
     cContact: "Contact us", cTrips: "Places to visit", cSouvenir: "Local souvenirs",
+    programsTitle: "Our programs", programsSub: "Tap a department to see its poster",
+    programMsg: "Here is the poster for {name}. Tap it to view full screen, and feel free to ask me more about this program.",
     cDirectors: "Central region college directors", cDirectorsShort: "Directors", cDirectorsSub: "Vocational college directors in the central region",
     directorsTitle: "Central region college directors", directorsSub: "Tap a director to see their profile", directorsPick: "Pick a province", directorsProv: "Directors · ", dirCount: "people",
     cMapShort: "Map", cTripsShort: "Places to visit", cApplySub: "Requirements, how to apply", cProgramsSub: "Programs offered",
@@ -969,6 +973,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (action === "showMap") { showMap(); return; }
+  if (action === "showPrograms") { showPrograms(); return; }
+  if (action === "showProgram") { showProgram(PROGRAMS[+b.dataset.i]); return; }
   if (action === "showDirectors") { (menuData ? Promise.resolve() : loadMenu()).then(() => showDirectors(b.dataset.prov)); return; }
   if (action === "showGuide") { addMsg("bot", t()[b.dataset.msg] || "", { image: b.dataset.img, noTour: true, imageName: b.textContent.trim() }); return; }   // คู่มือเป็นรูป → ขึ้นแผงซ้ายเหมือนแผนผัง
   if (action === "campusTour") { openTour(); return; }
@@ -998,6 +1004,38 @@ function showDirectors(prov) {
     return;
   }
   dirList(g.items, `${t().directorsProv}${g.province}`, 'data-action="showDirectors"');
+}
+// ---- แนะนำสาขาวิชา: ป้ายแนะนำแผนกวิชา (static/programs/<slug>.jpg, รูปย่อ <slug>_s.jpg) ----
+// [slug, ชื่อไทย, ชื่ออังกฤษ, สาขาแต่ละระดับ (ตาม หลักสูตรที่เปิดสอน ใน college_data.json)]
+const PROGRAMS = [
+  ["auto", "ช่างยนต์", "Automotive Mechanics", "ปวช. ช่างยนต์ · ปวส. เทคนิคเครื่องกล"],
+  ["ev", "ยานยนต์ไฟฟ้า", "Electric Vehicle Technology", "ปวช. ยานยนต์ไฟฟ้า · ปวส. เทคนิคยานยนต์ไฟฟ้า"],
+  ["machine", "ช่างกลโรงงาน", "Factory Mechanics & Production", "ปวช. ช่างกลโรงงาน · ปวส. เทคนิคการผลิต"],
+  ["welding", "ช่างเชื่อมโลหะ", "Welding", "ปวช. ช่างเชื่อมโลหะ · ปวส. เทคนิคโลหะ"],
+  ["electrical", "ช่างไฟฟ้ากำลัง", "Electrical Power", "ปวช. ช่างไฟฟ้ากำลัง · ปวส. ไฟฟ้า"],
+  ["electronics", "เทคโนโลยีอิเล็กทรอนิกส์", "Electronics Technology", "ปวช. ช่างอิเล็กทรอนิกส์ · ปวส. อิเล็กทรอนิกส์"],
+  ["mecha", "เมคคาทรอนิกส์และหุ่นยนต์", "Mechatronics & Robotics", "ปวช. เมคคาทรอนิกส์ · ปวส. เมคคาทรอนิกส์และหุ่นยนต์"],
+  ["industrial", "เทคนิคอุตสาหกรรม", "Industrial Technician", "ปวช. ช่างซ่อมบำรุง · ปวส. เทคนิคอุตสาหกรรม"],
+  ["computer", "เทคโนโลยีคอมพิวเตอร์", "Computer Technology", "ปวช. ช่างเทคนิคคอมพิวเตอร์ · ปวส. เทคโนโลยีคอมพิวเตอร์"],
+  ["it", "เทคโนโลยีสารสนเทศ", "Information Technology", "ปวช. · ปวส. เทคโนโลยีสารสนเทศ"],
+  ["dbt", "เทคโนโลยีธุรกิจดิจิทัล", "Digital Business Technology", "ปวช. คอมพิวเตอร์ธุรกิจ · ปวส. เทคโนโลยีธุรกิจดิจิทัล"],
+  ["accounting", "การบัญชี", "Accounting", "ปวช. · ปวส. การบัญชี"],
+  ["marketing", "การตลาด", "Marketing", "ปวช. · ปวส. การตลาด"],
+];
+function showPrograms() {
+  const en = lang === "en";
+  menuStep(t().programsTitle, '<div class="menu-list programs">' + PROGRAMS.map(([slug, th, eng, lv], i) =>
+    `<button type="button" class="menu-item" data-action="showProgram" data-i="${i}">` +
+    `<img class="sign" src="/static/programs/${slug}_s.jpg" alt=""><span><b>${escapeHtml(en ? eng : th)}</b><small>${escapeHtml(en ? "Vocational Certificate · Diploma" : lv)}</small></span></button>`).join("") +
+    "</div>", "", t().programsSub);
+}
+function showProgram(p) {
+  if (!p) return;
+  const name = lang === "en" ? p[2] : p[1];
+  const msg = t().programMsg.replace("{name}", name);
+  addMsg("user", (lang === "en" ? "" : "แผนกวิชา") + name);
+  addMsg("bot", msg, { image: `/static/programs/${p[0]}.jpg`, noTour: true, imageName: name });
+  if (!busy()) { setState("answering"); speakAnswer(msg, lang, true); }
 }
 function dirList(list, title, back) {
   menuStep(title, '<div class="menu-list">' + list.map((d) =>

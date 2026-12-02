@@ -250,5 +250,7 @@
   else if (want === "speaking") { view("chat"); addMsg("user", "สมัครเรียนทำอย่างไร"); addMsg("bot", "สมัครออนไลน์ได้เลยครับ (ตัวอย่างคำตอบ)", { rateQ: "สมัครเรียนทำอย่างไร" }); body.classList.add("speaking"); }
   else if (want === "attract") { $("attract").classList.add("open"); fetch("/attract").then((r) => r.json()).then((d) => { const v = $("attract").querySelector("video"); if (d.videos && d.videos[0]) { v.src = d.videos[0]; v.muted = true; v.currentTime = 5; } }).catch(() => {}); }
   else if (want === "en") applyLang("en");
+  else if (want === "programs") showPrograms();
+  else if (want === "program") showProgram(PROGRAMS[0]);
   else if (want === "newchat") { view("chat"); document.querySelector('#pvChat [data-action="newChat"]').click(); }
 })();

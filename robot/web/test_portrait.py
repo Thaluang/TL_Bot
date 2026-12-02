@@ -316,4 +316,18 @@ def test_screen_v_switches_to_english_in_chrome(tmp_path, monkeypatch):
 def test_screen_v_language_toggle_present():
     html = (Path(__file__).resolve().parent / "static" / "screen_v.html").read_text(encoding="utf-8")
     assert html.count('class="lang-tg') == 2                 # หน้าแรก + หน้าแชท
-    assert html.count("data-q-en=") >= 8                       # ปุ่มคำถามมีคำถามอังกฤษ
+    assert html.count("data-q-en=") >= 7                       # ปุ่มคำถามมีคำถามอังกฤษ
+
+
+def test_program_posters_exist_for_every_department():
+    """แนะนำสาขาวิชา: ทุกแผนกใน PROGRAMS (screen.js) มีป้ายเต็มและรูปย่อ + ปุ่มในแผงข้อมูลพื้นฐานเปิดเมนูนี้"""
+    import re
+    static = Path(__file__).resolve().parent / "static"
+    js = (static / "screen.js").read_text(encoding="utf-8")
+    block = js[js.index("const PROGRAMS = ["):js.index("];", js.index("const PROGRAMS = ["))]
+    slugs = re.findall(r'\["(\w+)", "', block)
+    assert len(slugs) == 13
+    for s in slugs:
+        assert (static / "programs" / f"{s}.jpg").is_file() and (static / "programs" / f"{s}_s.jpg").is_file(), s
+    html = (static / "screen_v.html").read_text(encoding="utf-8")
+    assert 'data-action="showPrograms"' in html

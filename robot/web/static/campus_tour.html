@@ -454,7 +454,7 @@ function tickTour(dt){
     const k=clamp(tour.t/FLY,0,1),e=ease(k);const to=poseFor(st,0);
     pose={pos:tour.from.pos.clone().lerp(to.pos,e),tgt:tour.from.tgt.clone().lerp(to.tgt,e)};
     pose.pos.y+=Math.sin(Math.PI*e)*Math.min(14,tour.from.pos.distanceTo(to.pos)*.25);
-    if(k>=1){tour.phase='hold';tour.t=0;}
+    if(k>=1){tour.phase='hold';tour.t=0;if(st.kind==='place')sayName(st.p);}   // บินถึงอาคาร → หุ่นอ่านชื่อ
   } else {
     const hd=holdDur(st);const k=tour.mode==='single'?((tour.t/hd)%2<1?(tour.t/hd)%1:1-(tour.t/hd)%1):clamp(tour.t/hd,0,1);
     pose=poseFor(st,st.kind==='place'?k:clamp(tour.t/hd,0,1));
@@ -557,7 +557,7 @@ function buildList(){
   ORDER.forEach((c,i)=>{const p=byCode[c];const g=typeName(p);if(g!==grp){html+=`<h4>${g}</h4>`;grp=g;}
     html+=`<div class="stop" data-i="${i+1}"><i style="background:${p.col};color:${tmpC.set(p.col).getHSL({}).l>.7?'#1b2433':'#fff'}">${c}</i><span>${p.n}</span></div>`;});
   d.innerHTML=html;
-  d.querySelectorAll('.stop').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(tour.mode==='tour'){goTo(i,'tour');}else goTo(i,'single');sayName(STOPS[i].p);if(innerWidth<700)d.classList.remove('open');});
+  d.querySelectorAll('.stop').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(tour.mode==='tour'){goTo(i,'tour');}else goTo(i,'single');if(innerWidth<700)d.classList.remove('open');});
 }
 function updateList(){document.querySelectorAll('.stop').forEach(el=>el.classList.toggle('cur',tour.mode!=='free'&&+el.dataset.i===tour.idx));}
 $('bPlay').onclick=()=>{if(tour.mode==='tour'){stopTour();if(rec.active)stopRec();}else startTour();};

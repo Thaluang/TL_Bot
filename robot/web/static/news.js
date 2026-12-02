@@ -52,8 +52,12 @@
     $("wxIcon").innerHTML = wxIcon(wx.code);
     box.classList.toggle("rain", wx.code >= 51);
   }
+  // ดึงไม่ได้ (เช่น ตอนบูตเน็ตยังไม่พร้อม) → ลองใหม่ทุก 1 นาที ไม่ต้องรอรอบ 30 นาที
+  let wxRetry = null;
   function loadWeather() {
-    fetch("/weather").then((r) => (r.ok ? r.json() : null)).then((d) => { wx = d; renderWeather(); }).catch(() => { wx = null; renderWeather(); });
+    clearTimeout(wxRetry);
+    const done = (d) => { wx = d; renderWeather(); if (!d) wxRetry = setTimeout(loadWeather, 60000); };
+    fetch("/weather").then((r) => (r.ok ? r.json() : null)).then(done).catch(() => done(null));
   }
 
   // ---------------- ข่าว ----------------

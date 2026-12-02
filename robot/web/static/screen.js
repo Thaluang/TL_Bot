@@ -258,6 +258,9 @@ const REPLAY_ICON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.
 function scrollDown() { requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; }); }
 // ตอนคำตอบกำลังไหล เลื่อนตามเฉพาะถ้าผู้ใช้ยังอยู่ท้ายแชท (ถ้าเลื่อนขึ้นไปอ่านอยู่ ไม่ดึงกลับ)
 function nearBottom() { return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80; }
+// ผู้ใช้เอานิ้วเลื่อนแชทเองเมื่อไร — คำตอบที่กำลังไหลเลิกดึงจอลง (ไม่งั้นเลื่อนตามคำตอบตลอด)
+let userScrollAt = 0;
+["touchstart", "wheel", "pointerdown"].forEach((ev) => scroller.addEventListener(ev, () => { userScrollAt = Date.now(); }, { passive: true }));
 
 function addMsg(role, text, opts = {}) {
   const m = document.createElement("div");
@@ -338,8 +341,9 @@ function showPictures(pics) {
 // ---- พิมพ์คำตอบแบบค่อย ๆ ไหล: รับข้อความเข้ามาเป็นก้อน แต่โชว์ไล่ตามทีละนิดให้ลื่น ----
 function typewriter(m) {
   let full = "", shown = 0, finished = false, finalOpts = null, onDone = null, raf = 0;
+  const startedAt = Date.now();
   function frame() {
-    const follow = nearBottom();
+    const follow = userScrollAt < startedAt;   // เลื่อนตามคำตอบตลอด จนกว่าผู้ใช้จะเลื่อนจอเอง
     const backlog = full.length - shown;
     if (backlog > 0) {
       shown += Math.max(1, Math.ceil(backlog / 14));   // ค้างเยอะ = เร่ง, ค้างน้อย = ช้าลง
@@ -855,7 +859,8 @@ function onScan(code) {
   fetch("/qr?code=" + encodeURIComponent(code) + "&lang=" + lang)
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
-      if (!d) { stopAnswer(); addMsg("bot", t().qrUnknown, { warn: true }); return; }
+      // ไม่รู้จักรหัส: โชว์รหัสเป็นข้อความผู้ใช้ด้วย — จอแนวตั้งสลับไปหน้าแชทเมื่อมีข้อความผู้ใช้ (สแกนจากหน้าแรกจะได้เห็นผล)
+      if (!d) { stopAnswer(); addMsg("user", code, { qr: true }); addMsg("bot", t().qrUnknown, { warn: true }); return; }
       if (d.question) { ask(d.question, { qr: true }); return; }
       stopAnswer();
       addMsg("user", d.label, { qr: true });

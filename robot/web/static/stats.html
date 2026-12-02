@@ -72,7 +72,6 @@
   .err.show,.warn.show{display:block}
 
   /* ---- สถิติ ---- */
-  .ev-card{margin-top:12px}
   .ev-kpis .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .ev-h{font-size:.95rem;margin:6px 0 4px}
   .ev-tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:#fdecea;color:#b3261e;white-space:nowrap}
@@ -199,6 +198,7 @@
   <button class="tab" id="guidanceTab" data-view="guidance">📅 ปฏิทินแนะแนว</button>
   <button class="tab" id="galleryTab" data-view="gallery">🖼️ คลังภาพกิจกรรม</button>
   <button class="tab" id="surveyTab" data-view="survey">📝 ผลแบบประเมิน</button>
+  <button class="tab" id="evalTab" data-view="eval">🎯 ผลวัดคุณภาพการตอบ</button>
   <button class="guide" id="adminGuideBtn" type="button">📖 คู่มือผู้ดูแลระบบ</button>
   <div class="who" id="who"></div>
 </aside>
@@ -233,21 +233,6 @@
         <a class="btn g sm" href="/low_ratings.doc" download title="คำถามที่ได้ 1–2 ดาวทั้งหมด พร้อมคำตอบที่ครูเพิ่มแล้ว">⬇️ ดาวน์โหลดไฟล์ Word</a></div>
         <p class="hint">กด ✏️ เพิ่มคำตอบที่ถูก แล้วหุ่นจะใช้คำตอบนั้นตอบข้อนี้ทันที (ต้องเข้าสู่ระบบ) <span id="lowAnswered"></span></p>
         <ul class="rows" id="low"></ul></div>
-    </section>
-    <!-- ผลวัดคุณภาพการตอบ (eval/run_eval.py) — ซ่อนไว้ถ้ายังไม่เคยวัด -->
-    <section class="card ev-card" id="evCard" hidden>
-      <div class="card-head"><h2>🎯 ผลวัดคุณภาพการตอบ</h2></div>
-      <p class="hint" id="evHint"></p>
-      <div class="kpis ev-kpis">
-        <div class="kpi"><div class="label">ความแม่นยำ (ตอบถูกครบ)</div><div class="value" id="evAcc">–</div><div class="sub" id="evAccSub">&nbsp;</div></div>
-        <div class="kpi"><div class="label">ปฏิเสธถูกต้อง เมื่อถามนอกฐานข้อมูล</div><div class="value" id="evRef">–</div><div class="sub" id="evRefSub">&nbsp;</div></div>
-        <div class="kpi"><div class="label">เวลาถึงประโยคแรก (มัธยฐาน)</div><div class="value" id="evFirst">–</div><div class="sub" id="evFirstSub">&nbsp;</div></div>
-        <div class="kpi"><div class="label">ตอบไม่สำเร็จ</div><div class="value" id="evErr">–</div><div class="sub" id="evN">&nbsp;</div></div>
-      </div>
-      <div class="grid">
-        <div><h3 class="ev-h">แยกตามหมวด (คำถามในฐานข้อมูล)</h3><ul class="rows" id="evCats"></ul></div>
-        <div><h3 class="ev-h">ข้อที่ไม่ผ่าน</h3><ul class="rows" id="evFails"></ul></div>
-      </div>
     </section>
     <!-- คำตอบที่ครูเพิ่ม: หุ่นใช้ตอบก่อนข้อมูลอื่น (เซิร์ฟเวอร์ส่งต่อท้ายข้อมูลให้ AI) -->
     <section class="card ta-card" id="taCard">
@@ -366,6 +351,24 @@
     </section>
     <div class="card" style="margin-top:12px"><h2>ตอนที่ 3 ข้อเสนอแนะ</h2><p class="hint">30 รายการล่าสุด (ทั้งหมดอยู่ในไฟล์ดาวน์โหลด)</p><ul class="rows" id="svComments"></ul></div>
   </section>
+  <section class="view" id="view-eval">
+    <div class="title"><div><h1>ผลวัดคุณภาพการตอบ</h1><p>ทดสอบอัตโนมัติด้วยชุดคำถามจริง · ความแม่นยำ การปฏิเสธคำถามนอกฐานข้อมูล และเวลาตอบ</p></div></div>
+    <!-- ผลวัดคุณภาพการตอบรอบล่าสุด (eval/run_eval.py → /eval.json) -->
+    <div class="card" id="evNone" hidden><p class="hint" style="margin:0">ยังไม่มีผลวัด — รัน <code>python eval/run_eval.py</code> ในโฟลเดอร์ robot ของหุ่น</p></div>
+    <section class="card ev-card" id="evCard" hidden>
+      <p class="hint" id="evHint"></p>
+      <div class="kpis ev-kpis">
+        <div class="kpi"><div class="label">ความแม่นยำ (ตอบถูกครบ)</div><div class="value" id="evAcc">–</div><div class="sub" id="evAccSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">ปฏิเสธถูกต้อง เมื่อถามนอกฐานข้อมูล</div><div class="value" id="evRef">–</div><div class="sub" id="evRefSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">เวลาถึงประโยคแรก (มัธยฐาน)</div><div class="value" id="evFirst">–</div><div class="sub" id="evFirstSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">ตอบไม่สำเร็จ</div><div class="value" id="evErr">–</div><div class="sub" id="evN">&nbsp;</div></div>
+      </div>
+      <div class="grid">
+        <div><h3 class="ev-h">แยกตามหมวด (คำถามในฐานข้อมูล)</h3><ul class="rows" id="evCats"></ul></div>
+        <div><h3 class="ev-h">ข้อที่ไม่ผ่าน</h3><ul class="rows" id="evFails"></ul></div>
+      </div>
+    </section>
+  </section>
 </main>
 
 <script>
@@ -441,8 +444,9 @@ const EV_NAME = { partial: "ถูกบางส่วน", wrong: "ผิด",
 const pct = (n, d) => (d ? (100 * n / d).toFixed(1) + "%" : "–");
 function loadEval() {
   fetch("/eval.json").then((r) => (r.ok ? r.json() : {})).then((d) => {
-    if (!d || !d.in) { $("evCard").hidden = true; return; }
-    $("evCard").hidden = false;
+    const none = !d || !d.in;
+    $("evCard").hidden = none; $("evNone").hidden = !none;
+    if (none) return;
     $("evHint").textContent = `ทดสอบอัตโนมัติ ${d.date} · คำถาม ${d.in.total + d.out.total} ข้อ · ตรวจคำตอบโดย ${d.judge} เทียบกับคำตอบอ้างอิงจากรายงาน SAR`;
     $("evAcc").textContent = pct(d.in.correct, d.in.total);
     $("evAccSub").textContent = `ถูก ${d.in.correct}/${d.in.total} · บางส่วน ${d.in.partial} · ผิด ${d.in.wrong} · ปฏิเสธ ${d.in.refused}`;
@@ -460,8 +464,7 @@ function loadEval() {
       `<small>${esc(f.reason)}</small></li>`).join("") : '<li class="empty">ผ่านทุกข้อ 🎉</li>';
   }).catch(() => {});
 }
-loadEval();
-setInterval(loadEval, 5 * 60 * 1000);
+LOADERS.eval = loadEval;   // โหลดตอนเปิดแท็บ
 
 // ================= คำตอบที่ครูเพิ่ม (จากคำถามที่ได้ 1–2 ดาว) =================
 let taItems = [];

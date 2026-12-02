@@ -378,6 +378,12 @@
   body.anim-on .robot .eyes{animation:eye 4s 1}
   body.state-greeting .robot .wave-arm{animation:wave 1.2s ease-in-out infinite}
   @keyframes wave{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-12deg)}75%{transform:rotate(3deg)}85%{transform:rotate(-8deg)}}
+  /* ปุ่มสลับภาษา ไทย/EN (portrait.js) */
+  .lang-tg{position:absolute;right:36px;top:30px;z-index:3;display:flex;padding:5px;border-radius:999px;background:#fff;box-shadow:0 10px 24px -14px #0a2463aa;border:1.5px solid var(--line)}
+  .lang-tg button{all:unset;cursor:pointer;min-width:76px;text-align:center;padding:12px 18px;border-radius:999px;font:600 24px var(--head);color:var(--navy)}
+  .lang-tg button.on{background:var(--navy);color:#fff}
+  .lang-tg.sm{position:static;padding:3px;box-shadow:none}
+  .lang-tg.sm button{min-width:54px;padding:9px 12px;font-size:20px}
   .welcome{position:absolute;left:486px;right:36px;top:44px}
   .welcome .kick{display:flex;align-items:center;gap:12px;font:500 24px var(--head);color:var(--royal)}
   .welcome .kick::before{content:"";width:46px;height:3px;border-radius:3px;background:var(--gold)}
@@ -665,6 +671,7 @@
 
     <section class="hero">
       <div class="halo"></div><div class="podium"></div>
+      <div class="lang-tg" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th">ไทย</button><button type="button" data-lang="en">EN</button></div>
       <svg class="robot" viewBox="0 0 470 560" aria-hidden="true">
         <defs>
           <linearGradient id="rbWh" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f0f5ff"/><stop offset="1" stop-color="#cbd9f0"/></linearGradient>
@@ -694,9 +701,9 @@
       </svg>
       <div class="welcome">
         <div class="kick" id="hello">สวัสดีครับ</div>
-        <div class="big">ยินดีต้อนรับ</div>
-        <div class="sub">สู่ระบบบริการอัจฉริยะ</div>
-        <div class="desc">ผม <b>น้องทานตะวัน</b> ผู้ช่วยประจำวิทยาลัย<br>แตะเลือกบริการด้านล่างได้เลยครับ</div>
+        <div class="big" data-en="Welcome">ยินดีต้อนรับ</div>
+        <div class="sub" data-en="to our Smart Service">สู่ระบบบริการอัจฉริยะ</div>
+        <div class="desc" data-en="I am &lt;b&gt;Nong Tantawan&lt;/b&gt;, the college assistant.&lt;br&gt;Tap a service below to get started.">ผม <b>น้องทานตะวัน</b> ผู้ช่วยประจำวิทยาลัย<br>แตะเลือกบริการด้านล่างได้เลยครับ</div>
       </div>
       <div class="now" id="topRow">
         <div class="tm"><b id="clock">--<span>:</span>--</b><small id="today">&nbsp;</small></div>
@@ -704,31 +711,31 @@
           <svg class="ic" id="wxIcon" viewBox="0 0 120 120"></svg>
           <div class="t"><span id="wxTemp">--</span><sup>°C</sup></div>
           <small id="wxText">&nbsp;</small>
-          <small><svg class="i"><use href="#i-pin"/></svg>ท่าหลวง สระบุรี</small>
+          <small><svg class="i"><use href="#i-pin"/></svg><span data-en="Tha Luang, Saraburi">ท่าหลวง สระบุรี</span></small>
         </div>
       </div>
     </section>
 
     <section class="menu">
-      <button type="button" class="mb c1" data-pv="info"><span class="ic"><span class="n">1</span><svg class="i"><use href="#i-school"/></svg></span><span class="tx"><b>ข้อมูลพื้นฐาน</b><small>ข่าว · ปฏิทิน · คลังภาพ</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c2" data-pv-sys="admit"><span class="ic"><span class="n">2</span><svg class="i"><use href="#i-clip"/></svg></span><span class="tx"><b>ระบบรับสมัครเรียน</b><small>สมัคร ปวช. / ปวส. ออนไลน์</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c3" data-pv-sys="mis"><span class="ic"><span class="n">3</span><svg class="i"><use href="#i-users"/></svg></span><span class="tx"><b>ระบบบริการนักเรียน</b><small>ยื่นคำร้อง · ดูผลการเรียน</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c4" data-pv-sys="sch"><span class="ic"><span class="n">4</span><svg class="i"><use href="#i-award"/></svg></span><span class="tx"><b>ระบบทุนการศึกษา</b><small>ทุนการศึกษาและสวัสดิการ</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c5" data-pv-sys="dee"><span class="ic"><span class="n">5</span><svg class="i"><use href="#i-heart"/></svg></span><span class="tx"><b>TLDee ระบบคนดี</b><small>คุณธรรม · จริยธรรม · จิตอาสา</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c6" data-action="campusTour"><span class="ic"><span class="n">6</span><svg class="i"><use href="#i-cube"/></svg></span><span class="tx"><b>ทัวร์วิทยาลัย 3 มิติ</b><small>ชมวิทยาลัยแบบเสมือนจริง</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c7" data-pv="chat"><span class="ic"><span class="n">7</span><svg class="i"><use href="#i-mic"/></svg></span><span class="tx"><b>สอบถามน้องทานตะวัน</b><small>แตะเพื่อพูด หรือพิมพ์คำถาม</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
-      <button type="button" class="mb c8" data-pv="more"><span class="ic"><span class="n">8</span><svg class="i"><use href="#i-grid"/></svg></span><span class="tx"><b>เมนูอื่นๆ</b><small>ที่เที่ยว · ร้านอาหาร · ที่พัก</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c1" data-pv="info"><span class="ic"><span class="n">1</span><svg class="i"><use href="#i-school"/></svg></span><span class="tx" data-en="&lt;b&gt;College info&lt;/b&gt;&lt;small&gt;News · Calendar · Gallery&lt;/small&gt;"><b>ข้อมูลพื้นฐาน</b><small>ข่าว · ปฏิทิน · คลังภาพ</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c2" data-pv-sys="admit"><span class="ic"><span class="n">2</span><svg class="i"><use href="#i-clip"/></svg></span><span class="tx" data-en="&lt;b&gt;Admissions&lt;/b&gt;&lt;small&gt;Apply online · Vocational&lt;/small&gt;"><b>ระบบรับสมัครเรียน</b><small>สมัคร ปวช. / ปวส. ออนไลน์</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c3" data-pv-sys="mis"><span class="ic"><span class="n">3</span><svg class="i"><use href="#i-users"/></svg></span><span class="tx" data-en="&lt;b&gt;Student services&lt;/b&gt;&lt;small&gt;Requests · Grades&lt;/small&gt;"><b>ระบบบริการนักเรียน</b><small>ยื่นคำร้อง · ดูผลการเรียน</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c4" data-pv-sys="sch"><span class="ic"><span class="n">4</span><svg class="i"><use href="#i-award"/></svg></span><span class="tx" data-en="&lt;b&gt;Scholarships&lt;/b&gt;&lt;small&gt;Scholarships and welfare&lt;/small&gt;"><b>ระบบทุนการศึกษา</b><small>ทุนการศึกษาและสวัสดิการ</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c5" data-pv-sys="dee"><span class="ic"><span class="n">5</span><svg class="i"><use href="#i-heart"/></svg></span><span class="tx" data-en="&lt;b&gt;TLDee Good Deeds&lt;/b&gt;&lt;small&gt;Ethics · Volunteering&lt;/small&gt;"><b>TLDee ระบบคนดี</b><small>คุณธรรม · จริยธรรม · จิตอาสา</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c6" data-action="campusTour"><span class="ic"><span class="n">6</span><svg class="i"><use href="#i-cube"/></svg></span><span class="tx" data-en="&lt;b&gt;3D campus tour&lt;/b&gt;&lt;small&gt;Explore the college virtually&lt;/small&gt;"><b>ทัวร์วิทยาลัย 3 มิติ</b><small>ชมวิทยาลัยแบบเสมือนจริง</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c7" data-pv="chat"><span class="ic"><span class="n">7</span><svg class="i"><use href="#i-mic"/></svg></span><span class="tx" data-en="&lt;b&gt;Ask Nong Tantawan&lt;/b&gt;&lt;small&gt;Tap to talk or type a question&lt;/small&gt;"><b>สอบถามน้องทานตะวัน</b><small>แตะเพื่อพูด หรือพิมพ์คำถาม</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
+      <button type="button" class="mb c8" data-pv="more"><span class="ic"><span class="n">8</span><svg class="i"><use href="#i-grid"/></svg></span><span class="tx" data-en="&lt;b&gt;More&lt;/b&gt;&lt;small&gt;Places · Food · Stays&lt;/small&gt;"><b>เมนูอื่นๆ</b><small>ที่เที่ยว · ร้านอาหาร · ที่พัก</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
     </section>
 
     <section class="quick">
-      <button type="button" class="qb" data-action="showGuide" data-img="/static/guides/user-guide.jpg" data-msg="guideMsg"><span class="qi"><svg class="i"><use href="#i-book"/></svg></span>คู่มือการใช้งาน<svg class="i go"><use href="#i-chev"/></svg></button>
-      <button type="button" class="qb" data-action="showSurvey"><span class="qi"><svg class="i"><use href="#i-star"/></svg></span><span>แบบประเมิน<br>ความพึงพอใจ</span><svg class="i go"><use href="#i-chev"/></svg></button>
-      <button type="button" class="qb" data-pv-sys="room"><span class="qi"><svg class="i"><use href="#i-board"/></svg></span>ระบบจองห้องประชุม<svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb" data-action="showGuide" data-img="/static/guides/user-guide.jpg" data-msg="guideMsg"><span class="qi"><svg class="i"><use href="#i-book"/></svg></span><span data-en="User guide">คู่มือการใช้งาน</span><svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb" data-action="showSurvey"><span class="qi"><svg class="i"><use href="#i-star"/></svg></span><span data-en="Satisfaction&lt;br&gt;survey">แบบประเมิน<br>ความพึงพอใจ</span><svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb" data-pv-sys="room"><span class="qi"><svg class="i"><use href="#i-board"/></svg></span><span data-en="Meeting room booking">ระบบจองห้องประชุม</span><svg class="i go"><use href="#i-chev"/></svg></button>
     </section>
 
     <footer class="ft">
-      <div class="slogan"><b>ก้าวสู่อนาคตที่ดีกว่า <em>ไปด้วยกัน</em></b><small>วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์</small></div>
-      <div class="qrbox"><div class="t">เว็บไซต์วิทยาลัย<small><svg class="i"><use href="#i-globe"/></svg>www.tl.ac.th</small></div><div class="q" id="siteQr"></div></div>
+      <div class="slogan" data-en="&lt;b&gt;Towards a better future &lt;em&gt;together&lt;/em&gt;&lt;/b&gt;&lt;small&gt;Thaluang Cementhai Anusorn Technical College&lt;/small&gt;"><b>ก้าวสู่อนาคตที่ดีกว่า <em>ไปด้วยกัน</em></b><small>วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์</small></div>
+      <div class="qrbox"><div class="t"><span data-en="College website">เว็บไซต์วิทยาลัย</span><small><svg class="i"><use href="#i-globe"/></svg>www.tl.ac.th</small></div><div class="q" id="siteQr"></div></div>
     </footer>
   </section>
 
@@ -744,11 +751,12 @@
   <section id="pvChat" class="chat-panel">
     <div class="ch">
       <div class="face"><i></i><i></i><b></b></div>
-      <div><h2>น้องทานตะวัน-Bot</h2><p>ถามอะไรก็ได้ ยินดีช่วยเสมอครับ</p></div>
+      <div><h2 data-en="Nong Tantawan-Bot">น้องทานตะวัน-Bot</h2><p data-en="Ask me anything, happy to help">ถามอะไรก็ได้ ยินดีช่วยเสมอครับ</p></div>
       <div class="side">
         <div class="btns">
-          <button type="button" class="pill ghost" data-action="newChat"><svg class="i"><use href="#i-pen"/></svg>คุยใหม่</button>
-          <button type="button" class="pill light" data-pv="home"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</button>
+          <div class="lang-tg sm" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th">ไทย</button><button type="button" data-lang="en">EN</button></div>
+          <button type="button" class="pill ghost" data-action="newChat"><svg class="i"><use href="#i-pen"/></svg><span data-en="New chat">คุยใหม่</span></button>
+          <button type="button" class="pill light" data-pv="home"><svg class="i"><use href="#i-home"/></svg><span data-en="Home">หน้าแรก</span></button>
         </div>
         <div class="badges">
           <div class="net net-good" id="net"><span class="bars"><i></i><i></i><i></i></span><span class="net-text">เน็ตดี</span></div>
@@ -758,25 +766,25 @@
     </div>
 
     <div class="scroll" id="scroll"><main class="chat" id="chat"></main></div>
-    <button type="button" id="stopTalk" class="stop-talk">หยุดพูด</button>
+    <button type="button" id="stopTalk" class="stop-talk" data-en="Stop">หยุดพูด</button>
 
     <div class="dock">
       <div class="chips">
-        <button type="button" class="chip" data-q="สมัครเรียนต้องทำอย่างไร มีคุณสมบัติอะไรบ้าง"><svg class="i"><use href="#i-clip"/></svg>สมัครเรียนทำอย่างไร</button>
-        <button type="button" class="chip" data-q="เปิดสอนสาขาอะไรบ้าง"><svg class="i"><use href="#i-layers"/></svg>เปิดสอนสาขาอะไรบ้าง</button>
-        <button type="button" class="chip" data-q="วิทยาลัยมีผลงานและรางวัลอะไรบ้าง"><svg class="i"><use href="#i-trophy"/></svg>ผลงานและรางวัล</button>
-        <button type="button" class="chip" data-q="ติดต่อวิทยาลัยได้ช่องทางไหนบ้าง"><svg class="i"><use href="#i-phone"/></svg>ช่องทางติดต่อ</button>
+        <button type="button" class="chip" data-q="สมัครเรียนต้องทำอย่างไร มีคุณสมบัติอะไรบ้าง" data-q-en="How do I apply and what are the requirements?"><svg class="i"><use href="#i-clip"/></svg><span data-en="How to apply">สมัครเรียนทำอย่างไร</span></button>
+        <button type="button" class="chip" data-q="เปิดสอนสาขาอะไรบ้าง" data-q-en="What programs do you offer?"><svg class="i"><use href="#i-layers"/></svg><span data-en="Programs">เปิดสอนสาขาอะไรบ้าง</span></button>
+        <button type="button" class="chip" data-q="วิทยาลัยมีผลงานและรางวัลอะไรบ้าง" data-q-en="What awards has the college won?"><svg class="i"><use href="#i-trophy"/></svg><span data-en="Awards">ผลงานและรางวัล</span></button>
+        <button type="button" class="chip" data-q="ติดต่อวิทยาลัยได้ช่องทางไหนบ้าง" data-q-en="How can I contact the college?"><svg class="i"><use href="#i-phone"/></svg><span data-en="Contact">ช่องทางติดต่อ</span></button>
       </div>
       <form class="composer" id="composer">
         <svg class="i"><use href="#i-kbd"/></svg>
-        <input id="q" placeholder="แตะเพื่อพิมพ์คำถาม…" autocomplete="off">
+        <input id="q" data-ph="placeholder" placeholder="แตะเพื่อพิมพ์คำถาม…" autocomplete="off">
         <button type="submit" class="send" title="ส่ง"><svg viewBox="0 0 24 24"><path d="M3 20.5V14l8-2-8-2V3.5L22 12 3 20.5z"/></svg></button>
       </form>
       <button type="button" class="talk" id="mic" title="แตะเพื่อพูด">
         <span class="mic-ic"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2z"/></svg></span>
         <span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="when-idle">แตะเพื่อพูด<small>หุ่นฟังจนคุณพูดจบเอง</small></span>
-        <span class="when-listen">กำลังฟัง…<small>แตะอีกครั้งเมื่อพูดจบ</small></span>
+        <span class="when-idle" data-en="Tap to speak&lt;small&gt;I will listen until you finish&lt;/small&gt;">แตะเพื่อพูด<small>หุ่นฟังจนคุณพูดจบเอง</small></span>
+        <span class="when-listen" data-en="Listening…&lt;small&gt;Tap again when you finish&lt;/small&gt;">กำลังฟัง…<small>แตะอีกครั้งเมื่อพูดจบ</small></span>
       </button>
     </div>
   </section>
@@ -784,40 +792,40 @@
   <!-- ===== แผง: ข้อมูลพื้นฐาน ===== -->
   <div class="layer" id="pvInfo"><div class="dim" data-pv="close"></div>
     <div class="sheet tall">
-      <h3><span class="hi"><svg class="i"><use href="#i-school"/></svg></span>ข้อมูลพื้นฐาน</h3>
-      <h4>ข่าวเด่นวันนี้ <span>แตะข่าวให้น้องทานตะวันอ่านให้ฟัง</span></h4>
+      <h3><span class="hi"><svg class="i"><use href="#i-school"/></svg></span><span data-en="College info">ข้อมูลพื้นฐาน</span></h3>
+      <h4 data-en="Today’s highlights &lt;span&gt;Tap a story to hear it&lt;/span&gt;">ข่าวเด่นวันนี้ <span>แตะข่าวให้น้องทานตะวันอ่านให้ฟัง</span></h4>
       <div class="newsbox"><div class="news" id="newsGrid"></div><div class="pager" id="pager"></div></div>
-      <h4>ข้อมูลวิทยาลัย</h4>
+      <h4 data-en="About the college">ข้อมูลวิทยาลัย</h4>
       <div class="tiles four">
-        <button type="button" class="tile" data-action="showCalendar"><span class="ti"><svg class="i"><use href="#i-cal"/></svg></span>ปฏิทินแนะแนว</button>
-        <button type="button" class="tile" data-action="showGallery"><span class="ti"><svg class="i"><use href="#i-img"/></svg></span>คลังภาพกิจกรรม</button>
-        <button type="button" class="tile" data-q="ประวัติความเป็นมาของวิทยาลัย"><span class="ti"><svg class="i"><use href="#i-land"/></svg></span>ประวัติวิทยาลัย</button>
-        <button type="button" class="tile" data-q="เปิดสอนสาขาอะไรบ้าง"><span class="ti"><svg class="i"><use href="#i-layers"/></svg></span>สาขาที่เปิดสอน</button>
-        <button type="button" class="tile" data-q="วิทยาลัยมีผลงานและรางวัลอะไรบ้าง"><span class="ti"><svg class="i"><use href="#i-trophy"/></svg></span>ผลงานและรางวัล</button>
-        <button type="button" class="tile" data-action="showMap"><span class="ti"><svg class="i"><use href="#i-map"/></svg></span>แผนผังวิทยาลัย</button>
-        <button type="button" class="tile" data-action="showDirectors"><span class="ti"><svg class="i"><use href="#i-tie"/></svg></span>ผู้บริหารภาคกลาง</button>
-        <button type="button" class="tile" data-q="ติดต่อวิทยาลัยได้ช่องทางไหนบ้าง"><span class="ti"><svg class="i"><use href="#i-phone"/></svg></span>ช่องทางติดต่อ</button>
+        <button type="button" class="tile" data-action="showCalendar"><span class="ti"><svg class="i"><use href="#i-cal"/></svg></span><span data-en="Guidance calendar">ปฏิทินแนะแนว</span></button>
+        <button type="button" class="tile" data-action="showGallery"><span class="ti"><svg class="i"><use href="#i-img"/></svg></span><span data-en="Photo gallery">คลังภาพกิจกรรม</span></button>
+        <button type="button" class="tile" data-q="ประวัติความเป็นมาของวิทยาลัย" data-q-en="Tell me the history of the college"><span class="ti"><svg class="i"><use href="#i-land"/></svg></span><span data-en="History">ประวัติวิทยาลัย</span></button>
+        <button type="button" class="tile" data-q="เปิดสอนสาขาอะไรบ้าง" data-q-en="What programs do you offer?"><span class="ti"><svg class="i"><use href="#i-layers"/></svg></span><span data-en="Programs">สาขาที่เปิดสอน</span></button>
+        <button type="button" class="tile" data-q="วิทยาลัยมีผลงานและรางวัลอะไรบ้าง" data-q-en="What awards has the college won?"><span class="ti"><svg class="i"><use href="#i-trophy"/></svg></span><span data-en="Awards">ผลงานและรางวัล</span></button>
+        <button type="button" class="tile" data-action="showMap"><span class="ti"><svg class="i"><use href="#i-map"/></svg></span><span data-en="Campus map">แผนผังวิทยาลัย</span></button>
+        <button type="button" class="tile" data-action="showDirectors"><span class="ti"><svg class="i"><use href="#i-tie"/></svg></span><span data-en="College directors">ผู้บริหารภาคกลาง</span></button>
+        <button type="button" class="tile" data-q="ติดต่อวิทยาลัยได้ช่องทางไหนบ้าง" data-q-en="How can I contact the college?"><span class="ti"><svg class="i"><use href="#i-phone"/></svg></span><span data-en="Contact">ช่องทางติดต่อ</span></button>
       </div>
-      <button type="button" class="pv-close" data-pv="close"><svg class="i"><use href="#i-x"/></svg>ปิด กลับหน้าแรก</button>
+      <button type="button" class="pv-close" data-pv="close"><svg class="i"><use href="#i-x"/></svg><span data-en="Close">ปิด กลับหน้าแรก</span></button>
     </div>
   </div>
 
   <!-- ===== แผง: เมนูอื่นๆ ===== -->
   <div class="layer" id="pvMore"><div class="dim" data-pv="close"></div>
     <div class="sheet">
-      <h3><span class="hi"><svg class="i"><use href="#i-grid"/></svg></span>เมนูอื่นๆ</h3>
+      <h3><span class="hi"><svg class="i"><use href="#i-grid"/></svg></span><span data-en="More">เมนูอื่นๆ</span></h3>
       <div class="tiles" id="pvMoreTiles"></div>
-      <button type="button" class="pv-close" data-pv="close"><svg class="i"><use href="#i-x"/></svg>ปิด กลับหน้าแรก</button>
+      <button type="button" class="pv-close" data-pv="close"><svg class="i"><use href="#i-x"/></svg><span data-en="Close">ปิด กลับหน้าแรก</span></button>
     </div>
   </div>
 
   <!-- ===== แผง: ระบบที่เปิดบนจอไม่ได้ → QR ===== -->
   <div class="layer" id="pvQr"><div class="dim" data-pv="close"></div>
     <div class="qrmodal">
-      <span class="tg"><svg class="i"><use href="#i-globe"/></svg>สแกนเปิดในมือถือ</span>
+      <span class="tg"><svg class="i"><use href="#i-globe"/></svg><span data-en="Scan to open on your phone">สแกนเปิดในมือถือ</span></span>
       <h3 id="pvQrTitle"></h3><p id="pvQrSub"></p>
       <div class="qr" id="pvQrBox"></div><div class="url" id="pvQrUrl"></div>
-      <button type="button" class="pv-close" data-pv="close"><svg class="i"><use href="#i-x"/></svg>ปิด กลับหน้าแรก</button>
+      <button type="button" class="pv-close" data-pv="close"><svg class="i"><use href="#i-x"/></svg><span data-en="Close">ปิด กลับหน้าแรก</span></button>
     </div>
   </div>
 
@@ -830,8 +838,8 @@
   <div id="tourView">
     <div id="pvWeb"><span class="ic"><svg class="i"><use id="pvWebIcon" href="#i-cube"/></svg></span>
       <div><b id="pvWebTitle">ทัวร์วิทยาลัย 3 มิติ</b><small id="pvWebSub">ชมวิทยาลัยแบบเสมือนจริง</small></div>
-      <div id="pvWebQr"><span>กรอกในมือถือ<br>สะดวกกว่า สแกนเลย</span><i></i></div>
-      <button type="button" class="pill light" data-pv="home"><svg class="i"><use href="#i-home"/></svg>กลับหน้าแรก</button></div>
+      <div id="pvWebQr"><span data-en="Easier on your phone&lt;br&gt;Scan now">กรอกในมือถือ<br>สะดวกกว่า สแกนเลย</span><i></i></div>
+      <button type="button" class="pill light" data-pv="home"><svg class="i"><use href="#i-home"/></svg><span data-en="Back to home">กลับหน้าแรก</span></button></div>
     <iframe title="ระบบของวิทยาลัย" allow="fullscreen"></iframe>
   </div>
 

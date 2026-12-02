@@ -288,3 +288,32 @@ def test_tldee_qr_login_wired_to_scanner():
     assert 'out: "#/out"' in js and "openLoginQr(code)" in js
     sh = (Path(__file__).resolve().parent.parent / "pi" / "start.sh").read_text(encoding="utf-8")
     assert "--kiosk-printing --class=tlbot-screen" in sh   # ปุ่มพิมพ์เกียรติบัตรออกเครื่องพิมพ์เลย
+
+
+def test_screen_v_switches_to_english_in_chrome(tmp_path, monkeypatch):
+    """ปุ่ม ไทย/EN บนจอแนวตั้ง: ข้อความในหน้า (data-en) เมนูอื่นๆ และช่องพิมพ์เปลี่ยนเป็นอังกฤษ"""
+    import threading
+    from werkzeug.serving import make_server
+    chrome = _chrome()
+    if not chrome:
+        pytest.skip("ไม่มี Chrome/Chromium")
+    monkeypatch.setattr(ps, "fetch_headers", lambda url: {})
+    srv = make_server("127.0.0.1", 0, server.app, threaded=True)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{srv.server_port}/screen-v?preview=1&pv=en"
+        out = subprocess.run([chrome, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp_path}", "--timeout=8000",
+                              "--dump-dom", url], capture_output=True, text=True, encoding="utf-8", timeout=90).stdout
+    finally:
+        srv.shutdown()
+    assert 'data-pv-ready="1"' in out, out[-800:]
+    assert '<html lang="en"' in out
+    assert "<b>Admissions</b>" in out and ">Visit Ayutthaya</button>" in out
+    assert 'placeholder="Tap to type a question' in out
+    assert '<button type="button" data-lang="en" class="on">EN</button>' in out
+
+
+def test_screen_v_language_toggle_present():
+    html = (Path(__file__).resolve().parent / "static" / "screen_v.html").read_text(encoding="utf-8")
+    assert html.count('class="lang-tg') == 2                 # หน้าแรก + หน้าแชท
+    assert html.count("data-q-en=") >= 8                       # ปุ่มคำถามมีคำถามอังกฤษ

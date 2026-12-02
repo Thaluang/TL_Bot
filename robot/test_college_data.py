@@ -93,3 +93,16 @@ def test_director_profiles_reach_ai_prompt():
     prompt = format_all_data(data, {}, sar_text="")
     for text in ("Fix-it Center", "ศาลาดุสิตดาลัย", "วิทยาลัยเกษตรและเทคโนโลยีเพชรบุรี", "วิทยาลัยการอาชีพนครนายก"):
         assert text in prompt, text
+
+
+def test_tantawan_history_and_invention_entries_reach_ai_prompt():
+    """ประวัติน้องทานตะวัน-Bot + สิ่งประดิษฐ์ที่ผ่าน Concept Paper ระดับจังหวัด 2569 (57 ผลงาน 7 ประเภท)"""
+    data = load_college_data()
+    inv = data["ผลงานที่ส่งประกวดสิ่งประดิษฐ์ของคนรุ่นใหม่ 2569 ระดับจังหวัดสระบุรี"]
+    assert inv["จำนวนผลงานทั้งหมด"] == 57
+    assert sum(len(v) for v in inv["รายการผลงานแยกตามประเภท"].values()) == 57
+    assert list(inv["จำนวนผลงานแยกตามประเภท"].values()) == [13, 5, 11, 9, 9, 8, 2]
+    assert inv["จำนวนผลงานแยกตามวิทยาลัย"]["วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์"] == 12
+    prompt = format_all_data(data, {}, sar_text="")
+    for text in ("ที่มาของชื่อ", "ABU อาชีวศึกษา ครั้งที่ 32", "IV-PING", "ระบบวินิจฉัยโรคใบข้าวด้วยปัญญาประดิษฐ์"):
+        assert text in prompt

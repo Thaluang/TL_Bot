@@ -72,6 +72,10 @@
   .err.show,.warn.show{display:block}
 
   /* ---- สถิติ ---- */
+  .ev-card{margin-top:12px}
+  .ev-kpis .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .ev-h{font-size:.95rem;margin:6px 0 4px}
+  .ev-tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:#fdecea;color:#b3261e;white-space:nowrap}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
   .kpi .label{font-size:.82rem;color:var(--muted)}
   .kpi .value{font-size:2.2rem;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -229,6 +233,21 @@
         <a class="btn g sm" href="/low_ratings.doc" download title="คำถามที่ได้ 1–2 ดาวทั้งหมด พร้อมคำตอบที่ครูเพิ่มแล้ว">⬇️ ดาวน์โหลดไฟล์ Word</a></div>
         <p class="hint">กด ✏️ เพิ่มคำตอบที่ถูก แล้วหุ่นจะใช้คำตอบนั้นตอบข้อนี้ทันที (ต้องเข้าสู่ระบบ) <span id="lowAnswered"></span></p>
         <ul class="rows" id="low"></ul></div>
+    </section>
+    <!-- ผลวัดคุณภาพการตอบ (eval/run_eval.py) — ซ่อนไว้ถ้ายังไม่เคยวัด -->
+    <section class="card ev-card" id="evCard" hidden>
+      <div class="card-head"><h2>🎯 ผลวัดคุณภาพการตอบ</h2></div>
+      <p class="hint" id="evHint"></p>
+      <div class="kpis ev-kpis">
+        <div class="kpi"><div class="label">ความแม่นยำ (ตอบถูกครบ)</div><div class="value" id="evAcc">–</div><div class="sub" id="evAccSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">ปฏิเสธถูกต้อง เมื่อถามนอกฐานข้อมูล</div><div class="value" id="evRef">–</div><div class="sub" id="evRefSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">เวลาถึงประโยคแรก (มัธยฐาน)</div><div class="value" id="evFirst">–</div><div class="sub" id="evFirstSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">ตอบไม่สำเร็จ</div><div class="value" id="evErr">–</div><div class="sub" id="evN">&nbsp;</div></div>
+      </div>
+      <div class="grid">
+        <div><h3 class="ev-h">แยกตามหมวด (คำถามในฐานข้อมูล)</h3><ul class="rows" id="evCats"></ul></div>
+        <div><h3 class="ev-h">ข้อที่ไม่ผ่าน</h3><ul class="rows" id="evFails"></ul></div>
+      </div>
     </section>
     <!-- คำตอบที่ครูเพิ่ม: หุ่นใช้ตอบก่อนข้อมูลอื่น (เซิร์ฟเวอร์ส่งต่อท้ายข้อมูลให้ AI) -->
     <section class="card ta-card" id="taCard">
@@ -416,6 +435,33 @@ function load() {
 }
 load();
 setInterval(load, 30000);
+
+// ================= ผลวัดคุณภาพการตอบ (/eval.json รอบล่าสุด) =================
+const EV_NAME = { partial: "ถูกบางส่วน", wrong: "ผิด", refused: "ปฏิเสธ", hallucinated: "แต่งข้อมูล", answered_general: "ตอบความรู้ทั่วไป" };
+const pct = (n, d) => (d ? (100 * n / d).toFixed(1) + "%" : "–");
+function loadEval() {
+  fetch("/eval.json").then((r) => (r.ok ? r.json() : {})).then((d) => {
+    if (!d || !d.in) { $("evCard").hidden = true; return; }
+    $("evCard").hidden = false;
+    $("evHint").textContent = `ทดสอบอัตโนมัติ ${d.date} · คำถาม ${d.in.total + d.out.total} ข้อ · ตรวจคำตอบโดย ${d.judge} เทียบกับคำตอบอ้างอิงจากรายงาน SAR`;
+    $("evAcc").textContent = pct(d.in.correct, d.in.total);
+    $("evAccSub").textContent = `ถูก ${d.in.correct}/${d.in.total} · บางส่วน ${d.in.partial} · ผิด ${d.in.wrong} · ปฏิเสธ ${d.in.refused}`;
+    $("evRef").textContent = pct(d.out.refused, d.out.total);
+    $("evRefSub").textContent = `${d.out.refused}/${d.out.total} · แต่งข้อมูล ${d.out.hallucinated} · ตอบความรู้ทั่วไป ${d.out.answered_general}`;
+    $("evFirst").innerHTML = d.first_s ? `${d.first_s.median}<span class="unit">วินาที</span>` : "–";
+    $("evFirstSub").textContent = d.first_s ? `เฉลี่ย ${d.first_s.mean} · p90 ${d.first_s.p90} วินาที` : "";
+    $("evErr").textContent = d.errors;
+    $("evN").textContent = `ในฐานข้อมูล ${d.in.total} · นอกฐานข้อมูล ${d.out.total} ข้อ`;
+    $("evCats").innerHTML = (d.categories || []).map((c) =>
+      `<li><span class="q">${esc(c.category)}</span><span class="c">${c.correct}/${c.total}</span>` +
+      `<span class="bar"><i style="width:${(c.correct / Math.max(1, c.total)) * 100}%"></i></span></li>`).join("");
+    $("evFails").innerHTML = (d.failures || []).length ? d.failures.map((f) =>
+      `<li><span class="q">${esc(f.question)}</span><span class="ev-tag">${esc(EV_NAME[f.verdict] || f.verdict)}</span>` +
+      `<small>${esc(f.reason)}</small></li>`).join("") : '<li class="empty">ผ่านทุกข้อ 🎉</li>';
+  }).catch(() => {});
+}
+loadEval();
+setInterval(loadEval, 5 * 60 * 1000);
 
 // ================= คำตอบที่ครูเพิ่ม (จากคำถามที่ได้ 1–2 ดาว) =================
 let taItems = [];

@@ -919,6 +919,21 @@ def stats_page():
     return send_from_directory(STATIC_DIR, "stats.html")
 
 
+EVAL_RESULTS = Path(__file__).resolve().parent.parent / "eval" / "results"
+
+
+@app.get("/eval.json")
+def eval_json():
+    """ผลวัดคุณภาพการตอบรอบล่าสุด (eval/run_eval.py เขียน summary.json) — หน้า /stats แสดง, ไม่มีผล = {}"""
+    found = sorted(EVAL_RESULTS.glob("*/summary.json"), key=lambda p: p.stat().st_mtime) if EVAL_RESULTS.is_dir() else []
+    if not found:
+        return jsonify({})
+    try:
+        return jsonify(json.loads(found[-1].read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return jsonify({})
+
+
 @app.get("/stats.json")
 def stats_json():
     d = stats.summary(now=_now())

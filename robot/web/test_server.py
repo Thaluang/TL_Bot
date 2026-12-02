@@ -1352,3 +1352,21 @@ def test_eval_requests_skip_answer_cache(monkeypatch):
     for _ in range(2):
         c.post("/ask/stream", json={"question": "สาขาพิเศษ"}, headers={"X-Eval": "1"}).get_data()
     assert len(calls) == 2 and server.answers.get("สาขาพิเศษ", "th") is None
+
+
+def test_eval_json_returns_latest_summary(tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "EVAL_RESULTS", tmp_path)
+    assert make_client().get("/eval.json").get_json() == {}
+    import os
+    import time as _t
+    for name, acc in (("old", 1), ("new", 2)):
+        d = tmp_path / name
+        d.mkdir()
+        (d / "summary.json").write_text(_json.dumps({"in": {"correct": acc}}), encoding="utf-8")
+        os.utime(d / "summary.json", (_t.time() + acc, _t.time() + acc))
+    assert make_client().get("/eval.json").get_json() == {"in": {"correct": 2}}
+
+
+def test_stats_page_has_eval_section():
+    html = make_client().get("/stats").data.decode("utf-8")
+    assert 'id="evCard"' in html and 'fetch("/eval.json")' in html

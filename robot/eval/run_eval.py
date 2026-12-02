@@ -242,6 +242,18 @@ def summarize(rows, target, out_dir):
     for r in errors:
         lines.append(f"- **[error] {r['question']}** — {r['error']}")
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # ไฟล์สำหรับหน้า /stats (เซิร์ฟเวอร์อ่านรอบล่าสุดที่ /eval.json)
+    stat = lambda xs: {"mean": round(statistics.mean(xs), 2), "median": round(statistics.median(xs), 2),   # noqa: E731
+                       "p90": round(p90(xs), 2)} if xs else None
+    by_cat = [{"category": cat, "total": len(rs), "correct": v(rs, "correct"), "partial": v(rs, "partial")}
+              for cat in dict.fromkeys(r["category"] for r in ins) for rs in [[r for r in ins if r["category"] == cat]]]
+    (out_dir / "summary.json").write_text(json.dumps({
+        "date": datetime.now().strftime("%Y-%m-%d %H:%M"), "target": target, "judge": JUDGE_MODEL,
+        "in": {"total": len(ins), **{k: v(ins, k) for k in ("correct", "partial", "wrong", "refused")}},
+        "out": {"total": len(outs), **{k: v(outs, k) for k in ("refused", "hallucinated", "answered_general")}},
+        "first_s": stat(firsts), "total_s": stat(totals), "errors": len(errors), "categories": by_cat,
+        "failures": [{"question": r["question"], "verdict": r["verdict"], "reason": r.get("reason", "")} for r in bad],
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
     return "\n".join(lines[:26])
 
 

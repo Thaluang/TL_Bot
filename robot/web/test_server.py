@@ -430,7 +430,7 @@ def test_menu_endpoint_returns_tree_without_ai(monkeypatch):
     r = make_client().get("/menu")
     assert r.status_code == 200
     m = r.get_json()
-    assert set(m) == {"trips", "souvenirs", "stay", "food", "cafe", "market", "directors", "director_groups"}   # directors = ผอ.สอจ. / director_groups = ผู้บริหารภาคกลางแยกจังหวัด
+    assert set(m) == {"trips", "souvenirs", "stay", "food", "cafe", "market", "ayutthaya", "directors", "director_groups"}   # directors = ผอ.สอจ. / director_groups = ผู้บริหารภาคกลางแยกจังหวัด
     assert [c["key"] for c in m["trips"]["categories"]] == list(server.saraburi_data["ท่องเที่ยวสระบุรี"])
 
 
@@ -987,7 +987,7 @@ def test_dock_chips_and_all_menu():
     # เมนูทั้งหมดเรียงตามความสำคัญ: เรื่องวิทยาลัยก่อน แล้วค่อยเรื่องเที่ยว/กินในสระบุรี
     order = ['data-t="cApply"', 'data-t="cPrograms"', 'data-action="showDirectors"', 'data-t="cAwards"',
              'data-action="showMap"', 'data-action="campusTour"', 'data-t="cContact"',
-             'data-menu="trips"', 'data-menu="souvenirs"', 'data-menu="food"', 'data-menu="cafe"', 'data-menu="stay"', 'data-menu="market"']
+             'data-menu="trips"', 'data-menu="souvenirs"', 'data-menu="food"', 'data-menu="cafe"', 'data-menu="stay"', 'data-menu="ayutthaya"', 'data-menu="market"']
     pos = [tpl.index(k) for k in order]
     assert pos == sorted(pos) and tpl.count('class="menu-btn"') == len(order)
     for needle in ('data-action="showMap"', 'data-menu="trips"', 'data-menu="souvenirs"', 'data-menu="stay"', 'data-menu="food"', 'data-menu="cafe"', 'data-menu="market"',

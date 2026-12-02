@@ -123,3 +123,21 @@ def test_prompt_has_no_photo_filenames():
     text = format_all_data({}, load_saraburi_data())
     assert not re.search(r"\.jpe?g", text)
     assert "น้ำตกเจ็ดสาวน้อย" in text
+
+
+def test_detailed_categories_collapse_when_question_is_off_topic():
+    """หมวดรายละเอียดเยอะ (ที่พักทั่วจังหวัด/อยุธยา ฯลฯ) ส่งเต็มเฉพาะเมื่อคำถามเกี่ยว — ไม่งั้นเหลือชื่อบรรทัดเดียว"""
+    hotel = {"ชื่อ": "โรงแรมทดสอบ", "อำเภอ": "อุทัย", "จังหวัด": "พระนครศรีอยุธยา", "โทร": "035-000-000", "ราคา": "999 บาท"}
+    data = {"เที่ยวอยุธยา": {"ที่พักอยุธยา": [hotel]}}
+    off = format_all_data({}, data, sar_text="", question="สมัครเรียนยังไง")
+    assert "โรงแรมทดสอบ (อ.อุทัย จ.พระนครศรีอยุธยา)" in off and "035-000-000" not in off
+    assert "035-000-000" in format_all_data({}, data, sar_text="", question="ที่พักในอยุธยามีที่ไหนบ้าง")
+    assert "999 บาท" in format_all_data({}, data, sar_text="", question="โรงแรมทดสอบ ติดต่อยังไง")   # ถามชื่อตรง ๆ
+    assert "035-000-000" in format_all_data({}, data, sar_text="")   # ไม่มีคำถาม = ส่งเต็ม
+
+
+def test_ayutthaya_section_loaded():
+    data = load_saraburi_data()
+    ay = data["เที่ยวอยุธยา"]
+    assert list(ay) == ["ที่เที่ยวอยุธยา", "วัดอยุธยา", "ที่พักอยุธยา", "ร้านอาหารอยุธยา"]
+    assert all(e.get("จังหวัด") == "พระนครศรีอยุธยา" for items in ay.values() for e in items)

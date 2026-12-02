@@ -83,7 +83,7 @@ def test_english_answer_case_insensitive_and_caption_lang(DIR):
 
 def test_menu_tree_shape(DIR):
     m = menu_tree(DATA, places_dir=DIR)
-    assert set(m) == {"trips", "souvenirs", "stay", "food", "cafe", "market"}
+    assert set(m) == {"trips", "souvenirs", "stay", "food", "cafe", "market", "ayutthaya"}
     assert [c["key"] for c in m["trips"]["categories"]] == list(DATA["ท่องเที่ยวสระบุรี"])
     item = m["trips"]["categories"][0]["items"][0]
     assert item["name"] == {"th": "น้ำตกเจ็ดสาวน้อย", "en": "Jet Sao Noi Waterfall"}
@@ -96,10 +96,11 @@ def test_menu_tree_empty_data(DIR):
     assert menu_tree({}, places_dir=DIR) == {
         "trips": {"label": {"th": "ที่เที่ยวสระบุรี", "en": "Places to visit"}, "categories": []},
         "souvenirs": {"label": {"th": "ของฝากสระบุรี", "en": "Souvenirs"}, "categories": []},
-        "stay": {"label": {"th": "ที่พักใกล้วิทยาลัย", "en": "Places to stay"}, "categories": []},
+        "stay": {"label": {"th": "ที่พักสระบุรี", "en": "Places to stay"}, "categories": []},
         "food": {"label": {"th": "ร้านอาหารใกล้วิทยาลัย", "en": "Places to eat"}, "categories": []},
         "cafe": {"label": {"th": "คาเฟ่แนะนำ", "en": "Cafés"}, "categories": []},
-        "market": {"label": {"th": "ตลาดใกล้วิทยาลัย", "en": "Markets"}, "categories": []}}
+        "market": {"label": {"th": "ตลาดใกล้วิทยาลัย", "en": "Markets"}, "categories": []},
+        "ayutthaya": {"label": {"th": "เที่ยวอยุธยา", "en": "Ayutthaya"}, "categories": []}}
 
 
 def test_refusal_answer_shows_no_photo_of_other_place(DIR):

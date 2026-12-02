@@ -2,7 +2,7 @@
 วัดคุณภาพการตอบของหุ่น — ตัวเลขสำหรับรายงานประกวด
 
 ยิงคำถามผ่านเส้นทางเดียวกับจอหุ่น (POST /ask/stream) แล้ววัด:
-  1) ความแม่นยำ: คำถามจากคลังคำถาม-คำตอบ SAR 2568 (มีคำตอบอ้างอิง) — ให้ Claude ตรวจเทียบกับคำตอบอ้างอิง
+  1) ความแม่นยำ: คำถามจากคลังคำถาม-คำตอบ SAR 2569 (มีคำตอบอ้างอิง) — ให้ Claude ตรวจเทียบกับคำตอบอ้างอิง
   2) เวลาตอบ: วินาทีถึงคำแรก (ข้อความแรกที่หุ่นพูด/โชว์ได้) และถึงตอบครบ
   3) อัตราปฏิเสธถูกต้อง: คำถามนอกฐานข้อมูล (eval/out_of_scope.json) — หุ่นต้องบอกว่าไม่มีข้อมูล ห้ามแต่ง
 
@@ -131,7 +131,7 @@ JUDGE_SCHEMA = {
 }
 
 JUDGE_IN = """You grade answers from a Thai vocational-college information robot.
-Compare the robot's answer with the reference answer (from the college's official SAR 2568 report).
+Compare the robot's answer with the reference answer (from the college's official SAR 2569 report).
 
 - correct: the answer contains the key facts of the reference and states nothing that contradicts it. Extra friendly wording, emojis, follow-up questions, or extra correct context are fine.
 - partial: some key facts are right but an important part is missing, or it is vaguer than the reference.
@@ -200,7 +200,7 @@ def summarize(rows, target, out_dir):
         f"- วันที่: {datetime.now():%Y-%m-%d %H:%M}",
         f"- ทดสอบที่: {target}",
         f"- คำถามทั้งหมด {len(rows)} ข้อ (ในฐานข้อมูล {len(ins)} / นอกฐานข้อมูล {len(outs)})",
-        f"- ผู้ตรวจ: {JUDGE_MODEL} เทียบกับคำตอบอ้างอิงจากรายงาน SAR 2568",
+        f"- ผู้ตรวจ: {JUDGE_MODEL} เทียบกับคำตอบอ้างอิงจากรายงาน SAR 2569",
         "",
         "## ตัวเลขหลัก",
         "",

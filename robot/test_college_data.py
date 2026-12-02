@@ -28,7 +28,7 @@ def test_sar_2568_included_without_internal_sections():
     # ส่วนข้อมูลภายในของเอกสารต้นฉบับไม่ส่งให้หุ่น
     assert "จุดที่ควรพัฒนาและแผนปี 2569 (ข้อมูลภายใน)" not in sar
     assert "ข้อความที่ขัดกัน" not in sar
-    assert "รายงาน SAR ปีการศึกษา 2568" in format_all_data({}, {})
+    assert "รายงาน SAR ปีการศึกษา 2569" in format_all_data({}, {})
 
 
 def test_programs_follow_sar_2568():

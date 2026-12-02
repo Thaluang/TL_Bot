@@ -33,7 +33,7 @@ def _without_photos(data):
 
 
 def load_sar_text() -> str:
-    """ข้อมูลจากรายงาน SAR 2568 (ข้อความ markdown) — ไม่มีไฟล์ก็คืน "" ให้ระบบรันต่อได้"""
+    """ข้อมูลจากรายงาน SAR 2569 (ข้อความ markdown) — ไม่มีไฟล์ก็คืน "" ให้ระบบรันต่อได้"""
     path = Path(config.SAR_DATA_PATH)
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
@@ -46,7 +46,7 @@ def format_all_data(college_data: dict, saraburi_data: dict, sar_text: str = Non
         import retrieval
         sar = retrieval.select(sar, question, budget=config.SAR_BUDGET_CHARS)
     if sar:
-        parts.append("ข้อมูลวิทยาลัยเพิ่มเติมจากรายงาน SAR ปีการศึกษา 2568:\n" + sar)
+        parts.append("ข้อมูลวิทยาลัยเพิ่มเติมจากรายงาน SAR ปีการศึกษา 2569:\n" + sar)
     if saraburi_data:
         parts.append("ข้อมูลจังหวัดสระบุรี:\n" + format_for_prompt(_without_photos(_focus(saraburi_data, question))))
     return "\n\n".join(parts)

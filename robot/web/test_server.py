@@ -533,6 +533,18 @@ def test_ask_stream_logs_question(monkeypatch, temp_stats):
     assert temp_stats.summary()["top"] == [{"question": "สาขาอะไรบ้าง", "count": 1}]
 
 
+def test_eval_requests_are_not_counted_in_stats(monkeypatch, temp_stats):
+    """สคริปต์วัดผลส่งหัว X-Eval: 1 — ยิงคำถามเป็นร้อยข้อแล้วต้องไม่ไปปนคำถามยอดนิยมของผู้ใช้จริง"""
+    c = make_client()
+    set_valid_key(monkeypatch)
+    monkeypatch.setattr(server, "ask_ai_stream", lambda q, c_, s, lang="th": iter(["ok"]))
+    monkeypatch.setattr(server, "ask_ai", lambda q, c_, s, lang="th": "ok")
+    monkeypatch.setattr(server, "wants_map", lambda q: False)
+    c.post("/ask/stream", json={"question": "ทดสอบ"}, headers={"X-Eval": "1"}).get_data()
+    c.post("/ask", json={"question": "ทดสอบ2"}, headers={"X-Eval": "1"})
+    assert temp_stats.summary()["top"] == []
+
+
 def test_rate_saves_stars(temp_stats):
     c = make_client()
     r = c.post("/rate", json={"stars": 4, "question": "ติดต่อยังไง", "lang": "th"})

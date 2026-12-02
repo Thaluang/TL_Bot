@@ -248,7 +248,8 @@ def ask():
     if problem:
         state["value"] = "error"
         return jsonify(error=problem), 500
-    stats.log_question(question, lang)
+    if request.headers.get("X-Eval") != "1":   # สคริปต์วัดผล (eval/run_eval.py) ไม่นับเข้าสถิติผู้ใช้จริง
+        stats.log_question(question, lang)
     state["value"] = "thinking"
     try:
         answer = answers.get(question, lang)
@@ -303,7 +304,8 @@ def ask_stream():
     if problem:
         state["value"] = "error"
         return jsonify(error=problem), 500
-    stats.log_question(question, lang)
+    if request.headers.get("X-Eval") != "1":   # สคริปต์วัดผล (eval/run_eval.py) ไม่นับเข้าสถิติผู้ใช้จริง
+        stats.log_question(question, lang)
     state["value"] = "thinking"
     image = "/static/map.jpg" if wants_map(question) else None
 

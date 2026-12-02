@@ -39,3 +39,4 @@ robot/tts_cache/
 แบบร่าง/*.mp4
 .superpowers/
 robot/data/
+robot/eval/results/

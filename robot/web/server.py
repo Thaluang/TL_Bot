@@ -182,6 +182,63 @@ def answer_photos(question: str, answer: str, lang: str) -> list:
             or photos_for(question, answer, saraburi_data, lang=lang))
 
 
+# ---- สรุปสำหรับพูด: AI เขียนบรรทัดแรกเป็น "[พูด] สรุปสั้น ๆ ทั้งคำตอบ" (ดูกฎใน ai.py) ----
+# บรรทัดนี้ไม่โชว์บนจอ — หุ่นเอาไปพูดแทนการอ่านคำตอบบนจอ และพูดได้ทันทีที่บรรทัดนี้มาครบ
+SAY_TAG = "[พูด]"
+SAY_MAX_WAIT = 800   # ตัวอักษร — ยังไม่ขึ้นบรรทัดใหม่เกินนี้ ถือว่าไม่ได้เขียนสรุปมา (โชว์ทั้งหมดบนจอ)
+
+
+def split_spoken(chunks):
+    """แยกบรรทัด [พูด] ออกจากคำตอบที่ไหลมา → yield ("say", สรุป) ครั้งเดียว แล้ว ("t", ท่อนที่โชว์บนจอ)
+    AI ไม่ได้เขียนป้ายมา → ทุกอย่างเป็น ("t", ...) เหมือนเดิม (จอใช้วิธีย่อเสียงแบบเก่า)"""
+    buf, decided = "", False
+    for c in chunks:
+        if decided:
+            if c:
+                yield "t", c
+            continue
+        buf += c
+        s = buf.lstrip()
+        if not s:
+            continue
+        if not (s.startswith(SAY_TAG) if len(s) >= len(SAY_TAG) else SAY_TAG.startswith(s)):
+            decided = True
+            yield "t", buf
+            continue
+        if len(s) < len(SAY_TAG):
+            continue
+        nl = s.find("\n")
+        if nl < 0:
+            if len(s) > SAY_MAX_WAIT:
+                decided = True
+                yield "t", s[len(SAY_TAG):].lstrip()
+            continue
+        decided = True
+        say, rest = s[len(SAY_TAG):nl].strip(), s[nl + 1:].lstrip("\n")
+        if say:
+            yield "say", say
+        if rest:
+            yield "t", rest
+    if not decided:
+        s = buf.lstrip()
+        text = s[len(SAY_TAG):].strip() if s.startswith(SAY_TAG) else buf
+        if s.startswith(SAY_TAG) and text:
+            yield "say", text   # มีแต่สรุป ไม่มีคำตอบเต็ม → โชว์สรุปบนจอด้วย
+        if text.strip():
+            yield "t", text
+
+
+def strip_spoken(answer: str):
+    """คำตอบทั้งก้อน → (สรุปสำหรับพูด หรือ None, ข้อความที่โชว์บนจอ)"""
+    say, body = None, []
+    for kind, text in split_spoken([answer]):
+        if kind == "say":
+            say = text
+        else:
+            body.append(text)
+    return say, "".join(body)
+
+
 @app.post("/ask")
 def ask():
     data = request.get_json(silent=True) or {}
@@ -199,7 +256,10 @@ def ask():
             answer = ask_ai(question, college_data, saraburi_data, lang=lang)   # สมองเดิม — กฎกันตอบมั่วอยู่ในนี้
             answers.put(question, lang, answer)
         state["value"] = "answering"
+        say, answer = strip_spoken(answer)
         result = {"answer": answer, "photos": []}
+        if say:
+            result["say"] = say
         if wants_map(question):
             result["image"] = "/static/map.jpg"   # ถามทางในวิทยาลัย → แผนผัง ไม่ต้องหารูปที่เที่ยว
         else:
@@ -249,20 +309,28 @@ def ask_stream():
 
     def generate():
         line = lambda obj: json.dumps(obj, ensure_ascii=False) + "\n"   # noqa: E731
-        pieces = []
+        pieces, raw = [], []   # pieces = ที่โชว์บนจอ / raw = ทั้งหมดที่ AI ส่งมา (รวมบรรทัด [พูด]) ไว้จำตอบซ้ำ
         t0 = time.monotonic()
         try:
             cached = answers.get(question, lang)
             source = replay_pieces(cached) if cached else ask_ai_stream(question, college_data, saraburi_data, lang=lang)
-            for piece in source:
+
+            def tap(src):
+                for piece in src:
+                    if not raw and not cached:
+                        note_ai_latency(time.monotonic() - t0)   # ป้ายเน็ตช้า/เน็ตดี บนจอ
+                    raw.append(piece)
+                    yield piece
+            for kind, piece in split_spoken(tap(source)):
                 state["value"] = "answering"
-                if not pieces and not cached:
-                    note_ai_latency(time.monotonic() - t0)   # ป้ายเน็ตช้า/เน็ตดี บนจอ
+                if kind == "say":
+                    yield line({"say": piece})
+                    continue
                 pieces.append(piece)
                 yield line({"t": piece})
             state["value"] = "answering"
             if not cached:
-                answers.put(question, lang, "".join(pieces))   # ตอบครบแล้วค่อยจำ (ขาดกลางทางไม่จำ)
+                answers.put(question, lang, "".join(raw))   # ตอบครบแล้วค่อยจำ (ขาดกลางทางไม่จำ)
             # หารูปจากคำตอบที่ต่อครบแล้ว (ชื่อสถานที่อาจถูกตัดคร่อมสองท่อน)
             photos = [] if image else answer_photos(question, "".join(pieces), lang)
             yield line({"done": True, "image": image, "photos": photos})

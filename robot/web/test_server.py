@@ -639,6 +639,7 @@ def test_tts_disabled_by_config(tts_env, monkeypatch):
 
 def test_tts_gemini_engine_quota_cools_down(tts_env, monkeypatch):
     monkeypatch.setattr(server.config, "VOICE_ENGINE", "gemini")
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
     monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(server, "_tts_off_until", 0.0)
     hits = []
@@ -681,6 +682,7 @@ def test_repeat_question_answered_from_cache(monkeypatch):
         calls.append(q)
         yield "มีสาขา"
         yield "ยานยนต์ไฟฟ้าครับ"
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
     monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(server, "ask_ai_stream", fake_stream)
     c = make_client()
@@ -699,6 +701,7 @@ def test_failed_answer_is_not_cached(monkeypatch):
         calls.append(q)
         yield "ครึ่ง"
         raise RuntimeError("503 UNAVAILABLE")
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
     monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(server, "ask_ai_stream", flaky)
     c = make_client()
@@ -1243,3 +1246,34 @@ def test_net_one_spike_does_not_flip_to_slow(monkeypatch):
     clock["t"] += server.NET_TTL
     d = c.get("/net").get_json()
     assert d["ms"] == 4000 and d["level"] == "good"    # ค่ากลางยังดีอยู่
+
+
+def test_split_spoken_separates_say_line_even_when_tag_is_split_across_chunks():
+    chunks = ["[พ", "ูด] มี 26 สาขา", "ครับ\n\n**ปวช.:**\n", "* ช่างยนต์"]
+    out = list(server.split_spoken(chunks))
+    assert out[0] == ("say", "มี 26 สาขาครับ")
+    assert "".join(t for k, t in out if k == "t") == "**ปวช.:**\n* ช่างยนต์"
+
+
+def test_split_spoken_without_tag_passes_everything_through():
+    out = list(server.split_spoken(["มีสาขา", "ยานยนต์ไฟฟ้าครับ"]))
+    assert out == [("t", "มีสาขา"), ("t", "ยานยนต์ไฟฟ้าครับ")]
+    assert server.strip_spoken("[พูด] สั้น ๆ ครับ") == ("สั้น ๆ ครับ", "สั้น ๆ ครับ")
+
+
+def test_ask_stream_sends_say_line_separately_and_caches_it(monkeypatch):
+    calls = []
+
+    def fake_stream(q, c_, s, lang="th"):
+        calls.append(q)
+        yield "[พูด] มีสาขาเดียวครับ\n"
+        yield "สาขายานยนต์ไฟฟ้าครับ"
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
+    monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(server, "ask_ai_stream", fake_stream)
+    c = make_client()
+    for _ in range(2):   # ครั้งที่สองตอบจากที่จำไว้ ก็ยังแยกบรรทัดพูดเหมือนเดิม
+        rows = [_json.loads(l) for l in c.post("/ask/stream", json={"question": "สาขาพิเศษมีอะไร"}).get_data(as_text=True).splitlines() if l.strip()]
+        assert rows[0] == {"say": "มีสาขาเดียวครับ"}
+        assert "".join(r.get("t", "") for r in rows) == "สาขายานยนต์ไฟฟ้าครับ"
+    assert len(calls) == 1

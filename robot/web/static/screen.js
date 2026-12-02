@@ -297,7 +297,8 @@ function renderBot(m, text, opts = {}) {
   const r = box.querySelector(".replay");
   if (r) {
     const sayLang = lang;
-    r.addEventListener("click", () => { if (busy()) return; setState("answering"); speakAnswer(text, sayLang); });
+    const say = opts.say;   // มีสรุปสำหรับพูด → ปุ่มฟังซ้ำพูดสรุปเดิม
+    r.addEventListener("click", () => { if (busy()) return; setState("answering"); say ? speakAnswer(say, sayLang, true) : speakAnswer(text, sayLang); });
   }
 }
 
@@ -486,10 +487,11 @@ function stopSpeech() {
 
 // อ่านคำตอบ (แบบย่อ) + โชว์ปุ่มหยุดพูด — ถามข้อใหม่/กดไมค์/กดหยุด แล้วเสียงหยุดทันที
 let answerTalking = false, answerGen = 0;
-function speakAnswer(text, lng) {
+// exact = ข้อความนี้เป็นสรุปสำหรับพูดจาก AI แล้ว → พูดทั้งหมด ไม่ต้องย่อ/ตัด
+function speakAnswer(text, lng, exact = false) {
   const g = ++answerGen;
   answerTalking = true; body.classList.add("speaking");
-  speak(speechSummary(text, lng), lng, () => {
+  speak(exact ? plainForSpeech(text) : speechSummary(text, lng), lng, () => {
     if (g !== answerGen) return;   // เสียงนี้ถูกเสียงใหม่แทนที่ไปแล้ว
     answerTalking = false; body.classList.remove("speaking");
     lastActive = Date.now();
@@ -531,7 +533,7 @@ async function ask(question, opts = {}) {
     }
     // อ่านคำตอบทีละบรรทัด JSON: {"t": ท่อนใหม่} … {"done": true, "image": …} หรือ {"error": …}
     const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "", tw = null, end = null, spokeEarly = false;
+    let buf = "", tw = null, end = null, spokeEarly = false, say = "";
     while (!end) {
       const { value, done } = await reader.read();
       if (stale()) { reader.cancel().catch(() => {}); return; }
@@ -554,13 +556,16 @@ async function ask(question, opts = {}) {
             const early = earlySpeech(tw.text, askLang);
             if (early) { spokeEarly = true; speakAnswer(early, askLang); }
           }
+        } else if (msg.say) {   // สรุปสำหรับพูด (ไม่โชว์บนจอ) มาก่อนคำตอบ → พูดเลย ไม่ต้องรอตัวหนังสือ
+          say = msg.say;
+          if (!spokeEarly) { spokeEarly = true; speakAnswer(say, askLang, true); }
         } else if (msg.done || msg.error) { end = msg; break; }
       }
     }
     if (!tw) { fail(end && end.error); return; }          // พังก่อนได้สักคำ
     if (!(end && end.error) && !spokeEarly) speakAnswer(tw.text, askLang);
     const ok = !(end && end.error);   // ตอบไม่จบ ไม่ต้องขอดาว
-    tw.finish({ image: (end && end.image) || null, photos: (end && end.photos) || [], rateQ: ok ? question : "" }, () => {
+    tw.finish({ image: (end && end.image) || null, photos: (end && end.photos) || [], rateQ: ok ? question : "", say }, () => {
       if (stale()) return;
       if (end && end.error) { addMsg("bot", t().sysErr, { warn: true }); if (!spokeEarly) speakAnswer(tw.text, askLang); }   // ขาดกลางทาง: อ่านส่วนที่ได้
     });

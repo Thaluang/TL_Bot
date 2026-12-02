@@ -32,14 +32,14 @@ GOOGLE_APPLICATION_CREDENTIALS = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"
 # --- ตั้งค่า AI ---
 # เลือกเจ้าผู้ให้บริการ AI: "gemini" (ฟรี) หรือ "claude" (ต้องเติมเครดิต)
 # สลับกลับไปใช้ Claude ได้โดยแก้บรรทัดเดียวนี้
-AI_PROVIDER = "gemini"
+AI_PROVIDER = "claude"   # ฟังเสียง (STT) ยังใช้ Gemini — ต้องมี GEMINI_API_KEYS ใน .env ด้วย
 AI_MAX_TOKENS = 800
 
 # โมเดลของแต่ละเจ้า
-CLAUDE_MODEL = "claude-sonnet-4-6"
+CLAUDE_MODEL = "claude-haiku-5-5"
 GEMINI_MODEL = "gemini-3.5-flash"
-# โมเดลหลักล่ม/คนใช้เยอะ → ลองโมเดลสำรองตามลำดับ (gemini-2.5-flash ใช้ได้เฉพาะ key เก่า)
-GEMINI_FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-2.5-flash"]
+# โมเดลหลักล่ม/คนใช้เยอะ → ลองโมเดลสำรองตามลำดับ (gemini-2.5-flash ปิดสำหรับ key ใหม่แล้ว)
+GEMINI_FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-3.8-flash"]
 AI_TIMEOUT_SECONDS = 20   # รอโมเดลหนึ่งนานสุดเท่านี้ แล้วข้ามไปโมเดลสำรอง
 
 # --- เสียงพูดของหุ่น: Gemini TTS (เสียงผู้ชายเป็นธรรมชาติ) ---

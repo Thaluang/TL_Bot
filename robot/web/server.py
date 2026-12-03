@@ -252,21 +252,23 @@ def ask():
     if problem:
         state["value"] = "error"
         return jsonify(error=problem), 500
+    qid = None
     if request.headers.get("X-Eval") != "1":   # สคริปต์วัดผล (eval/run_eval.py) ไม่นับเข้าสถิติผู้ใช้จริง
-        stats.log_question(question, lang)
+        qid = stats.log_question(question, lang)
     state["value"] = "thinking"
     try:
-        answer = answers.get(question, lang)
+        answer, source = answers.get(question, lang), "cache"
         if answer is None:
             try:
-                answer = ask_ai(question, college_data, saraburi_data, lang=lang)   # สมองเดิม — กฎกันตอบมั่วอยู่ในนี้
+                answer, source = ask_ai(question, college_data, saraburi_data, lang=lang), "ai"   # สมองเดิม — กฎกันตอบมั่วอยู่ในนี้
                 answers.put(question, lang, answer)
             except Exception as e:
                 if not offline.is_offline_error(e):
                     raise
-                answer = offline.answer(question, lang)   # เน็ตล่ม → ตอบจากคลังคำถามในเครื่อง (ไม่จำไว้)
+                answer, source = offline.answer(question, lang), "offline"   # เน็ตล่ม → ตอบจากคลังคำถามในเครื่อง (ไม่จำไว้)
         state["value"] = "answering"
         say, answer = strip_spoken(answer)
+        stats.set_answer(qid, answer or say, source)   # ประวัติคำถาม: เก็บคำตอบที่โชว์บนจอ
         result = {"answer": answer, "photos": []}
         if say:
             result["say"] = say
@@ -277,6 +279,7 @@ def ask():
         return jsonify(**result)
     except Exception as e:
         state["value"] = "error"
+        stats.set_answer(qid, str(e), "error")
         return jsonify(error=str(e)), 500
 
 
@@ -313,15 +316,16 @@ def ask_stream():
     if problem:
         state["value"] = "error"
         return jsonify(error=problem), 500
+    qid = None
     if request.headers.get("X-Eval") != "1":   # สคริปต์วัดผล (eval/run_eval.py) ไม่นับเข้าสถิติผู้ใช้จริง
-        stats.log_question(question, lang)
+        qid = stats.log_question(question, lang)
     state["value"] = "thinking"
     image = "/static/map.jpg" if wants_map(question) else None
     fresh = request.headers.get("X-Eval") == "1"   # สคริปต์วัดผล: ถาม AI จริงทุกครั้ง ไม่ใช้/ไม่เก็บคำตอบที่จำไว้
 
     def generate():
         line = lambda obj: json.dumps(obj, ensure_ascii=False) + "\n"   # noqa: E731
-        pieces, raw = [], []   # pieces = ที่โชว์บนจอ / raw = ทั้งหมดที่ AI ส่งมา (รวมบรรทัด [พูด]) ไว้จำตอบซ้ำ
+        pieces, raw, said = [], [], []   # pieces = ที่โชว์บนจอ / raw = ทั้งหมดที่ AI ส่งมา (รวมบรรทัด [พูด]) ไว้จำตอบซ้ำ
         t0 = time.monotonic()
         try:
             cached = None if fresh else answers.get(question, lang)
@@ -340,6 +344,7 @@ def ask_stream():
             for kind, piece in split_spoken(tap(source)):
                 state["value"] = "answering"
                 if kind == "say":
+                    said.append(piece)
                     yield line({"say": piece})
                     continue
                 pieces.append(piece)
@@ -349,17 +354,20 @@ def ask_stream():
                 answers.put(question, lang, "".join(raw))   # ตอบครบแล้วค่อยจำ (ขาดกลางทางไม่จำ)
             # หารูปจากคำตอบที่ต่อครบแล้ว (ชื่อสถานที่อาจถูกตัดคร่อมสองท่อน)
             photos = [] if image else answer_photos(question, "".join(pieces), lang)
+            stats.set_answer(qid, "".join(pieces) or "".join(said), "cache" if cached else "offline" if offline_now else "ai")
             yield line({"done": True, "image": image, "photos": photos})
         except Exception as e:
             print(f"[ask/stream] {e}")   # ข้อความเต็มไว้ดูในหน้าต่างเซิร์ฟเวอร์
             if not raw and offline.is_offline_error(e):
                 # ต่อ AI ไม่ได้ก่อนได้สักคำ → ตอบจากคลังคำถามในเครื่องแทน (โหมดออฟไลน์)
                 state["value"] = "answering"
+                stats.set_answer(qid, strip_spoken(offline.answer(question, lang))[1], "offline")
                 for kind, piece in split_spoken([offline.answer(question, lang)]):
                     yield line({"say": piece} if kind == "say" else {"t": piece})
                 yield line({"done": True, "image": image, "photos": [], "offline": True})
                 return
             state["value"] = "error"
+            stats.set_answer(qid, ("".join(pieces) + "\n[ขาดกลางทาง] " if pieces else "") + friendly_error(e, lang), "error")
             yield line({"error": friendly_error(e, lang)})
 
     return Response(generate(), mimetype="application/x-ndjson",
@@ -947,6 +955,39 @@ def stats_json():
     return jsonify(d)
 
 
+# ---- ประวัติคำถามทั้งหมด (หน้า /stats แท็บ ประวัติคำถาม) — มีคำตอบของคนอื่น จึงต้องใส่รหัสครู ----
+QUESTION_PAGE = 50
+SOURCE_NAMES = {"ai": "AI ตอบ", "cache": "คำตอบที่จำไว้", "offline": "โหมดออฟไลน์", "qr": "สแกน QR", "error": "ผิดพลาด", "": "-"}
+
+
+@app.get("/admin/questions")
+def admin_questions():
+    bad = _need_admin()
+    if bad:
+        return bad
+    q = (request.args.get("q") or "").strip()
+    page = max(1, request.args.get("page", 1, type=int))
+    return jsonify(total=stats.question_count(q), page=page, per_page=QUESTION_PAGE,
+                   items=stats.question_log(q, limit=QUESTION_PAGE, offset=(page - 1) * QUESTION_PAGE))
+
+
+@app.get("/questions.csv")
+def questions_csv():
+    """ประวัติคำถามทั้งหมด (คำถาม + คำตอบ) — เปิดใน Excel ได้"""
+    bad = _need_admin()
+    if bad:
+        return bad
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["ลำดับ", "วันเวลา", "ภาษา", "คำถาม", "คำตอบ", "ที่มาของคำตอบ"])
+    for r in reversed(stats.question_log()):
+        w.writerow([r["id"], r["ts"], r["lang"], r["question"], r["answer"], SOURCE_NAMES.get(r["source"], r["source"])])
+    return Response("﻿" + buf.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=questions.csv"})
+
+
 @app.get("/low_ratings.doc")
 def low_ratings_doc():
     """คำถามที่ได้ 1–2 ดาวทั้งหมด เป็นไฟล์ Word (HTML ที่ Word เปิดได้ ไม่ต้องลงไลบรารีเพิ่มบน Pi)
@@ -1047,7 +1088,7 @@ def qr():
         print(f"[qr] ไม่รู้จักรหัส {code!r}", flush=True)   # ไว้ดูว่า QR ไหนยังไม่ได้ใส่ในไฟล์
         return jsonify(error="unknown"), 404
     if "answer" in hit:   # คำตอบตายตัวไม่ผ่าน /ask จึงนับสถิติที่นี่
-        stats.log_question(f"[QR] {hit['label']}", lang)
+        stats.set_answer(stats.log_question(f"[QR] {hit['label']}", lang), hit["answer"], "qr")
     return jsonify(**hit)
 
 

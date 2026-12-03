@@ -1370,3 +1370,38 @@ def test_eval_json_returns_latest_summary(tmp_path, monkeypatch):
 def test_stats_page_has_eval_section():
     html = make_client().get("/stats").data.decode("utf-8")
     assert 'id="evCard"' in html and 'fetch("/eval.json")' in html
+
+
+# ---- ประวัติคำถามทั้งหมด: เก็บคำตอบ + ที่มา, ดูได้เฉพาะครู ----
+def test_question_log_keeps_stream_answer_and_source(monkeypatch, news_env):
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
+    monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(server, "ask_ai_stream", lambda q, c_, s, lang="th": iter(["[พูด] เปิด 8 โมง\n", "ห้องสมุดเปิด ", "8 โมงครับ"]))
+    c = make_client()
+    c.post("/ask/stream", json={"question": "ห้องสมุดเปิดกี่โมงครับเนี่ย"}).get_data()
+    c.post("/ask/stream", json={"question": "ห้องสมุดเปิดกี่โมงครับเนี่ย"}).get_data()
+    log = server.stats.question_log(search="ห้องสมุดเปิดกี่โมงครับเนี่ย")
+    assert [(r["answer"], r["source"]) for r in log[:2]] == [("ห้องสมุดเปิด 8 โมงครับ", "cache"),
+                                                             ("ห้องสมุดเปิด 8 โมงครับ", "ai")]
+
+
+def test_question_log_keeps_plain_ask_answer(monkeypatch, news_env):
+    monkeypatch.setattr(server, "ask_ai", lambda q, c_, s, lang="th": "ตอบเรื่องโรงอาหารครับ")
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
+    monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
+    make_client().post("/ask", json={"question": "โรงอาหารปิดกี่โมงนะxyz"})
+    r = server.stats.question_log(search="โรงอาหารปิดกี่โมงนะxyz")[0]
+    assert (r["answer"], r["source"]) == ("ตอบเรื่องโรงอาหารครับ", "ai")
+
+
+def test_question_history_needs_teacher_login(news_env):
+    c = make_client()
+    assert c.get("/admin/questions").status_code == 401
+    assert c.get("/questions.csv").status_code == 401
+    login(c)
+    qid = server.stats.log_question("คำถามทดสอบประวัติ123")
+    server.stats.set_answer(qid, "คำตอบทดสอบ", "ai")
+    d = c.get("/admin/questions?q=ทดสอบประวัติ123").get_json()
+    assert d["total"] == 1 and d["items"][0]["answer"] == "คำตอบทดสอบ"
+    csv_text = c.get("/questions.csv").get_data(as_text=True)
+    assert "คำถามทดสอบประวัติ123" in csv_text and "AI ตอบ" in csv_text

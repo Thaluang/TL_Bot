@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 MAX_QUESTION_CHARS = 500
+MAX_ANSWER_CHARS = 8000
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS questions (
@@ -81,6 +82,11 @@ class Stats:
         self._conn = sqlite3.connect(str(self.path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(_SCHEMA)
+        # ฐานข้อมูลที่สร้างก่อนมีประวัติคำตอบ → เพิ่มช่องเอง (คำถามเดิมอยู่ครบ)
+        cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(questions)")}
+        for col in ("answer", "source"):
+            if col not in cols:
+                self._conn.execute(f"ALTER TABLE questions ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
         self._conn.commit()
 
     def _db(self):
@@ -91,8 +97,38 @@ class Stats:
         if not q:
             return
         with self._lock:
-            self._conn.execute("INSERT INTO questions(ts, question, lang) VALUES (?, ?, ?)", (_now(), q, lang))
+            cur = self._conn.execute("INSERT INTO questions(ts, question, lang) VALUES (?, ?, ?)", (_now(), q, lang))
             self._conn.commit()
+            return cur.lastrowid
+
+    def set_answer(self, qid, answer, source):
+        """เก็บคำตอบของคำถามที่ log ไว้ — source: ai | cache | offline | error"""
+        if not qid:
+            return
+        with self._lock:
+            self._conn.execute("UPDATE questions SET answer = ?, source = ? WHERE id = ?",
+                               (str(answer or "").strip()[:MAX_ANSWER_CHARS], source, qid))
+            self._conn.commit()
+
+    def _where(self, search):
+        if not search:
+            return "", ()
+        like = f"%{search}%"
+        return " WHERE question LIKE ? OR answer LIKE ?", (like, like)
+
+    def question_log(self, search="", limit=None, offset=0):
+        """ประวัติคำถามทั้งหมด ใหม่สุดก่อน (ค้นได้ทั้งในคำถามและคำตอบ)"""
+        where, args = self._where(search)
+        sql = "SELECT id, ts, question, lang, answer, source FROM questions" + where + " ORDER BY id DESC"
+        if limit:
+            sql += f" LIMIT {int(limit)} OFFSET {int(offset)}"
+        with self._lock:
+            return [dict(r) for r in self._conn.execute(sql, args)]
+
+    def question_count(self, search=""):
+        where, args = self._where(search)
+        with self._lock:
+            return self._conn.execute("SELECT COUNT(*) FROM questions" + where, args).fetchone()[0]
 
     def add_rating(self, stars, question, lang="th"):
         if type(stars) is not int or not 1 <= stars <= 5:

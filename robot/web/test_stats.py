@@ -67,3 +67,41 @@ def test_long_question_trimmed(st):
     st.log_question("ก" * 5000, "th")
     assert len(st.summary()["top"][0]["question"]) <= 500
 
+
+
+# ---- ประวัติคำถามทั้งหมด (คำถาม + คำตอบ + ที่มาของคำตอบ) ----
+def test_log_question_keeps_answer_and_source(st):
+    qid = st.log_question("สมัครเรียนยังไง", "th")
+    st.set_answer(qid, "สมัครออนไลน์ได้ครับ", "ai")
+    rows = st.question_log()
+    assert rows == [{"id": qid, "ts": rows[0]["ts"], "question": "สมัครเรียนยังไง", "lang": "th",
+                     "answer": "สมัครออนไลน์ได้ครับ", "source": "ai"}]
+
+
+def test_question_without_answer_yet(st):
+    st.log_question("ห้องสมุดอยู่ไหน")
+    assert st.question_log()[0]["answer"] == "" and st.question_log()[0]["source"] == ""
+
+
+def test_question_log_newest_first_search_and_limit(st):
+    for q in ("สาขาอะไรบ้าง", "ค่าเทอมเท่าไร", "สาขาไฟฟ้ามีไหม"):
+        st.log_question(q)
+    assert [r["question"] for r in st.question_log()] == ["สาขาไฟฟ้ามีไหม", "ค่าเทอมเท่าไร", "สาขาอะไรบ้าง"]
+    assert [r["question"] for r in st.question_log(search="สาขา")] == ["สาขาไฟฟ้ามีไหม", "สาขาอะไรบ้าง"]
+    assert len(st.question_log(limit=1)) == 1
+    assert st.question_count() == 3 and st.question_count(search="สาขา") == 2
+
+
+def test_old_database_gets_new_columns(tmp_path):
+    """ฐานข้อมูลบนหุ่นสร้างก่อนมีช่องคำตอบ — เปิดแล้วต้องเพิ่มช่องให้เอง คำถามเดิมไม่หาย"""
+    import sqlite3
+    p = tmp_path / "old.db"
+    c = sqlite3.connect(p)
+    c.execute("CREATE TABLE questions (id INTEGER PRIMARY KEY, ts TEXT NOT NULL, question TEXT NOT NULL, lang TEXT NOT NULL)")
+    c.execute("INSERT INTO questions(ts, question, lang) VALUES ('2026-11-12 10:00:00', 'คำถามเก่า', 'th')")
+    c.commit(); c.close()
+    st = Stats(p)
+    assert st.question_log()[0]["question"] == "คำถามเก่า"
+    qid = st.log_question("คำถามใหม่")
+    st.set_answer(qid, "ตอบแล้ว", "cache")
+    assert st.question_log()[0]["answer"] == "ตอบแล้ว"

@@ -453,6 +453,10 @@
   .slogan b em{font-style:normal;color:var(--gold2)}
   .slogan small{display:flex;align-items:center;gap:10px;margin-top:14px;font:400 20px var(--head);color:#b9c8ea}
   .slogan small::before{content:"";width:40px;height:3px;border-radius:3px;background:var(--gold)}
+  /* ประกาศความเป็นส่วนตัว (PDPA) แบบสั้น — ข้อความเดียวกับ docs/pdpa-notice.md */
+  .pdpa{margin:0;font:400 16px/1.35 var(--head);text-align:center}
+  .ft .pdpa{position:absolute;left:40px;right:40px;bottom:12px;color:#9fb1da}
+  #pvChat .pdpa{color:var(--muted);font-size:17px}
   .qrbox{position:absolute;right:40px;top:32px;display:flex;align-items:center;gap:18px}
   .qrbox .t{text-align:right;color:#fff;font:500 21px/1.4 var(--head)}
   .qrbox .t small{display:flex;justify-content:flex-end;align-items:center;gap:8px;color:var(--gold2);font-size:19px}
@@ -744,6 +748,7 @@
     <footer class="ft">
       <div class="slogan" data-en="&lt;b&gt;Towards a better future &lt;em&gt;together&lt;/em&gt;&lt;/b&gt;&lt;small&gt;Thaluang Cementhai Anusorn Technical College&lt;/small&gt;"><b>ก้าวสู่อนาคตที่ดีกว่า <em>ไปด้วยกัน</em></b><small>วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์</small></div>
       <div class="qrbox"><div class="t"><span data-en="College website">เว็บไซต์วิทยาลัย</span><small><svg class="i"><use href="#i-globe"/></svg>www.tl.ac.th</small></div><div class="q" id="siteQr"></div></div>
+      <p class="pdpa" data-en="I do not record your voice or image. Questions are stored anonymously to improve the service and are processed by AI. Please do not share personal information.">หุ่นไม่บันทึกเสียงและภาพของคุณ คำถามเก็บแบบไม่ระบุตัวตนเพื่อปรับปรุงบริการ และส่งให้ AI ประมวลผล กรุณาอย่าพูดหรือพิมพ์ข้อมูลส่วนตัว</p>
     </footer>
   </section>
 
@@ -794,6 +799,7 @@
         <span class="when-idle" data-en="Tap to speak&lt;small&gt;I will listen until you finish&lt;/small&gt;">แตะเพื่อพูด<small>หุ่นฟังจนคุณพูดจบเอง</small></span>
         <span class="when-listen" data-en="Listening…&lt;small&gt;Tap again when you finish&lt;/small&gt;">กำลังฟัง…<small>แตะอีกครั้งเมื่อพูดจบ</small></span>
       </button>
+      <p class="pdpa" data-en="I do not record your voice or image. Questions are stored anonymously to improve the service and are processed by AI. Please do not share personal information.">หุ่นไม่บันทึกเสียงและภาพของคุณ คำถามเก็บแบบไม่ระบุตัวตนเพื่อปรับปรุงบริการ และส่งให้ AI ประมวลผล กรุณาอย่าพูดหรือพิมพ์ข้อมูลส่วนตัว</p>
     </div>
   </section>
 

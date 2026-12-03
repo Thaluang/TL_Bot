@@ -514,12 +514,14 @@ function stopAnswer() {
 $("stopTalk").addEventListener("click", stopAnswer);
 
 // ---- ถาม-ตอบหลัก ----
+const isEnglishText = (s) => !/[฀-๿]/.test(s) && (s.match(/[A-Za-z]/g) || []).length >= 3;
 async function ask(question, opts = {}) {
   question = (question || "").trim();
   if (!question) { setState("idle"); return; }
   stopAnswer();   // ยังอ่านคำตอบเก่าอยู่ → หยุดก่อนถามข้อใหม่
   clearLive();    // ฟองตัวหนังสือสดระหว่างพูด → แทนด้วยคำถามจริง
-  const askLang = lang, myConvo = convo;
+  // ถามเป็นภาษาอังกฤษล้วน (ไม่มีตัวอักษรไทย) → ตอบและพูดเป็นภาษาอังกฤษ แม้ปุ่มภาษาอยู่ที่ไทย
+  const askLang = isEnglishText(question) ? "en" : lang, myConvo = convo;
   const stale = () => myConvo !== convo;
   addMsg("user", question, { voice: !!opts.voice, qr: !!opts.qr });
   setState("thinking"); typing(true);

@@ -73,6 +73,18 @@ _LANG_RULES = {
 }
 
 
+# ย้ำอีกครั้งหลังข้อมูลภาษาไทยก้อนใหญ่ + ติดกับคำถาม — วางไว้แค่ต้นข้อความระบบแล้ว AI ลืม ตอบเป็นไทยตามข้อมูล
+_LANG_TAIL = {
+    "en": "REMINDER: The user chose English. Write the whole answer, including the [พูด] summary, in English only. "
+          "Translate the Thai data above; do not reply in Thai.",
+}
+_LANG_ASK = {"en": "\n\n(Please answer in English.)"}
+
+
+def _lang_tail(lang: str) -> str:
+    return _LANG_TAIL.get(lang, "")
+
+
 def _rules(lang: str) -> str:
     return _SYSTEM_RULES + _LANG_RULES.get(lang, "")
 
@@ -98,7 +110,9 @@ def _extra() -> str:
 
 
 def _system_text(college_data: dict, saraburi_data: dict, lang: str = "th", question: str = None) -> str:
-    return _rules(lang) + "\n\n" + format_all_data(college_data, saraburi_data, question=question) + _extra()
+    tail = _lang_tail(lang)
+    return (_rules(lang) + "\n\n" + format_all_data(college_data, saraburi_data, question=question) + _extra()
+            + ("\n\n" + tail if tail else ""))
 
 
 def is_quota_error(e: Exception) -> bool:
@@ -244,7 +258,7 @@ def _ask_gemini(question: str, college_data: dict, saraburi_data: dict, lang: st
 
     def call(client, model, idx):
         global _gemini_idx
-        response =client.models.generate_content(model=model, contents=question, config=config)
+        response =client.models.generate_content(model=model, contents=question + _LANG_ASK.get(lang, ""), config=config)
         _gemini_idx = idx
         yield (response.text or "").strip()
 
@@ -256,7 +270,7 @@ def _stream_gemini(question: str, college_data: dict, saraburi_data: dict, lang:
 
     def call(client, model, idx):
         global _gemini_idx
-        for chunk in client.models.generate_content_stream(model=model, contents=question, config=config):
+        for chunk in client.models.generate_content_stream(model=model, contents=question + _LANG_ASK.get(lang, ""), config=config):
             if chunk.text:
                 _gemini_idx = idx
                 yield chunk.text
@@ -365,8 +379,9 @@ def _claude_args(question: str, college_data: dict, saraburi_data: dict, lang: s
                 "cache_control": {"type": "ephemeral"},
             },
             *([{"type": "text", "text": _extra().strip()}] if _extra() else []),
+            *([{"type": "text", "text": _lang_tail(lang)}] if _lang_tail(lang) else []),
         ],
-        messages=[{"role": "user", "content": question}],
+        messages=[{"role": "user", "content": question + _LANG_ASK.get(lang, "")}],
     )
 
 

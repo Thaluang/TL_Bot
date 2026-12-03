@@ -77,7 +77,8 @@ _LANG_RULES = {
 _LANG_TAIL = {
     "en": "REMINDER: The user chose English. Answer in English only; translate the Thai data above, do not reply in Thai. "
           "The first line must still start with the tag [พูด] written exactly like that in Thai letters (never translate the tag); "
-          "only the short summary after the tag is in English.",
+          "only the short summary after the tag is in English. "
+          "The college's official English name is \"Thaluang Cementhai Anusorn Technical College\" — use exactly that, never your own translation.",
 }
 _LANG_ASK = {"en": "\n\n(Please answer in English.)"}
 

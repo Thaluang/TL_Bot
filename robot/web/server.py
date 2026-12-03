@@ -25,6 +25,7 @@ from ai import ask_ai, ask_ai_stream, is_quota_error, speak_wav, transcribe     
 from wayfinding import wants_map                               # noqa: E402
 from places import photos_for, menu_tree                       # noqa: E402
 import directors                                               # noqa: E402
+import staff                                                   # noqa: E402
 import offline                                                 # noqa: E402
 import portrait_systems                                        # noqa: E402
 import json                                                    # noqa: E402
@@ -53,6 +54,7 @@ app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
 
 college_data = load_college_data()
 saraburi_data = load_saraburi_data()
+staff_people = staff.load(college_data)   # บุคลากร 122 คน + รูป (เมนูบุคลากร / รูปตามชื่อในคำตอบ)
 state = {"value": "idle", "lang": "th"}   # value: idle | greeting | listening | thinking | answering | error
 LANGS = ("th", "en")                    # ภาษาที่จอเนื้อหาเลือก — จอใบหน้าใช้ตามนี้
 
@@ -180,6 +182,7 @@ def state_endpoint():
 def answer_photos(question: str, answer: str, lang: str) -> list:
     """รูปทางซ้ายของคำตอบ: ถามถึง ผอ. → รูปท่าน, ไม่งั้น → รูปสถานที่/ของฝาก"""
     return (directors.photos_for(question, answer, lang=lang)
+            or staff.photos_for(staff_people, question, answer)
             or photos_for(question, answer, saraburi_data, lang=lang))
 
 
@@ -1051,7 +1054,8 @@ def qr():
 @app.get("/menu")
 def menu():
     """โครงเมนูที่เที่ยว/ของฝาก — หน้าจอโหลดครั้งเดียว ไม่เรียก AI"""
-    return jsonify(**menu_tree(saraburi_data), directors=directors.menu_list(), director_groups=directors.menu_groups())
+    return jsonify(**menu_tree(saraburi_data), directors=directors.menu_list(), director_groups=directors.menu_groups(),
+                   staff_groups=staff.groups(staff_people))
 
 
 def lan_ips():

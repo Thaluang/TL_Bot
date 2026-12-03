@@ -29,6 +29,7 @@ const T = {
     programMsg: "นี่คือป้ายแนะนำแผนกวิชา{name}ครับ แตะรูปเพื่อขยายเต็มจอ อยากรู้เรื่องไหนของสาขานี้ ถามต่อได้เลยครับ",
     cDirectors: "ผู้บริหารอาชีวศึกษาภาคกลาง", cDirectorsShort: "ผู้บริหารภาคกลาง", cDirectorsSub: "ผู้อำนวยการวิทยาลัย 14 จังหวัด",
     directorsTitle: "ผู้บริหารอาชีวศึกษาภาคกลาง", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน", directorsPick: "เลือกจังหวัด", directorsProv: "ผู้อำนวยการ จ.", dirCount: "ท่าน",
+    staffTitle: "บุคลากรวิทยาลัย", staffPick: "เลือกผู้บริหาร แผนกวิชา หรืองานสนับสนุน", staffSub: "แตะที่รายชื่อเพื่อดูหน้าที่", staffDept: "แผนกวิชา",
     cMapShort: "แผนผัง", cTripsShort: "สถานที่ท่องเที่ยว", cApplySub: "คุณสมบัติ วิธีสมัคร", cProgramsSub: "สาขาที่เปิดสอน",
     cMapSub: "อาคาร ห้องต่าง ๆ", cTourSub: "เดินชมวิทยาลัยเสมือนจริง", cTripsSub: "วัด น้ำตก ธรรมชาติ",
     cSouvenirSub: "OTOP ของกินขึ้นชื่อ", cStay: "ที่พักสระบุรี", cStaySub: "ใกล้วิทยาลัย · ทั่วสระบุรี", cAyut: "เที่ยวอยุธยา", cAyutSub: "วัด ที่เที่ยว ที่พัก ร้านอาหาร",
@@ -82,6 +83,7 @@ const T = {
     programMsg: "Here is the poster for {name}. Tap it to view full screen, and feel free to ask me more about this program.",
     cDirectors: "Central region college directors", cDirectorsShort: "Directors", cDirectorsSub: "Vocational college directors in the central region",
     directorsTitle: "Central region college directors", directorsSub: "Tap a director to see their profile", directorsPick: "Pick a province", directorsProv: "Directors · ", dirCount: "people",
+    staffTitle: "College staff", staffPick: "Pick executives, a department or support staff", staffSub: "Tap a name to see their duties", staffDept: "Dept. ",
     cMapShort: "Map", cTripsShort: "Places to visit", cApplySub: "Requirements, how to apply", cProgramsSub: "Programs offered",
     cMapSub: "Buildings and rooms", cTourSub: "Virtual campus walk", cTripsSub: "Temples, waterfalls, nature",
     cSouvenirSub: "OTOP and local food", cStay: "Places to stay", cStaySub: "Near the college and around Saraburi", cAyut: "Visit Ayutthaya", cAyutSub: "Temples, sights, stays, food",
@@ -975,6 +977,7 @@ document.addEventListener("click", (e) => {
   if (action === "showMap") { showMap(); return; }
   if (action === "showPrograms") { showPrograms(); return; }
   if (action === "showProgram") { showProgram(PROGRAMS[+b.dataset.i]); return; }
+  if (action === "showStaff") { (menuData ? Promise.resolve() : loadMenu()).then(() => showStaff(b.dataset.g)); return; }
   if (action === "showDirectors") { (menuData ? Promise.resolve() : loadMenu()).then(() => showDirectors(b.dataset.prov)); return; }
   if (action === "showGuide") { addMsg("bot", t()[b.dataset.msg] || "", { image: b.dataset.img, noTour: true, imageName: b.textContent.trim() }); return; }   // คู่มือเป็นรูป → ขึ้นแผงซ้ายเหมือนแผนผัง
   if (action === "campusTour") { openTour(); return; }
@@ -1004,6 +1007,24 @@ function showDirectors(prov) {
     return;
   }
   dirList(g.items, `${t().directorsProv}${g.province}`, 'data-action="showDirectors"');
+}
+// บุคลากรวิทยาลัย: เลือกกลุ่ม (ผู้บริหาร / แผนกวิชา / เจ้าหน้าที่) → รายชื่อพร้อมรูป → แตะคน ถาม AI (คำตอบขึ้นรูปคนนั้นทางซ้ายเอง)
+function showStaff(gi) {
+  const groups = (menuData && menuData.staff_groups) || [];
+  if (!groups.length) return;
+  const g = gi !== undefined && groups[+gi];
+  const label = (x) => (x.is_dept ? t().staffDept : "") + x.name;
+  if (!g) {
+    menuStep(t().staffTitle, '<div class="menu-grid">' + groups.map((x, k) =>
+      `<button type="button" class="menu-btn" data-action="showStaff" data-g="${k}"><em>${x.items.length}</em>` +
+      `<span>${escapeHtml(label(x))}<small>${x.items.length} ${t().dirCount}</small></span></button>`).join("") +
+      "</div>", "", t().staffPick);
+    return;
+  }
+  menuStep(label(g), '<div class="menu-list">' + g.items.map((d) =>
+    `<button type="button" class="menu-item" data-q="${escapeHtml(d.q.th)}" data-q-en="${escapeHtml(d.q.en)}">` +
+    `<img class="person" src="${d.photo}" alt=""><span><b>${L(d.name)}</b><small>${L(d.role)}</small></span></button>`).join("") +
+    "</div>", 'data-action="showStaff"', t().staffSub);
 }
 // ---- แนะนำสาขาวิชา: ป้ายแนะนำแผนกวิชา (static/programs/<slug>.jpg, รูปย่อ <slug>_s.jpg) ----
 // [slug, ชื่อไทย, ชื่ออังกฤษ, สาขาแต่ละระดับ (ตาม หลักสูตรที่เปิดสอน ใน college_data.json)]

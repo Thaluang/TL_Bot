@@ -21,7 +21,7 @@ SYSTEMS = [
      "url": "https://thaluangcementhaianusorn.github.io/TLDee/#/", "color": "#0a8fb0", "icon": "i-heart"},
     # จองห้องประชุม: ปุ่มแถบล่าง (.quick) ของหน้าแรก ไม่ใช่ปุ่มใหญ่ 2–5 แล้ว
     {"key": "room", "title": "ระบบจองห้องประชุม", "sub": "จองห้อง ส่งคำขอ และอนุมัติ ครบในที่เดียว",
-     "url": "https://tctatc.github.io/nasakorn-thaluang-room-booking2/#/", "color": "#3d4f7a", "icon": "i-board"},
+     "url": "https://tctatc.github.io/nasakorn-thaluang-room-booking2/#/", "color": "#1a73e8", "icon": "i-board"},
 ]
 CACHE_SECONDS = 10 * 60
 RETRY_SECONDS = 60

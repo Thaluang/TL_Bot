@@ -442,6 +442,10 @@
   .qb .qi{width:48px;height:48px;flex:none;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px}
   .qb .go{display:none}
   .qb:active{background:#ffffff26}
+  /* ระบบจองห้องประชุม: เด่นกว่าปุ่มรองอื่นนิดหน่อย — พื้นฟ้าสด ไอคอนสีเดียวกับแถบหัวตอนเปิดระบบ */
+  .qb[data-pv-sys="room"]{background:linear-gradient(135deg,#1a73e8,#3b8cff);border-color:#9cc3ff;box-shadow:0 12px 26px -12px #1a73e8;font-weight:600}
+  .qb[data-pv-sys="room"] .qi{color:#1a73e8}
+  .qb[data-pv-sys="room"]:active{background:#1560c4}
   .ft{position:absolute;left:0;right:0;bottom:0;height:240px}
   .ft::before{content:"";position:absolute;left:32px;right:32px;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffffff55,transparent)}
   .slogan{position:absolute;left:40px;top:62px}
@@ -477,6 +481,8 @@
   .tile .ti{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:var(--royal);background:#fff;box-shadow:0 6px 14px -8px #0a246366;flex:none}
   .tiles.four .tile{flex-direction:column;gap:10px;padding:18px 8px;font-size:20px;text-align:center;justify-content:center}
   .tiles.four .tile .ti{width:56px;height:56px;font-size:28px}
+  #pvInfo .tiles.four{grid-template-columns:repeat(5,1fr);gap:10px}   /* 9 ปุ่ม = 2 แถว ไม่เบียดกล่องข่าว */
+  #pvInfo .tiles.four .tile{font-size:19px;padding:16px 6px}
   #pvInfo .newsbox{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:24px}
   #pvInfo .news{flex:1;gap:16px;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}   /* ข่าว 1–2 ข่าว = แถวเดียวเต็มกรอบ ไม่เหลือแถวว่าง */
   #pvInfo .news>.nc:only-child{grid-column:1/-1}
@@ -560,7 +566,7 @@
 
   /* ---------- ซ้อนทับ: เว็บระบบ/ทัวร์ ---------- */
   #pvWeb{position:absolute;left:0;right:0;top:0;height:128px;display:flex;align-items:center;gap:20px;padding:0 30px;background:var(--navy);color:#fff;z-index:2}
-  #pvWeb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--c,var(--gold))}
+  #pvWeb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--c,var(--gold))}
   #pvWeb .ic{width:72px;height:72px;border-radius:20px;background:var(--c,var(--royal));display:grid;place-items:center;font-size:38px;flex:none}
   #pvWeb b{font:600 32px/1.15 var(--head);display:block}
   #pvWeb small{font:400 19px var(--head);opacity:.8}
@@ -806,6 +812,7 @@
         <button type="button" class="tile" data-q="วิทยาลัยมีผลงานและรางวัลอะไรบ้าง" data-q-en="What awards has the college won?"><span class="ti"><svg class="i"><use href="#i-trophy"/></svg></span><span data-en="Awards">ผลงานและรางวัล</span></button>
         <button type="button" class="tile" data-action="showMap"><span class="ti"><svg class="i"><use href="#i-map"/></svg></span><span data-en="Campus map">แผนผังวิทยาลัย</span></button>
         <button type="button" class="tile" data-action="showDirectors"><span class="ti"><svg class="i"><use href="#i-tie"/></svg></span><span data-en="College directors">ผู้บริหารภาคกลาง</span></button>
+        <button type="button" class="tile" data-action="showStaff"><span class="ti"><svg class="i"><use href="#i-users"/></svg></span><span data-en="College staff">บุคลากรวิทยาลัย</span></button>
         <button type="button" class="tile" data-q="ติดต่อวิทยาลัยได้ช่องทางไหนบ้าง" data-q-en="How can I contact the college?"><span class="ti"><svg class="i"><use href="#i-phone"/></svg></span><span data-en="Contact">ช่องทางติดต่อ</span></button>
       </div>
       <button type="button" class="pv-close" data-pv="close"><svg class="i"><use href="#i-x"/></svg><span data-en="Close">ปิด กลับหน้าแรก</span></button>

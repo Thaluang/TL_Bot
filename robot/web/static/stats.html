@@ -920,7 +920,8 @@ function loadHistory() {
     $("qhPrev").disabled = d.page <= 1; $("qhNext").disabled = d.page >= qhPages;
     $("qhRows").innerHTML = d.items.length ? d.items.map((x) =>
       `<tr><td class="n">${esc(x.ts)}</td><td>${esc(x.question)}</td><td class="a short">${esc(x.answer)}</td>` +
-      `<td><span class="qh-src ${esc(x.source)}">${esc(QH_SRC[x.source] || x.source)}</span></td></tr>`).join("")
+      `<td><span class="qh-src ${esc(x.source)}">${esc(QH_SRC[x.source] || x.source)}</span>` +
+      (x.timing ? `<div class="hint" style="font-size:.75rem;margin-top:4px">${esc(x.timing)}</div>` : "") + `</td></tr>`).join("")
       : '<tr><td colspan="4" class="hint">ไม่พบคำถาม</td></tr>';
   }).catch(() => $("qhErr").classList.add("show"));
 }

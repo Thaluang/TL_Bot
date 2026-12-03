@@ -1416,3 +1416,15 @@ def test_translated_say_tag_still_split():
 
 def test_normal_text_starting_with_bracket_not_eaten():
     assert list(server.split_spoken(["[Note] hello\n", "x"])) == [("t", "[Note] hello\n"), ("t", "x")]
+
+
+def test_question_log_keeps_timing(monkeypatch, news_env):
+    def fake_stream(q, c_, s, lang="th"):
+        server.ai.timing.prep, server.ai.timing.first = 0.05, 1.25
+        yield "ตอบแล้วครับ"
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
+    monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(server, "ask_ai_stream", fake_stream)
+    make_client().post("/ask/stream", json={"question": "จับเวลาทดสอบxyz"}).get_data()
+    t = server.stats.question_log(search="จับเวลาทดสอบxyz")[0]["timing"]
+    assert t.startswith("เตรียมข้อมูล 0.1 · AI เริ่มตอบ 1.2 · ตอบครบ") and t.endswith("วิ")

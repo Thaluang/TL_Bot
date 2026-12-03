@@ -75,7 +75,7 @@ def test_log_question_keeps_answer_and_source(st):
     st.set_answer(qid, "สมัครออนไลน์ได้ครับ", "ai")
     rows = st.question_log()
     assert rows == [{"id": qid, "ts": rows[0]["ts"], "question": "สมัครเรียนยังไง", "lang": "th",
-                     "answer": "สมัครออนไลน์ได้ครับ", "source": "ai"}]
+                     "answer": "สมัครออนไลน์ได้ครับ", "source": "ai", "timing": ""}]
 
 
 def test_question_without_answer_yet(st):
@@ -112,3 +112,9 @@ def test_question_log_sorted_by_time_not_insert_order(st):
     st.log_question("คำถามวันนี้")
     st._conn.execute("INSERT INTO questions(ts, question, lang) VALUES ('2026-11-06 18:47:56', 'คำถามเก่า', 'th')")
     assert [r["question"] for r in st.question_log()] == ["คำถามวันนี้", "คำถามเก่า"]
+
+
+def test_answer_timing_saved(st):
+    qid = st.log_question("ห้องน้ำอยู่ไหน")
+    st.set_answer(qid, "ชั้น 1 ครับ", "ai", "เตรียมข้อมูล 0.1 · AI เริ่มตอบ 1.2 · ตอบครบ 2.5 วิ")
+    assert st.question_log()[0]["timing"] == "เตรียมข้อมูล 0.1 · AI เริ่มตอบ 1.2 · ตอบครบ 2.5 วิ"

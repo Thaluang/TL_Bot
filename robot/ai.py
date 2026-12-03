@@ -8,6 +8,7 @@
 import queue
 import re
 import threading
+import time
 from config import (
     AI_PROVIDER,
     AI_MAX_TOKENS,
@@ -393,10 +394,21 @@ def _ask_claude(question: str, college_data: dict, saraburi_data: dict, lang: st
     return response.content[0].text
 
 
+# จับเวลาของคำถามล่าสุดในเธรดนี้ (เซิร์ฟเวอร์อ่านไปเก็บลงประวัติคำถาม) — หาว่าช้าที่ช่วงไหน
+timing = threading.local()
+
+
 def _stream_claude(question: str, college_data: dict, saraburi_data: dict, lang: str = "th"):
+    t0 = time.monotonic()
     client, args = _claude_args(question, college_data, saraburi_data, lang)
+    timing.prep = time.monotonic() - t0          # เลือกข้อมูลที่จะแนบ (ในเครื่อง)
+    timing.first = None
+    t1 = time.monotonic()
     with client.messages.stream(**args) as stream:
-        yield from stream.text_stream
+        for piece in stream.text_stream:
+            if timing.first is None:
+                timing.first = time.monotonic() - t1   # ส่งไปจน AI ส่งตัวอักษรแรกกลับมา (เน็ต + ฝั่ง AI)
+            yield piece
 
 
 def ask_ai(question: str, college_data: dict, saraburi_data: dict, lang: str = "th") -> str:

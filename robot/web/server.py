@@ -334,6 +334,7 @@ def ask_stream():
         line = lambda obj: json.dumps(obj, ensure_ascii=False) + "\n"   # noqa: E731
         pieces, raw, said = [], [], []   # pieces = ที่โชว์บนจอ / raw = ทั้งหมดที่ AI ส่งมา (รวมบรรทัด [พูด]) ไว้จำตอบซ้ำ
         t0 = time.monotonic()
+        ai.timing.prep = ai.timing.first = None   # ไม่ให้เวลาของคำถามก่อนหน้าติดมา
         try:
             cached = None if fresh else answers.get(question, lang)
             offline_now = not cached and _net["level"] == "down"   # จอเพิ่งเห็นว่าไม่มีเน็ต → ไม่ต้องรอ AI ล้มก่อน
@@ -361,7 +362,11 @@ def ask_stream():
                 answers.put(question, lang, "".join(raw))   # ตอบครบแล้วค่อยจำ (ขาดกลางทางไม่จำ)
             # หารูปจากคำตอบที่ต่อครบแล้ว (ชื่อสถานที่อาจถูกตัดคร่อมสองท่อน)
             photos = [] if image else answer_photos(question, "".join(pieces), lang)
-            stats.set_answer(qid, "".join(pieces) or "".join(said), "cache" if cached else "offline" if offline_now else "ai")
+            how = "cache" if cached else "offline" if offline_now else "ai"
+            took = answer_timing(how, t0)
+            stats.set_answer(qid, "".join(pieces) or "".join(said), how, took)
+            if qid:
+                print(f"[เวลา] {took} | {question[:60]}", flush=True)
             yield line({"done": True, "image": image, "photos": photos})
         except Exception as e:
             print(f"[ask/stream] {e}")   # ข้อความเต็มไว้ดูในหน้าต่างเซิร์ฟเวอร์
@@ -882,6 +887,21 @@ _net = {"at": -1e9, "level": None, "ms": None, "ai_ms": None, "ai_at": -1e9, "hi
 _net_lock = __import__("threading").Lock()
 
 
+def answer_timing(source: str, t0: float) -> str:
+    """ข้อความเวลาแต่ละช่วงของคำตอบหนึ่งข้อ (เก็บในประวัติคำถาม + log) — ไว้ดูว่าตอบช้าเพราะช่วงไหน"""
+    total = time.monotonic() - t0
+    if source != "ai":
+        return f"ตอบครบ {total:.1f} วิ"
+    prep, first = getattr(ai.timing, "prep", None), getattr(ai.timing, "first", None)
+    parts = []
+    if prep is not None:
+        parts.append(f"เตรียมข้อมูล {prep:.1f}")
+    if first is not None:
+        parts.append(f"AI เริ่มตอบ {first:.1f}")
+    parts.append(f"ตอบครบ {total:.1f} วิ")
+    return " · ".join(parts)
+
+
 def note_ai_latency(seconds: float) -> None:
     """เวลาตั้งแต่ถามจนได้คำตอบท่อนแรก — ask/stream เรียกทุกครั้ง"""
     _net["ai_ms"], _net["ai_at"] = round(seconds * 1000), _mono()
@@ -988,9 +1008,9 @@ def questions_csv():
     import io
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["ลำดับ", "วันเวลา", "ภาษา", "คำถาม", "คำตอบ", "ที่มาของคำตอบ"])
+    w.writerow(["ลำดับ", "วันเวลา", "ภาษา", "คำถาม", "คำตอบ", "ที่มาของคำตอบ", "เวลาที่ใช้"])
     for r in reversed(stats.question_log()):
-        w.writerow([r["id"], r["ts"], r["lang"], r["question"], r["answer"], SOURCE_NAMES.get(r["source"], r["source"])])
+        w.writerow([r["id"], r["ts"], r["lang"], r["question"], r["answer"], SOURCE_NAMES.get(r["source"], r["source"]), r["timing"]])
     return Response("﻿" + buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=questions.csv"})
 

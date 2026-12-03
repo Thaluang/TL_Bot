@@ -84,7 +84,7 @@ class Stats:
         self._conn.executescript(_SCHEMA)
         # ฐานข้อมูลที่สร้างก่อนมีประวัติคำตอบ → เพิ่มช่องเอง (คำถามเดิมอยู่ครบ)
         cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(questions)")}
-        for col in ("answer", "source"):
+        for col in ("answer", "source", "timing"):
             if col not in cols:
                 self._conn.execute(f"ALTER TABLE questions ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
         self._conn.commit()
@@ -101,13 +101,13 @@ class Stats:
             self._conn.commit()
             return cur.lastrowid
 
-    def set_answer(self, qid, answer, source):
-        """เก็บคำตอบของคำถามที่ log ไว้ — source: ai | cache | offline | error"""
+    def set_answer(self, qid, answer, source, timing=""):
+        """เก็บคำตอบของคำถามที่ log ไว้ — source: ai | cache | offline | error · timing = เวลาแต่ละช่วง (ข้อความ)"""
         if not qid:
             return
         with self._lock:
-            self._conn.execute("UPDATE questions SET answer = ?, source = ? WHERE id = ?",
-                               (str(answer or "").strip()[:MAX_ANSWER_CHARS], source, qid))
+            self._conn.execute("UPDATE questions SET answer = ?, source = ?, timing = ? WHERE id = ?",
+                               (str(answer or "").strip()[:MAX_ANSWER_CHARS], source, timing, qid))
             self._conn.commit()
 
     def _where(self, search):
@@ -119,7 +119,7 @@ class Stats:
     def question_log(self, search="", limit=None, offset=0):
         """ประวัติคำถามทั้งหมด ใหม่สุดก่อน (ค้นได้ทั้งในคำถามและคำตอบ)"""
         where, args = self._where(search)
-        sql = "SELECT id, ts, question, lang, answer, source FROM questions" + where + " ORDER BY ts DESC, id DESC"   # เรียงตามเวลาที่ถาม (คำถามเก่าที่นำเข้าทีหลังอยู่ถูกที่)
+        sql = "SELECT id, ts, question, lang, answer, source, timing FROM questions" + where + " ORDER BY ts DESC, id DESC"   # เรียงตามเวลาที่ถาม (คำถามเก่าที่นำเข้าทีหลังอยู่ถูกที่)
         if limit:
             sql += f" LIMIT {int(limit)} OFFSET {int(offset)}"
         with self._lock:

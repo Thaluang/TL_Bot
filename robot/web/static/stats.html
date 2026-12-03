@@ -929,6 +929,13 @@ $("qhPrev").addEventListener("click", () => { if (qhPage > 1) { qhPage--; loadHi
 $("qhNext").addEventListener("click", () => { if (qhPage < qhPages) { qhPage++; loadHistory(); } });
 $("qhRows").addEventListener("click", (e) => { const td = e.target.closest("td.a"); if (td) td.classList.toggle("short"); });
 LOADERS.history = loadHistory;
+// เรียลไทม์: อยู่หน้าแรกของแท็บนี้ → ดึงใหม่ทุก 5 วิ คำถามใหม่ขึ้นเองไม่ต้องรีเฟรช
+// (เว้นตอนกำลังเปิดอ่านคำตอบเต็ม หรือกำลังพิมพ์ค้นหา ไม่ให้ตารางกระตุกใต้มือ)
+setInterval(() => {
+  if (currentView !== "history" || qhPage !== 1 || document.hidden) return;
+  if (document.activeElement === $("qhSearch") || document.querySelector("#qhRows td.a:not(.short)")) return;
+  loadHistory();
+}, 5000);
 setInterval(() => { if (currentView === "survey") loadSurvey(); }, 30000);
 
 if (location.hash.length > 1) showView(location.hash.slice(1));

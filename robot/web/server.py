@@ -193,10 +193,17 @@ SAY_ALIASES = ("[Speak]", "[speak]", "[Speech]", "[Say]")
 SAY_MAX_WAIT = 800   # ตัวอักษร — ยังไม่ขึ้นบรรทัดใหม่เกินนี้ ถือว่าไม่ได้เขียนสรุปมา (โชว์ทั้งหมดบนจอ)
 
 
-def split_spoken(chunks):
+def split_spoken(chunks, live=False):
     """แยกบรรทัด [พูด] ออกจากคำตอบที่ไหลมา → yield ("say", สรุป) ครั้งเดียว แล้ว ("t", ท่อนที่โชว์บนจอ)
-    AI ไม่ได้เขียนป้ายมา → ทุกอย่างเป็น ("t", ...) เหมือนเดิม (จอใช้วิธีย่อเสียงแบบเก่า)"""
-    buf, decided = "", False
+    AI ไม่ได้เขียนป้ายมา → ทุกอย่างเป็น ("t", ...) เหมือนเดิม (จอใช้วิธีย่อเสียงแบบเก่า)
+    live=True: ระหว่าง AI ยังเขียนบรรทัดสรุปไม่จบ ส่ง ("sp", ท่อนใหม่) ให้จอโชว์สรุปทีละคำ ไม่ต้องรอทั้งบรรทัด"""
+    buf, decided, sent = "", False, 0   # sent = ส่งบรรทัดสรุปเป็นท่อนสดไปแล้วกี่ตัวอักษร
+
+    def fresh(say_text):   # ส่วนของบรรทัดสรุปที่ยังไม่ได้ส่งเป็นท่อนสด
+        nonlocal sent
+        part = say_text[sent:]
+        sent = max(sent, len(say_text))
+        return part
     for c in chunks:
         if decided:
             if c:
@@ -220,9 +227,18 @@ def split_spoken(chunks):
             if len(s) > SAY_MAX_WAIT:
                 decided = True
                 yield "t", s[len(SAY_TAG):].lstrip()
+                continue
+            if live:
+                part = fresh(s[len(SAY_TAG):].strip())   # ไม่ส่งช่องว่างท้าย (อาจแค่รอคำถัดไป)
+                if part:
+                    yield "sp", part
             continue
         decided = True
         say, rest = s[len(SAY_TAG):nl].strip(), s[nl + 1:].lstrip("\n")
+        if live:
+            part = fresh(say)
+            if part:
+                yield "sp", part
         if say:
             yield "say", say
         if rest:
@@ -349,7 +365,10 @@ def ask_stream():
                         note_ai_latency(time.monotonic() - t0)   # ป้ายเน็ตช้า/เน็ตดี บนจอ
                     raw.append(piece)
                     yield piece
-            for kind, piece in split_spoken(tap(source)):
+            for kind, piece in split_spoken(tap(source), live=True):
+                if kind == "sp":   # บรรทัดสรุปทีละท่อน → จอโชว์เป็นหัวคำตอบทันที
+                    yield line({"sp": piece})
+                    continue
                 state["value"] = "answering"
                 if kind == "say":
                     said.append(piece)

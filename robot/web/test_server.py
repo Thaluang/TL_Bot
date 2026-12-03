@@ -1286,7 +1286,8 @@ def test_ask_stream_sends_say_line_separately_and_caches_it(monkeypatch):
     c = make_client()
     for _ in range(2):   # ครั้งที่สองตอบจากที่จำไว้ ก็ยังแยกบรรทัดพูดเหมือนเดิม
         rows = [_json.loads(l) for l in c.post("/ask/stream", json={"question": "สาขาพิเศษมีอะไร"}).get_data(as_text=True).splitlines() if l.strip()]
-        assert rows[0] == {"say": "มีสาขาเดียวครับ"}
+        assert rows[0] == {"sp": "มีสาขาเดียวครับ"}    # จอโชว์สรุปก่อน (ทีละท่อน)
+        assert rows[1] == {"say": "มีสาขาเดียวครับ"}   # แล้วสรุปครบ → พูด
         assert "".join(r.get("t", "") for r in rows) == "สาขายานยนต์ไฟฟ้าครับ"
     assert len(calls) == 1
 
@@ -1428,3 +1429,29 @@ def test_question_log_keeps_timing(monkeypatch, news_env):
     make_client().post("/ask/stream", json={"question": "จับเวลาทดสอบxyz"}).get_data()
     t = server.stats.question_log(search="จับเวลาทดสอบxyz")[0]["timing"]
     assert t.startswith("เตรียมข้อมูล 0.1 · AI เริ่มตอบ 1.2 · ตอบครบ") and t.endswith("วิ")
+
+
+# ---- บรรทัดสรุปขึ้นจอทีละท่อนระหว่าง AI เขียน (live) ----
+def test_split_spoken_live_streams_summary_parts():
+    out = list(server.split_spoken(["[พู", "ด] วิทยาลัย", "เปิดสอน ", "26 สาขาครับ\nรายละเอียด", " ต่อ"], live=True))
+    parts = "".join(p for k, p in out if k == "sp")
+    assert parts == "วิทยาลัยเปิดสอน 26 สาขาครับ"
+    assert ("say", "วิทยาลัยเปิดสอน 26 สาขาครับ") in out
+    assert [p for k, p in out if k == "t"] == ["รายละเอียด", " ต่อ"]
+    assert [k for k, _ in out].index("say") > [k for k, _ in out].index("sp")   # ท่อนสดมาก่อน ประโยคครบตามมา
+
+
+def test_split_spoken_default_has_no_live_parts():
+    out = list(server.split_spoken(["[พูด] สรุป\n", "เนื้อหา"]))
+    assert out == [("say", "สรุป"), ("t", "เนื้อหา")]
+
+
+def test_stream_sends_live_summary(monkeypatch):
+    monkeypatch.setattr(server.config, "AI_PROVIDER", "gemini")
+    monkeypatch.setattr(server.config, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(server, "ask_ai_stream", lambda q, c_, s, lang="th": iter(["[พูด] มี", "หอพักครับ\n", "อยู่หลังอาคาร 5"]))
+    out = make_client().post("/ask/stream", json={"question": "มีหอพักไหมทดสอบสด"}).get_data(as_text=True)
+    msgs = [_json.loads(l) for l in out.splitlines() if l.strip()]
+    assert "".join(m.get("sp", "") for m in msgs) == "มีหอพักครับ"
+    assert any(m.get("say") == "มีหอพักครับ" for m in msgs)
+    assert "".join(m.get("t", "") for m in msgs) == "อยู่หลังอาคาร 5"

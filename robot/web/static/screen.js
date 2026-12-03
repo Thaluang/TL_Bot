@@ -347,17 +347,21 @@ function showPictures(pics) {
 // ---- พิมพ์คำตอบแบบค่อย ๆ ไหล: รับข้อความเข้ามาเป็นก้อน แต่โชว์ไล่ตามทีละนิดให้ลื่น ----
 function typewriter(m) {
   let full = "", shown = 0, finished = false, finalOpts = null, onDone = null, raf = 0;
+  // lead = ประโยคสรุป (บรรทัด [พูด]) ที่ขึ้นทีละคำระหว่าง AI เขียน — โชว์ตัวหนาเป็นหัวคำตอบ
+  let lead = "", leadShown = "";
+  const leadMd = () => (lead ? "**" + lead + "**\n\n" : "");
   const startedAt = Date.now();
   function frame() {
     const follow = userScrollAt < startedAt;   // เลื่อนตามคำตอบตลอด จนกว่าผู้ใช้จะเลื่อนจอเอง
     const backlog = full.length - shown;
-    if (backlog > 0) {
-      shown += Math.max(1, Math.ceil(backlog / 14));   // ค้างเยอะ = เร่ง, ค้างน้อย = ช้าลง
-      renderBot(m, full.slice(0, shown));
+    if (backlog > 0 || lead !== leadShown) {
+      if (backlog > 0) shown += Math.max(1, Math.ceil(backlog / 14));   // ค้างเยอะ = เร่ง, ค้างน้อย = ช้าลง
+      leadShown = lead;
+      renderBot(m, leadMd() + full.slice(0, shown));
     }
     if (follow) scroller.scrollTop = scroller.scrollHeight;
     if (finished && shown >= full.length) {
-      renderBot(m, full, { ...finalOpts, done: true });
+      renderBot(m, leadMd() + full, { ...finalOpts, done: true });
       if (follow) scrollDown();
       raf = 0; if (onDone) onDone();
       return;
@@ -366,6 +370,7 @@ function typewriter(m) {
   }
   return {
     push(piece) { full += piece; if (!raf) raf = requestAnimationFrame(frame); },
+    setLead(text) { lead = text || ""; if (!raf) raf = requestAnimationFrame(frame); },
     finish(opts, cb) { finished = true; finalOpts = opts; onDone = cb; if (!raf) raf = requestAnimationFrame(frame); },
     get text() { return full; },
   };
@@ -545,7 +550,14 @@ async function ask(question, opts = {}) {
     }
     // อ่านคำตอบทีละบรรทัด JSON: {"t": ท่อนใหม่} … {"done": true, "image": …} หรือ {"error": …}
     const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "", tw = null, end = null, spokeEarly = false, say = "";
+    let buf = "", tw = null, end = null, spokeEarly = false, say = "", lead = "";
+    const bubble = () => {   // ท่อนแรกมาถึง (สรุปหรือคำตอบ): เลิกโชว์ shimmer เริ่มพิมพ์คำตอบ
+      if (tw) return;
+      typing(false); setState("answering"); checkNet();
+      const m = document.createElement("div");
+      m.className = "msg bot"; m.innerHTML = AVA + '<div class="a-body"></div>';
+      chat.appendChild(m); tw = typewriter(m);
+    };
     while (!end) {
       const { value, done } = await reader.read();
       if (stale()) { reader.cancel().catch(() => {}); return; }
@@ -556,13 +568,12 @@ async function ask(question, opts = {}) {
         const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
         if (!line) continue;
         const msg = JSON.parse(line);
-        if (msg.t) {
-          if (!tw) {   // ท่อนแรกมาถึง: เลิกโชว์ shimmer เริ่มพิมพ์คำตอบ
-            typing(false); setState("answering"); checkNet();
-            const m = document.createElement("div");
-            m.className = "msg bot"; m.innerHTML = AVA + '<div class="a-body"></div>';
-            chat.appendChild(m); tw = typewriter(m);
-          }
+        if (msg.sp) {   // ประโยคสรุปทีละท่อนระหว่าง AI เขียน → ขึ้นจอทันที (เสียงรอสรุปครบ)
+          bubble();
+          lead += msg.sp; tw.setLead(lead);
+        } else if (msg.t) {
+          bubble();
+          if (lead && !say) { lead = ""; tw.setLead(""); }   // สรุปยาวจนกลายเป็นคำตอบ (ไม่มีบรรทัดแยก) → ไม่โชว์ซ้ำ
           tw.push(msg.t);
           if (!spokeEarly) {   // ได้ช่วงต้นที่จะอ่านครบแล้ว → พูดเลยระหว่างตัวหนังสือยังไหล
             const early = earlySpeech(tw.text, askLang);
@@ -570,6 +581,7 @@ async function ask(question, opts = {}) {
           }
         } else if (msg.say) {   // สรุปสำหรับพูด (ไม่โชว์บนจอ) มาก่อนคำตอบ → พูดเลย ไม่ต้องรอตัวหนังสือ
           say = msg.say;
+          if (tw) { lead = say; tw.setLead(say); }   // ให้หัวคำตอบตรงกับประโยคที่พูดเป๊ะ
           if (!spokeEarly) { spokeEarly = true; speakAnswer(say, askLang, true); }
         } else if (msg.done || msg.error) { end = msg; break; }
       }

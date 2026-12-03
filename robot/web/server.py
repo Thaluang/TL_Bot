@@ -189,6 +189,7 @@ def answer_photos(question: str, answer: str, lang: str) -> list:
 # ---- สรุปสำหรับพูด: AI เขียนบรรทัดแรกเป็น "[พูด] สรุปสั้น ๆ ทั้งคำตอบ" (ดูกฎใน ai.py) ----
 # บรรทัดนี้ไม่โชว์บนจอ — หุ่นเอาไปพูดแทนการอ่านคำตอบบนจอ และพูดได้ทันทีที่บรรทัดนี้มาครบ
 SAY_TAG = "[พูด]"
+SAY_ALIASES = ("[Speak]", "[speak]", "[Speech]", "[Say]")
 SAY_MAX_WAIT = 800   # ตัวอักษร — ยังไม่ขึ้นบรรทัดใหม่เกินนี้ ถือว่าไม่ได้เขียนสรุปมา (โชว์ทั้งหมดบนจอ)
 
 
@@ -205,11 +206,14 @@ def split_spoken(chunks):
         s = buf.lstrip()
         if not s:
             continue
-        if not (s.startswith(SAY_TAG) if len(s) >= len(SAY_TAG) else SAY_TAG.startswith(s)):
+        for alias in SAY_ALIASES:   # AI ตอบภาษาอังกฤษบางทีแปลป้ายไปด้วย → ถือเป็นป้ายเดียวกัน
+            if s.startswith(alias):
+                s = SAY_TAG + s[len(alias):]
+        if not any(s.startswith(t) if len(s) >= len(t) else t.startswith(s) for t in (SAY_TAG, *SAY_ALIASES)):
             decided = True
             yield "t", buf
             continue
-        if len(s) < len(SAY_TAG):
+        if not s.startswith(SAY_TAG):   # ยังมาไม่ครบป้าย รอท่อนถัดไป
             continue
         nl = s.find("\n")
         if nl < 0:
@@ -225,6 +229,9 @@ def split_spoken(chunks):
             yield "t", rest
     if not decided:
         s = buf.lstrip()
+        for alias in SAY_ALIASES:
+            if s.startswith(alias):
+                s = SAY_TAG + s[len(alias):]
         text = s[len(SAY_TAG):].strip() if s.startswith(SAY_TAG) else buf
         if s.startswith(SAY_TAG) and text:
             yield "say", text   # มีแต่สรุป ไม่มีคำตอบเต็ม → โชว์สรุปบนจอด้วย

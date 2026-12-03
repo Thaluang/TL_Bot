@@ -75,8 +75,9 @@ _LANG_RULES = {
 
 # ย้ำอีกครั้งหลังข้อมูลภาษาไทยก้อนใหญ่ + ติดกับคำถาม — วางไว้แค่ต้นข้อความระบบแล้ว AI ลืม ตอบเป็นไทยตามข้อมูล
 _LANG_TAIL = {
-    "en": "REMINDER: The user chose English. Write the whole answer, including the [พูด] summary, in English only. "
-          "Translate the Thai data above; do not reply in Thai.",
+    "en": "REMINDER: The user chose English. Answer in English only; translate the Thai data above, do not reply in Thai. "
+          "The first line must still start with the tag [พูด] written exactly like that in Thai letters (never translate the tag); "
+          "only the short summary after the tag is in English.",
 }
 _LANG_ASK = {"en": "\n\n(Please answer in English.)"}
 

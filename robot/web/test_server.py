@@ -1405,3 +1405,14 @@ def test_question_history_needs_teacher_login(news_env):
     assert d["total"] == 1 and d["items"][0]["answer"] == "คำตอบทดสอบ"
     csv_text = c.get("/questions.csv").get_data(as_text=True)
     assert "คำถามทดสอบประวัติ123" in csv_text and "AI ตอบ" in csv_text
+
+
+def test_translated_say_tag_still_split():
+    """AI ตอบภาษาอังกฤษแล้วแปลป้าย [พูด] เป็น [Speak] → ยังแยกบรรทัดสรุปไว้พูด ไม่โชว์ป้ายบนจอ"""
+    out = list(server.split_spoken(["[Spe", "ak] I'm Tantawan-Bot.\n", "Full answer here."]))
+    assert out == [("say", "I'm Tantawan-Bot."), ("t", "Full answer here.")]
+    assert server.strip_spoken("[Speak] Hi there\nLong text") == ("Hi there", "Long text")
+
+
+def test_normal_text_starting_with_bracket_not_eaten():
+    assert list(server.split_spoken(["[Note] hello\n", "x"])) == [("t", "[Note] hello\n"), ("t", "x")]

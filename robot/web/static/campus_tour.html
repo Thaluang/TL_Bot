@@ -192,7 +192,8 @@ scene.background=canvasTex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0
 scene.fog=new THREE.Fog(0xcfe2f3,180,460);
 // sky environment for glass reflections (8-bit equirect -> PMREM; widely supported)
 let ENV=null;
-(function(){try{const t=canvasTex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3f7fd0');gr.addColorStop(.45,'#cfe4f7');gr.addColorStop(.5,'#eef4f8');gr.addColorStop(.56,'#9aa58a');gr.addColorStop(1,'#56603f');g.fillStyle=gr;g.fillRect(0,0,w,h);
+(function(){if(LITE)return;   /* โหมดเบา: ไม่สร้างภาพสะท้อนท้องฟ้า (PMREM) — หนักบน Pi */
+  try{const t=canvasTex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3f7fd0');gr.addColorStop(.45,'#cfe4f7');gr.addColorStop(.5,'#eef4f8');gr.addColorStop(.56,'#9aa58a');gr.addColorStop(1,'#56603f');g.fillStyle=gr;g.fillRect(0,0,w,h);
     const sg=g.createRadialGradient(w*.62,h*.22,2,w*.62,h*.22,40);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=sg;g.fillRect(0,0,w,h);
     g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<14;i++){g.beginPath();g.ellipse(Math.random()*w,h*.12+Math.random()*h*.25,30+Math.random()*50,6+Math.random()*8,0,0,7);g.fill();}});
   t.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(renderer);ENV=pm.fromEquirectangular(t).texture;pm.dispose();scene.environment=ENV;}catch(e){console.warn('env off',e);}})();
@@ -204,7 +205,9 @@ const sun=new THREE.DirectionalLight(0xfff0d8,1.55);sun.position.set(60,52,28);s
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:55,bottom:-55,near:1,far:240});sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.03;scene.add(sun);
 
 /* ================= materials ================= */
-const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0,envMapIntensity:.3},o));
+const std=LITE   /* โหมดเบา: วัสดุ Lambert (ไม่คำนวณแสงสะท้อนแบบ PBR) เหมือนทัวร์รุ่นแรก */
+  ?o=>{const q=Object.assign({},o);delete q.roughness;delete q.metalness;delete q.envMapIntensity;return new THREE.MeshLambertMaterial(q);}
+  :o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0,envMapIntensity:.3},o));
 const MC={};const M=(hex,o)=>{const k=hex+JSON.stringify(o||{});return MC[k]||(MC[k]=std(Object.assign({color:hex},o)));};
 const GLASS=std({color:'#6f9cbc',metalness:.9,roughness:.06,envMapIntensity:1.1});
 const GLASS_D=std({color:'#2a4256',metalness:.85,roughness:.08,envMapIntensity:.9});
@@ -246,7 +249,7 @@ function textSprite(txt,size,bg,h){const c=document.createElement('canvas');cons
   g.fillStyle=bg;rrect(g,0,0,c.width,c.height,c.height/2);g.fill();g.fillStyle='#fff';g.font=`600 ${size}px ${FONT}`;g.textBaseline='middle';g.fillText(txt,24,c.height/2+2);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));h=h||2;s.scale.set(h*c.width/c.height,h,1);return s;}
 function codePlate(code,col){const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle=lum(col)>.7?'#1b2433':'#fff';g.font=`700 ${code.length>1?60:84}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(code,w/2,h/2+6);});
-  return new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,roughness:.5}));}
+  return new THREE.Mesh(new THREE.PlaneGeometry(1,1),std({map:t,roughness:.5}));}
 
 /* ================= modern building kit ================= */
 function finsMesh(list,h,mat){const geo=new THREE.BoxGeometry(.1,h,.34);const im=new THREE.InstancedMesh(geo,mat,list.length);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(1,1,1),e=new THREE.Euler();
@@ -415,10 +418,11 @@ function buildAll(){
     const lb=makeLabel(p);lb.position.set(p.center.x,r.top+.6,p.center.z);scene.add(lb);p.label=lb;labels.push(lb);
   });
   (MR.labels||[]).forEach(l=>{const s=textSprite(l.t,40,l.hl?'rgba(214,120,20,.92)':'rgba(30,40,55,.85)');s.position.copy(W(l.x,MR.y-MR.w/2-8)).setY(1.7);scene.add(s);});
-  for(let x=-300;x<1300;x+=42){const lp=new THREE.Group();lp.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,3.2,6),METAL),0,1.6,0));lp.add(at(box(.6,.08,.2,WHITE),.25,3.2,0));lp.position.copy(W(x,MR.y+(MR.lampSide||1)*(MR.w/2+6)));scene.add(lp);}
-  if(SITE.backdrop==='cement'){const pg=new THREE.Group();for(let i=0;i<3;i++)pg.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,14,16),M('#cfcfcf')),i*3.2,7,0));
+  // โหมดเบา (หุ่น): เหลือแต่อาคารวิทยาลัย — ไม่มีเสาไฟ โรงปูนฉากหลัง ต้นไม้ และรถ
+  if(!LITE)for(let x=-300;x<1300;x+=42){const lp=new THREE.Group();lp.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,3.2,6),METAL),0,1.6,0));lp.add(at(box(.6,.08,.2,WHITE),.25,3.2,0));lp.position.copy(W(x,MR.y+(MR.lampSide||1)*(MR.w/2+6)));scene.add(lp);}
+  if(!LITE&&SITE.backdrop==='cement'){const pg=new THREE.Group();for(let i=0;i<3;i++)pg.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,14,16),M('#cfcfcf')),i*3.2,7,0));
     pg.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.5,.8,22,12),M('#b8b8b8')),-4,11,2));pg.add(at(box(14,5,8,M('#d7d2c8')),2,2.5,6));pg.position.copy(W(-440,60));scene.add(shadowAll(pg));}
-  trees();cars();
+  if(!LITE){trees();cars();}
 }
 function trees(){
   const blocks=PL.filter(p=>!p.list).map(p=>({c:p.center,r:Math.hypot((p.w||14)*S,(p.d||14)*S)/2+1.3}));
@@ -715,16 +719,19 @@ function placeHit(){if(!mmRect)return;const pr=renderer.getPixelRatio();const r=
 /* ================= loop ================= */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?60:44;camera.updateProjectionMatrix();AF=w<h?clamp(1.05/(w/h),1.2,1.75):1;const pr=renderer.getPixelRatio();ov.width=Math.round(w*pr);ov.height=Math.round(h*pr);}
 addEventListener('resize',resize);
-let last=performance.now(),clk=0,lastDraw=0;
+let last=performance.now(),clk=0,lastDraw=0,lastOv=0;
 function frame(now){
   const dt=Math.min(.25,(now-last)/1000);last=now;clk+=dt;
   tickDirector(dt);let moved=false;if(D.mode==='free'){moved=controls.update();camTgt.copy(controls.target);}
-  if(LITE&&D.mode==='free'&&!moved&&now-lastDraw<100){requestAnimationFrame(frame);return;}
-  lastDraw=now;
+  // โหมดเบา: วาดไม่เกิน 30 ภาพ/วิ (จังหวะสม่ำเสมอ) และตอนไม่มีใครขยับไม่เกิน 10 ภาพ/วิ
+  if(LITE&&now-lastDraw<((D.mode==='free'&&!moved)?100:33)){requestAnimationFrame(frame);return;}
+  const fdt=lastDraw?Math.min(.25,(now-lastDraw)/1000):dt;lastDraw=now;   // เวลาตั้งแต่ภาพก่อน (ข้ามเฟรมแล้วรถยังวิ่งเร็วเท่าเดิม)
   const fp=!LITE&&PL.find(p=>p.obj&&p.obj.userData.flag);if(fp){const pa=fp.obj.userData.flag.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(x*3-clk*5)*.12*x);}pa.needsUpdate=true;}
-  traffic.forEach(c=>{const u=c.userData;u.x+=u.dir*u.v*dt;if(u.x>130)u.x=-130;if(u.x<-130)u.x=130;c.position.set(u.x,0,u.z);});
-  if(RT){RT.tex.offset.x-=dt*1.2;RT.pins.forEach((p,i)=>{p.children[1].position.y=1.6+Math.sin(clk*3+i)*.15;p.userData.ring.scale.setScalar(1+.25*Math.sin(clk*4));});}
-  renderer.render(scene,camera);envCheck();drawOverlay();placeHit();captureFrame();
+  traffic.forEach(c=>{const u=c.userData;u.x+=u.dir*u.v*fdt;if(u.x>130)u.x=-130;if(u.x<-130)u.x=130;c.position.set(u.x,0,u.z);});
+  if(RT){RT.tex.offset.x-=fdt*1.2;RT.pins.forEach((p,i)=>{p.children[1].position.y=1.6+Math.sin(clk*3+i)*.15;p.userData.ring.scale.setScalar(1+.25*Math.sin(clk*4));});}
+  renderer.render(scene,camera);envCheck();
+  if(!LITE||rec.active||now-lastOv>=100){lastOv=now;drawOverlay();placeHit();}   // โหมดเบา: แผนที่มุมจอวาดใหม่ 10 ครั้ง/วิ
+  captureFrame();
   $('progFill').style.width=D.mode==='tour'?(100*D.elapsed/D.total).toFixed(2)+'%':'0';
   requestAnimationFrame(frame);
 }

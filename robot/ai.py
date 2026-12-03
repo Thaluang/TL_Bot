@@ -126,7 +126,9 @@ def is_quota_error(e: Exception) -> bool:
 def _gemini_client(key: str):
     if key not in _gemini_clients:
         from google import genai
-        _gemini_clients[key] = genai.Client(api_key=key)
+        from google.genai import types
+        # v1beta: ค่าเริ่มต้นของไลบรารี (google-genai 3.x) ไม่รู้จัก speechConfig → เสียง Gemini error 400 ทุกรุ่น
+        _gemini_clients[key] = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta"))
     return _gemini_clients[key]
 
 

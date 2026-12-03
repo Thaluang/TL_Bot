@@ -49,7 +49,7 @@ VOICE_ENGINE = "edge"   # "edge" = Microsoft Niwat (เร็ว 2–3 วิ �
 EDGE_TTS_VOICE = "th-TH-NiwatNeural"   # เสียงผู้ชายไทย (ภาษาอังกฤษใช้ EDGE_TTS_VOICE_EN)
 EDGE_TTS_VOICE_EN = "en-US-GuyNeural"
 EDGE_TTS_RATE = "+0%"   # ความเร็วพูด: "+0%" = ปกติ, "+20%" = เร็วขึ้น, "-10%" = ช้าลง
-GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"]
+GEMINI_TTS_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"]   # วัด 3 ธ.ค. 69: lite ก้อนแรก 1.2 วิ หยุดน้อยสุด
 GEMINI_TTS_VOICE = "Puck"   # เสียงผู้ชาย ร่าเริง (อื่น ๆ: Charon, Fenrir, Orus)
 TTS_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tts_cache")   # เสียงที่เคยสร้าง เก็บไว้ใช้ซ้ำ
 

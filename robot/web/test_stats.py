@@ -105,3 +105,10 @@ def test_old_database_gets_new_columns(tmp_path):
     qid = st.log_question("คำถามใหม่")
     st.set_answer(qid, "ตอบแล้ว", "cache")
     assert st.question_log()[0]["answer"] == "ตอบแล้ว"
+
+
+def test_question_log_sorted_by_time_not_insert_order(st):
+    """คำถามเก่าที่นำเข้าทีหลัง (id ใหม่กว่า) ต้องอยู่ตามวันที่ถาม ไม่ขึ้นบนสุด"""
+    st.log_question("คำถามวันนี้")
+    st._conn.execute("INSERT INTO questions(ts, question, lang) VALUES ('2026-11-06 18:47:56', 'คำถามเก่า', 'th')")
+    assert [r["question"] for r in st.question_log()] == ["คำถามวันนี้", "คำถามเก่า"]

@@ -119,7 +119,7 @@ class Stats:
     def question_log(self, search="", limit=None, offset=0):
         """ประวัติคำถามทั้งหมด ใหม่สุดก่อน (ค้นได้ทั้งในคำถามและคำตอบ)"""
         where, args = self._where(search)
-        sql = "SELECT id, ts, question, lang, answer, source FROM questions" + where + " ORDER BY id DESC"
+        sql = "SELECT id, ts, question, lang, answer, source FROM questions" + where + " ORDER BY ts DESC, id DESC"   # เรียงตามเวลาที่ถาม (คำถามเก่าที่นำเข้าทีหลังอยู่ถูกที่)
         if limit:
             sql += f" LIMIT {int(limit)} OFFSET {int(offset)}"
         with self._lock:

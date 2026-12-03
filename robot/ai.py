@@ -214,14 +214,33 @@ def _first_within(gen, seconds):
         kind, val = q.get()
 
 
+_claude_lock = threading.Lock()
+
+
+def _get_claude():
+    """client ของ Claude (สร้างครั้งเดียว) — import anthropic บน Pi ใช้ 4–9 วิ"""
+    global _claude_client
+    with _claude_lock:   # อุ่นเครื่องกับคำถามแรกมาพร้อมกัน → โหลดครั้งเดียว
+        if _claude_client is None:
+            import anthropic
+            _claude_client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    return _claude_client
+
+
 def warm_up() -> None:
-    """เรียกตอนเปิดเซิร์ฟเวอร์ (thread แยก): โหลดไลบรารี Gemini + สร้าง client ไว้ก่อน
-    บน Pi import google.genai ใช้ ~5 วิ — คนแรกหลังเปิดเครื่องจะไม่ต้องรอ (ไม่ยิงคำถาม ไม่กินโควตา)"""
+    """เรียกตอนเปิดเซิร์ฟเวอร์ (thread แยก): โหลดไลบรารี AI + สร้าง client ไว้ก่อน (ไม่ยิงคำถาม ไม่กินโควตา)
+    บน Pi import ไลบรารีละ 4–9 วิ — เคยโหลดตอนคำถามแรก คนแรกหลังเปิดเครื่องรอ 9–16 วิ
+    Gemini ใช้ฟังเสียงเสมอ (แม้ตอบด้วย Claude) จึงอุ่นทั้งคู่"""
+    if AI_PROVIDER == "claude":
+        try:
+            _get_claude()
+        except Exception as e:
+            print("warm up claude:", str(e)[:120])
     try:
         _, key = next(_keys_in_order())
         _gemini_client(key)
     except Exception as e:
-        print("warm up:", str(e)[:120])
+        print("warm up gemini:", str(e)[:120])
 
 
 def _try_gemini(call, models=None, first_timeout=None):
@@ -362,12 +381,7 @@ def speak_wav(text: str, lang: str = "th") -> bytes:
 
 def _claude_args(question: str, college_data: dict, saraburi_data: dict, lang: str):
     """คืน (client, args) ที่ใช้ร่วมกันทั้งแบบตอบทีเดียวและแบบทยอยตอบ"""
-    global _claude_client
-    if _claude_client is None:
-        import anthropic
-        _claude_client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
-
-    return _claude_client, dict(
+    return _get_claude(), dict(
         model=CLAUDE_MODEL,
         # Haiku 5.5 เปิด "คิดก่อนตอบ" เองเป็นค่าเริ่มต้น — เคยคิดจน token หมดเพดาน คำตอบขาด/ว่าง
         # งานถามตอบสั้น ๆ ไม่ต้องคิด: ปิดไว้ (ใช้ได้ที่ effort high ลงมา) ตอบเร็วขึ้นด้วย

@@ -79,9 +79,9 @@ answers = AnswerCache(config.ANSWER_CACHE_SECONDS, data_files=[
 ai.extra_context = lambda: "\n\n".join(t for t in (news.ai_text(_now().date()), guidance.ai_text(_now().date()),
                                                     teacher_answers.ai_text()) if t)
 # โหลดไลบรารี AI ไว้ก่อนตั้งแต่เปิดเซิร์ฟเวอร์ (บน Pi ช้า ~5 วิ) — คนแรกหลังเปิดเครื่องไม่ต้องรอ
-if config.AI_PROVIDER == "gemini":
-    import threading as _threading                             # noqa: E402
-    _threading.Thread(target=ai.warm_up, daemon=True).start()
+# (ทั้ง Claude ที่ตอบคำถาม และ Gemini ที่ฟังเสียง — เดิมอุ่นแค่ Gemini คำถามแรกหลังเปิดเครื่องจึงรอ 9–16 วิ)
+import threading as _threading                                 # noqa: E402
+_threading.Thread(target=ai.warm_up, daemon=True).start()
 _now = datetime.now   # แยกไว้ให้เทสต์แกล้งเปลี่ยนเวลาได้
 
 

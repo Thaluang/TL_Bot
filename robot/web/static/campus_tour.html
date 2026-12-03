@@ -1,654 +1,747 @@
 <!DOCTYPE html>
-<html lang="th" translate="no">
+<html lang="th">
 <head>
-<meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>3D Campus Tour – วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์</title>
+<title>3D Campus Tour v2 – วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0f1724;--panel:rgba(12,20,34,.82);--line:rgba(255,255,255,.14);--acc:#ffb020;--txt:#f4f7fb;--mut:#a9b6c8}
+  :root{--panel:rgba(12,20,34,.84);--line:rgba(255,255,255,.14);--acc:#ffb020;--txt:#f4f7fb;--mut:#a9b6c8}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Kanit',system-ui,sans-serif;color:var(--txt)}
+  html,body{height:100%;overflow:hidden;background:#0f1724;font-family:'Kanit',system-ui,sans-serif;color:var(--txt)}
   #stage{position:fixed;inset:0}
   #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   #overlay{pointer-events:none}
   .bar{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:5}
-  .brand{pointer-events:auto;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:8px 12px;max-width:min(62vw,440px)}
+  .brand{pointer-events:auto;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:8px 12px;max-width:min(46vw,420px)}
   .brand b{display:block;font-weight:600;font-size:14px;line-height:1.25}
   .brand span{font-size:11px;color:var(--mut)}
-  .ctrls{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:56vw}
-  button{font-family:inherit;font-size:13px;color:var(--txt);background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+  .ctrls{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60vw}
+  button,select{font-family:inherit;font-size:13px;color:var(--txt);background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer;white-space:nowrap}
   button:hover{border-color:rgba(255,255,255,.35)}
   button.primary{background:linear-gradient(135deg,#ff8a00,#ffb020);color:#1a1200;border:none;font-weight:600}
+  button.on{background:#1e5fb4;border-color:#3d86e6}
   button.rec{border-color:#ff4d4f}
   button.rec.on{background:#d7263d;border-color:#d7263d;animation:pulse 1.2s infinite}
   @keyframes pulse{50%{opacity:.7}}
-  #drawer{position:fixed;top:64px;right:10px;width:min(300px,86vw);max-height:calc(100% - 200px);overflow:auto;background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:8px;z-index:6;display:none}
-  #drawer.open{display:block}
-  #drawer h4{font-size:12px;color:var(--mut);font-weight:400;margin:8px 6px 4px}
+  .panel{position:fixed;top:112px;right:10px;width:min(330px,90vw);max-height:calc(100% - 270px);overflow:auto;background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:6;display:none}
+  .panel.open{display:block}
+  .panel h4{font-size:12px;color:var(--mut);font-weight:400;margin:8px 6px 4px}
   .stop{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.2}
   .stop:hover,.stop.cur{background:rgba(255,255,255,.08)}
-  .stop i{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .stop i{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+  .row{display:flex;gap:8px;align-items:center;margin:6px 0}
+  .row label{width:30px;font-size:13px;color:var(--mut)}
+  .row select{flex:1;min-width:0;background:rgba(255,255,255,.06)}
+  #nInfo{font-size:13px;color:#ffd27a;margin:8px 2px}
+  #nSteps{list-style:none;counter-reset:s;font-size:13px;line-height:1.35}
+  #nSteps li{counter-increment:s;padding:6px 6px 6px 30px;position:relative;border-radius:8px}
+  #nSteps li::before{content:counter(s);position:absolute;left:4px;top:6px;width:20px;height:20px;border-radius:50%;background:#ff8a00;color:#1a1200;font-size:11px;font-weight:700;display:grid;place-items:center}
+  #nSteps li.cur{background:rgba(255,176,32,.15)}
+  #nSteps small{display:block;color:var(--mut);font-size:11px}
+  #mmHit{position:fixed;z-index:4;cursor:pointer}
   #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
   #toast.show{opacity:1}
-  #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;font-size:15px;color:var(--mut)}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;background:#0f1724;z-index:20;font-size:15px;color:var(--mut)}
   .prog{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08);z-index:5}
-  .prog div{height:100%;width:0;background:var(--acc);transition:width .2s linear}
-  /* บนหุ่น: ซ่อนปุ่มบันทึกวิดีโอ (ไม่ให้ไฟล์ไปกองในเครื่องหุ่น) */
-  #bRec{display:none}
-  @media (max-width:640px){
-    .brand b{font-size:12px}.brand span{font-size:10px}
-    button{font-size:12px;padding:7px 9px}
-  }
+  .prog div{height:100%;width:0;background:var(--acc)}
+  @media (max-width:640px){.brand b{font-size:12px}.brand span{display:none}button{font-size:12px;padding:7px 8px}.panel{top:auto;bottom:10px;max-height:52%}}
 </style>
 </head>
 <body>
 <div id="loading">กำลังสร้างฉาก 3 มิติ…</div>
 <div id="stage"><canvas id="overlay"></canvas></div>
-
+<div id="mmHit" title="แตะเพื่อขยาย/ย่อแผนผัง"></div>
 <div class="bar">
-  <div class="brand"><b>วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์</b><span>Interactive 3D Campus Tour · ลากเพื่อหมุน · หยิก/สกอลล์เพื่อซูม</span></div>
+  <div class="brand" id="brand"><b id="bTitle"></b><span>ลากเพื่อหมุน · หยิก/สกอลล์เพื่อซูม · แตะแผนผังมุมซ้ายเพื่อขยาย</span></div>
   <div class="ctrls">
     <button class="primary" id="bPlay">▶ เริ่มเล่นวิดีโอทัวร์</button>
     <button id="bPrev" title="ก่อนหน้า">⏮</button>
     <button id="bNext" title="ถัดไป">⏭</button>
     <button id="bSpeed" title="ความเร็ว">1×</button>
-    <button class="rec" id="bRec">● บันทึกวิดีโอ</button>
+    <button id="bStyle" title="รูปแบบการถ่าย">🎥 ทุกมุม</button>
+    <button id="bVoice" title="เสียงบรรยาย">🔇 เสียง</button>
+    <button id="bNav">🧭 นำทาง</button>
     <button id="bList">☰ สถานที่</button>
+    <button class="rec" id="bRec">● บันทึก</button>
   </div>
 </div>
-<div id="drawer"></div>
+<div class="panel" id="listP"></div>
+<div class="panel" id="navP">
+  <div class="row"><label>จาก</label><select id="nFrom"></select></div>
+  <div class="row"><label>ไป</label><select id="nTo"></select></div>
+  <div class="row"><button class="primary" id="nGo" style="flex:1">แสดงเส้นทาง</button><button id="nClr">ล้าง</button></div>
+  <div id="nInfo"></div>
+  <ol id="nSteps"></ol>
+</div>
 <div id="toast"></div>
 <div class="prog"><div id="progFill"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>window.SITE={"name": "วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์", "short": "วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์", "nameEn": "Tha Luang Cement Thai Anusorn Technical College · ถนนพัฒนพงศ์", "gateText": "วท.ท่าหลวงซิเมนต์ไทยอนุสรณ์", "file": "TLCT-Campus-Tour", "accent": "#1f4e9c", "backdrop": "cement", "origin": [400, 270], "mpp": 0.5, "focus": [420, 280], "viewR": 55, "planBox": [0, 118, 813, 425], "defaultAz": 0, "startCode": "G", "roadW": 1.3, "mainRoad": {"y": 136, "w": 28, "lampSide": 1, "labels": [{"t": "◀  ไปบริษัทปูนซิเมนต์ไทย (โรงงานท่าหลวง)", "x": -60}, {"t": "ถนนพัฒนพงศ์", "x": 500, "hl": 1}, {"t": "ไปถนนพหลโยธิน  ▶", "x": 760}]}, "areas": [{"pts": [[8, 214], [300, 150], [600, 150], [600, 388], [560, 388], [150, 420]], "col": "#dcd7c9"}, {"pts": [[612, 150], [813, 150], [813, 340], [612, 392]], "col": "#dcd7c9"}, {"pts": [[330, 150], [470, 150], [470, 200], [385, 222], [345, 212]], "col": "#c9cbcb"}, {"pts": [[404, 282], [588, 243], [594, 254], [408, 295]], "col": "#8fc45a"}, {"pts": [[618, 212], [788, 210], [788, 246], [618, 256]], "col": "#9ccc6a"}, {"pts": [[618, 262], [788, 258], [780, 300], [618, 340]], "col": "#95c562"}, {"pts": [[600, 150], [813, 150], [813, 165], [700, 168], [640, 172], [618, 196], [600, 200]], "kind": "water"}], "nodes": {"g0": [345, 136], "g1": [345, 156], "n1": [385, 205], "n2": [400, 276], "k1": [365, 262], "o1": [318, 265], "e0": [600, 156], "e1": [600, 205], "e2": [600, 233], "e3": [600, 290], "e4": [600, 318], "e5": [600, 392], "n7": [420, 345], "r0": [612, 205], "r1": [795, 203], "r5": [795, 252], "r2": [795, 330], "r3": [612, 290], "f0": [300, 158], "f1": [42, 214], "f2": [135, 398], "f3": [300, 362]}, "edges": [["g0", "g1"], ["g1", "n1"], ["n1", "n2"], ["n2", "e2"], ["e0", "e1"], ["e1", "e2"], ["e2", "e3"], ["e3", "e4"], ["e4", "e5"], ["n2", "n7"], ["n7", "e4"], ["e1", "r0"], ["r0", "r1"], ["r1", "r5"], ["r5", "r2"], ["e3", "r3"], ["r3", "r5"], ["g1", "f0"], ["f0", "f1"], ["f1", "f2"], ["f3", "n7"], ["n2", "k1"], ["k1", "o1"]], "places": [{"c": "G", "n": "ป้อมยาม", "g": "จุดสำคัญหน้าวิทยาลัย", "u": ["จุดตรวจและซุ้มประตูทางเข้าหลัก", "ติดถนนพัฒนพงศ์"], "t": "gate", "px": 345, "py": 158, "col": "#cfe3ea", "nar": ["ยินดีต้อนรับสู่วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์", "เราเริ่มต้นที่ป้อมยามและซุ้มประตูทางเข้าหลัก ติดถนนพัฒนพงศ์", "จุดนี้ใช้เป็นจุดอ้างอิงพิกัดของทุกสถานที่ในทัวร์"]}, {"c": "H", "n": "องค์พระวิษณุกรรม", "g": "จุดสำคัญหน้าวิทยาลัย", "u": ["ศาลองค์พระวิษณุกรรม บรมครูแห่งการช่าง"], "t": "shrine", "px": 322, "py": 206, "col": "#f2a65a"}, {"c": "I", "n": "เสาธง", "g": "จุดสำคัญหน้าวิทยาลัย", "u": ["ลานเสาธงหน้าอาคาร 7", "พื้นที่กิจกรรมหน้าเสาธง"], "t": "flag", "px": 357, "py": 195, "col": "#9aa7b5"}, {"c": "J", "n": "ป้ายประชาสัมพันธ์", "g": "จุดสำคัญหน้าวิทยาลัย", "u": ["ป้ายข่าวสารและประชาสัมพันธ์ของวิทยาลัย"], "t": "sign", "px": 368, "py": 230, "a": -0.35, "col": "#ffffff"}, {"c": "K", "n": "ที่จอดรถยนต์", "g": "จุดสำคัญหน้าวิทยาลัย", "u": ["ลานจอดรถยนต์ด้านหน้าวิทยาลัย"], "t": "parking", "px": 338, "py": 240, "w": 40, "d": 40, "a": -0.25, "col": "#c9c9c9"}, {"c": "1", "n": "อาคาร 1", "g": "อาคารเรียนและปฏิบัติการ", "u": ["ห้องเรียนประเภทวิชาสามัญสัมพันธ์", "คณะวิชาสามัญสัมพันธ์", "งานพยาบาล"], "t": "bld", "px": 494, "py": 240, "w": 190, "d": 24, "h": 3.4, "fl": 4, "a": -0.22, "col": "#e53935", "nar": ["อาคาร 1 อาคารสีแดงยาวที่อยู่ใจกลางวิทยาลัย", "ภายในเป็นห้องเรียนประเภทวิชาสามัญสัมพันธ์ คณะวิชาสามัญสัมพันธ์ และงานพยาบาล"]}, {"c": "2", "n": "อาคาร 2", "g": "อาคารเรียนและปฏิบัติการ", "u": ["ห้องเรียนประเภทวิชาสามัญสัมพันธ์", "งานพัสดุ"], "t": "bld", "px": 502, "py": 318, "w": 110, "d": 30, "h": 2.8, "fl": 3, "a": -0.12, "col": "#f1c9d0"}, {"c": "3", "n": "อาคาร 3", "g": "อาคารเรียนและปฏิบัติการ", "u": ["สาขาวิชาเมคคาทรอนิกส์และหุ่นยนต์", "สาขาวิชาเทคนิคพื้นฐาน"], "t": "bld", "px": 520, "py": 360, "w": 92, "d": 20, "h": 2.4, "fl": 3, "a": -0.15, "col": "#c8642a"}, {"c": "4", "n": "อาคารเอนกประสงค์", "g": "อาคารเรียนและปฏิบัติการ", "u": ["โรงอาหาร", "หอประชุมอดิเรกสาร"], "t": "bld", "px": 566, "py": 298, "w": 40, "d": 80, "h": 3.2, "fl": 2, "a": -0.12, "col": "#a9b7d6", "hall": true, "nar": ["อาคารเอนกประสงค์ หลังคาโค้งขนาดใหญ่ฝั่งขวาของวิทยาลัย", "ชั้นล่างเป็นโรงอาหาร และมีหอประชุมอดิเรกสารสำหรับกิจกรรมใหญ่ของวิทยาลัย"]}, {"c": "5", "n": "อาคารช่างอุตสาหกรรม", "g": "อาคารเรียนและปฏิบัติการ", "u": ["สาขาวิชาไฟฟ้ากำลัง", "สาขาวิชาเทคนิคการผลิต", "สาขาวิชาเทคนิคอุตสาหกรรม"], "t": "bld", "px": 352, "py": 326, "w": 76, "d": 36, "h": 2.6, "fl": 3, "a": -0.12, "col": "#f6e733"}, {"c": "6", "n": "อาคารจอดรถส่วนกลาง", "g": "อาคารเรียนและปฏิบัติการ", "u": ["งานอาคารสถานที่", "อาคารจอดรถส่วนกลาง"], "t": "garage", "px": 660, "py": 186, "w": 50, "d": 22, "h": 2.2, "a": 0, "col": "#7d9a3c"}, {"c": "7", "n": "อาคาร 7", "g": "อาคารเรียนและปฏิบัติการ", "u": ["ฝ่ายแผนงานและความร่วมมือ", "ฝ่ายพัฒนากิจการนักเรียนนักศึกษา", "สาขาวิชาอิเล็กทรอนิกส์", "สาขาวิชาเทคโนโลยีคอมพิวเตอร์", "สาขาวิชาเทคโนโลยีสารสนเทศ"], "t": "bld", "px": 446, "py": 205, "w": 104, "d": 24, "h": 3.2, "fl": 4, "a": -0.22, "col": "#7fbfd6"}, {"c": "8", "n": "อาคาร 8", "g": "อาคารเรียนและปฏิบัติการ", "u": ["อาคารอำนวยการ", "สาขาวิชาการบัญชี", "สาขาวิชาคอมพิวเตอร์ธุรกิจ", "สาขาวิชาการตลาด"], "t": "bld", "px": 345, "py": 288, "w": 96, "d": 22, "h": 2.8, "fl": 3, "a": -0.28, "col": "#e8873a"}, {"c": "9", "n": "อาคาร 9", "g": "อาคารเรียนและปฏิบัติการ", "u": ["สาขาวิชายานยนต์ไฟฟ้า"], "t": "bld", "px": 628, "py": 360, "w": 46, "d": 22, "h": 2.0, "fl": 2, "a": -0.1, "col": "#dfe5ee"}, {"c": "L", "n": "อาคารงานการค้า", "g": "ศูนย์บริการและโรงฝึกงาน", "u": ["งานการค้า (ติดอาคาร 5)"], "t": "bld", "px": 397, "py": 305, "w": 20, "d": 26, "h": 2.0, "fl": 2, "a": -0.12, "col": "#f0caca", "noSolar": true}, {"c": "M", "n": "สหการวิทยาลัย", "g": "ศูนย์บริการและโรงฝึกงาน", "u": ["ร้านสหการวิทยาลัย"], "t": "bld", "px": 428, "py": 322, "w": 17, "d": 15, "h": 1.6, "fl": 2, "a": -0.12, "col": "#8fa6c8", "noSolar": true}, {"c": "N", "n": "สาขาวิชาโลหะการ", "g": "ศูนย์บริการและโรงฝึกงาน", "u": ["โรงฝึกงานสาขาวิชาโลหะการ"], "t": "bld", "px": 440, "py": 372, "w": 34, "d": 30, "h": 2.2, "a": -0.12, "col": "#f6a96e", "shed": true}, {"c": "O", "n": "โดมเอนกประสงค์ วีระพล อดิเรกสาร", "g": "ศูนย์บริการและโรงฝึกงาน", "u": ["โดมกีฬาและกิจกรรมเอนกประสงค์", "ข้างสนามฟุตบอล"], "t": "dome", "px": 280, "py": 236, "w": 44, "d": 104, "a": -0.22, "col": "#4a72c4", "nar": ["โดมเอนกประสงค์ วีระพล อดิเรกสาร หลังคาโค้งสีน้ำเงินข้างสนามฟุตบอล", "ใช้จัดกิจกรรมกีฬาและงานต่าง ๆ ของวิทยาลัยได้ทุกสภาพอากาศ"]}, {"c": "P", "n": "อาคารศูนย์วิทยบริการ", "g": "ศูนย์บริการและโรงฝึกงาน", "u": ["ศูนย์วิทยบริการ (ห้องสมุด)", "งานเอกสารการพิมพ์"], "t": "bld", "px": 578, "py": 214, "w": 30, "d": 20, "h": 2.4, "fl": 3, "a": -0.22, "col": "#f3ec55"}, {"c": "Q", "n": "ศูนย์บ่มเพาะวิสาหกิจเพื่อการศึกษา", "g": "ศูนย์บริการและโรงฝึกงาน", "u": ["ร้านค้าศูนย์บ่มเพาะวิสาหกิจเพื่อการศึกษา", "งานแนะแนวอาชีพและการจัดหางาน", "งานอาชีวศึกษาระบบทวิภาคี", "ศูนย์บ่มเพาะวิสาหกิจเพื่อการศึกษา", "ธนาคารโรงเรียน"], "t": "shops", "px": 478, "py": 282, "w": 84, "d": 12, "h": 1.3, "a": -0.2, "col": "#f5c842"}, {"c": "R", "n": "อาคารปฏิบัติงานสาขาวิชาเทคนิคอุตสาหกรรม", "g": "ศูนย์บริการและโรงฝึกงาน", "u": ["โรงฝึกปฏิบัติงานสาขาวิชาเทคนิคอุตสาหกรรม"], "t": "bld", "px": 280, "py": 312, "w": 24, "d": 20, "h": 1.8, "a": -0.28, "col": "#8a3a2c", "shed": true}, {"c": "⚽", "n": "สนามฟุตบอล", "g": "สนามกีฬา", "u": ["สนามฟุตบอลหลักของวิทยาลัย", "พื้นที่สีเขียวขนาดใหญ่ฝั่งซ้าย"], "t": "field", "px": 150, "py": 286, "w": 210, "d": 150, "a": -0.12, "col": "#5fae3e", "nar": ["สนามฟุตบอลหลักของวิทยาลัย พื้นที่สีเขียวขนาดใหญ่ฝั่งซ้าย", "ล้อมรอบด้วยลู่วิ่ง อัฒจันทร์ และเสาไฟส่องสว่างสำหรับการแข่งขัน"]}, {"c": "E", "n": "สนามบาสเก็ตบอล", "g": "สนามกีฬา", "u": ["สนามบาสเก็ตบอลกลางแจ้ง"], "t": "court", "px": 256, "py": 376, "w": 62, "d": 28, "a": -0.15, "col": "#2f9be0"}, {"c": "F", "n": "สนามเทนนิส", "g": "สนามกีฬา", "u": ["สนามเทนนิสกลางแจ้ง"], "t": "tennis", "px": 186, "py": 396, "w": 58, "d": 28, "a": -0.15, "col": "#b8a5d8"}, {"c": "A", "n": "บ้านพักครู (บ้านเดี่ยว)", "g": "บ้านพักและสวัสดิการ", "u": ["กลุ่มบ้านพักครูแบบบ้านเดี่ยว", "โซนขวาบนติดสระน้ำ"], "t": "houses", "col": "#8b7cc4", "list": [[690, 186], [713, 186], [736, 186], [759, 186], [662, 232], [686, 232], [710, 232]], "hs": [18, 18, 1.4]}, {"c": "B", "n": "บ้านพักครู (ตึกแถว)", "g": "บ้านพักและสวัสดิการ", "u": ["กลุ่มบ้านพักครูแบบตึกแถว", "โซนขวาสุดของวิทยาลัย"], "t": "rows", "col": "#e7975e", "list": [[690, 330, 32, 18, -0.25], [738, 316, 32, 18, -0.25], [760, 272, 28, 20, -0.3], [806, 212, 14, 56, 0]]}, {"c": "C", "n": "บ้านพักครู (แฟลต)", "g": "บ้านพักและสวัสดิการ", "u": ["แฟลตบ้านพักครู"], "t": "bld", "px": 120, "py": 185, "w": 58, "d": 20, "h": 3.6, "fl": 5, "a": -0.22, "col": "#d08b86", "flat": true}, {"c": "D", "n": "บ้านพักเจ้าหน้าที่", "g": "บ้านพักและสวัสดิการ", "u": ["บ้านพักเจ้าหน้าที่", "พนักงานขับรถ", "นักการ"], "t": "houses", "col": "#d46a58", "list": [[30, 236], [52, 230], [74, 224]], "hs": [16, 18, 1.5]}], "order": ["G", "H", "I", "J", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "L", "M", "N", "O", "P", "Q", "R", "⚽", "E", "F", "A", "B", "C", "D"]};</script>
 <script>
 (function(){
 'use strict';
-const FONT = "'Kanit', system-ui, sans-serif";
-const S = 0.1;                                   // 1 map pixel = 0.1 world unit
-const MX = 400, MY = 270;                        // map origin
-const W = (px,py)=>new THREE.Vector3((px-MX)*S,0,(py-MY)*S);
+const SITE=window.SITE;
+const FONT="'Kanit', system-ui, sans-serif";
+const S=0.1,MX=SITE.origin[0],MY=SITE.origin[1],MPP=SITE.mpp;
+const W=(px,py)=>new THREE.Vector3((px-MX)*S,0,(py-MY)*S);
+const PL=SITE.places,ORDER=SITE.order;
+const byCode=Object.fromEntries(PL.map(p=>[p.c,p]));
+const START=byCode[SITE.startCode];
+const $=id=>document.getElementById(id);
+const tmpC=new THREE.Color();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lum=c=>tmpC.set(c).getHSL({}).l;
+function shade(hex,k){const c=new THREE.Color(hex);return k>0?c.lerp(new THREE.Color('#fff'),k):c.lerp(new THREE.Color('#000'),-k);}
+function toast(m,ms=2800){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms);}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;return t;}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+$('bTitle').textContent=SITE.name;
 
-/* ---------------- DATA: 27 points (+ football field) taken from the campus map ---------------- */
-const PL = [
- {c:'G',n:'ป้อมยาม',u:['จุดตรวจและซุ้มประตูทางเข้าหลัก','ติดถนนพัฒนพงศ์'],t:'gate',px:345,py:158,col:'#cfe3ea'},
- {c:'H',n:'องค์พระวิษณุกรรม',u:['ศาลองค์พระวิษณุกรรม บรมครูแห่งการช่าง'],t:'shrine',px:322,py:206,col:'#f2a65a'},
- {c:'I',n:'เสาธง',u:['ลานเสาธงหน้าอาคาร 7','พื้นที่กิจกรรมหน้าเสาธง'],t:'flag',px:357,py:197,col:'#9aa7b5'},
- {c:'J',n:'ป้ายประชาสัมพันธ์',u:['ป้ายข่าวสารและประชาสัมพันธ์ของวิทยาลัย'],t:'sign',px:373,py:226,a:-0.35,col:'#ffffff'},
- {c:'K',n:'ที่จอดรถยนต์',u:['ลานจอดรถยนต์ด้านหน้าวิทยาลัย'],t:'parking',px:340,py:243,w:40,d:42,a:-0.25,col:'#c9c9c9'},
- {c:'1',n:'อาคาร 1',u:['ห้องเรียนประเภทวิชาสามัญสัมพันธ์','คณะวิชาสามัญสัมพันธ์','งานพยาบาล'],t:'bld',px:492,py:243,w:192,d:24,h:3.4,a:-0.25,col:'#e53935'},
- {c:'2',n:'อาคาร 2',u:['ห้องเรียนประเภทวิชาสามัญสัมพันธ์','งานพัสดุ'],t:'bld',px:500,py:318,w:110,d:30,h:2.8,a:-0.12,col:'#f1c9d0'},
- {c:'3',n:'อาคาร 3',u:['สาขาวิชาเมคคาทรอนิกส์และหุ่นยนต์','สาขาวิชาเทคนิคพื้นฐาน'],t:'bld',px:520,py:356,w:92,d:20,h:2.4,a:-0.15,col:'#c8642a'},
- {c:'4',n:'อาคารเอนกประสงค์',u:['โรงอาหาร','หอประชุมอดิเรกสาร'],t:'bld',px:584,py:298,w:42,d:84,h:3.2,a:-0.12,col:'#a9b7d6',hall:true},
- {c:'5',n:'อาคารช่างอุตสาหกรรม',u:['สาขาวิชาไฟฟ้ากำลัง','สาขาวิชาเทคนิคการผลิต','สาขาวิชาเทคนิคอุตสาหกรรม'],t:'bld',px:340,py:330,w:80,d:38,h:2.6,a:-0.12,col:'#f6e733'},
- {c:'6',n:'อาคารจอดรถส่วนกลาง',u:['งานอาคารสถานที่','อาคารจอดรถส่วนกลาง'],t:'garage',px:660,py:184,w:50,d:22,h:2.2,a:0,col:'#7d9a3c'},
- {c:'7',n:'อาคาร 7',u:['ฝ่ายแผนงานและความร่วมมือ','ฝ่ายพัฒนากิจการนักเรียนนักศึกษา','สาขาวิชาอิเล็กทรอนิกส์','สาขาวิชาเทคโนโลยีคอมพิวเตอร์','สาขาวิชาเทคโนโลยีสารสนเทศ'],t:'bld',px:430,py:213,w:112,d:24,h:3.2,a:-0.25,col:'#7fbfd6'},
- {c:'8',n:'อาคาร 8',u:['อาคารอำนวยการ','สาขาวิชาการบัญชี','สาขาวิชาคอมพิวเตอร์ธุรกิจ','สาขาวิชาการตลาด'],t:'bld',px:345,py:286,w:100,d:24,h:2.8,a:-0.28,col:'#e8873a'},
- {c:'9',n:'อาคาร 9',u:['สาขาวิชายานยนต์ไฟฟ้า'],t:'bld',px:606,py:352,w:56,d:24,h:2.0,a:-0.1,col:'#dfe5ee'},
- {c:'L',n:'อาคารงานการค้า',u:['งานการค้า (ติดอาคาร 5)'],t:'bld',px:389,py:305,w:22,d:30,h:2.0,a:-0.12,col:'#f0caca'},
- {c:'M',n:'สหการวิทยาลัย',u:['ร้านสหการวิทยาลัย'],t:'bld',px:411,py:323,w:17,d:15,h:1.6,a:-0.12,col:'#8fa6c8'},
- {c:'N',n:'สาขาวิชาโลหะการ',u:['โรงฝึกงานสาขาวิชาโลหะการ'],t:'bld',px:425,py:358,w:30,d:34,h:2.2,a:-0.12,col:'#f6c39a',shed:true},
- {c:'O',n:'โดมเอนกประสงค์ วีระพล อดิเรกสาร',u:['โดมกีฬาและกิจกรรมเอนกประสงค์','ข้างสนามฟุตบอล'],t:'dome',px:286,py:238,w:46,d:108,a:-0.22,col:'#4a72c4'},
- {c:'P',n:'อาคารศูนย์วิทยบริการ',u:['ศูนย์วิทยบริการ (ห้องสมุด)','งานเอกสารการพิมพ์'],t:'bld',px:596,py:214,w:34,d:20,h:2.4,a:-0.25,col:'#f3ec55'},
- {c:'Q',n:'ศูนย์บ่มเพาะวิสาหกิจเพื่อการศึกษา',u:['ร้านค้าศูนย์บ่มเพาะวิสาหกิจเพื่อการศึกษา','งานแนะแนวอาชีพและการจัดหางาน','งานอาชีวศึกษาระบบทวิภาคี','ศูนย์บ่มเพาะวิสาหกิจเพื่อการศึกษา','ธนาคารโรงเรียน'],t:'shops',px:458,py:290,w:84,d:14,h:1.3,a:-0.18,col:'#f5c842'},
- {c:'R',n:'อาคารปฏิบัติงานสาขาวิชาเทคนิคอุตสาหกรรม',u:['โรงฝึกปฏิบัติงานสาขาวิชาเทคนิคอุตสาหกรรม'],t:'bld',px:285,py:312,w:24,d:18,h:1.8,a:-0.28,col:'#7a2e22',shed:true},
- {c:'⚽',n:'สนามฟุตบอล',u:['สนามฟุตบอลหลักของวิทยาลัย','พื้นที่สีเขียวขนาดใหญ่ฝั่งซ้าย'],t:'field',px:172,py:284,w:220,d:160,a:-0.12,col:'#5fae3e'},
- {c:'E',n:'สนามบาสเก็ตบอล',u:['สนามบาสเก็ตบอลกลางแจ้ง'],t:'court',px:256,py:370,w:66,d:30,a:-0.15,col:'#2f9be0'},
- {c:'F',n:'สนามเทนนิส',u:['สนามเทนนิสกลางแจ้ง'],t:'tennis',px:188,py:391,w:62,d:30,a:-0.15,col:'#b8a5d8'},
- {c:'A',n:'บ้านพักครู (บ้านเดี่ยว)',u:['กลุ่มบ้านพักครูแบบบ้านเดี่ยว','โซนขวาบนติดสระน้ำ'],t:'houses',col:'#b9a8d8',
-   list:[[700,183],[721,183],[742,183],[762,183],[667,229],[688,229],[709,229]],hs:[17,19,1.4]},
- {c:'B',n:'บ้านพักครู (ตึกแถว)',u:['กลุ่มบ้านพักครูแบบตึกแถว','โซนขวาสุดของวิทยาลัย'],t:'rows',col:'#e7975e',
-   list:[[700,328,32,19,-0.25],[741,314,32,19,-0.25],[778,272,30,22,-0.3],[803,206,20,58,0]]},
- {c:'C',n:'บ้านพักครู (แฟลต)',u:['แฟลตบ้านพักครู'],t:'bld',px:110,py:182,w:60,d:22,h:3.6,a:-0.3,col:'#d08b86',flat:true},
- {c:'D',n:'บ้านพักเจ้าหน้าที่',u:['บ้านพักเจ้าหน้าที่','พนักงานขับรถ','นักการ'],t:'houses',col:'#d46a58',
-   list:[[33,231],[53,225],[73,218]],hs:[16,22,1.5]}
-];
-const ORDER = ['G','H','I','J','K','1','2','3','4','5','6','7','8','9','L','M','N','O','P','Q','R','⚽','E','F','A','B','C','D'];
-const byCode = Object.fromEntries(PL.map(p=>[p.c,p]));
+/* ================= Thai-safe text wrapping ================= */
+const COMB=/[ัิ-ฺ็-๎]/;
+function wrapText(ctx,text,maxW){
+  const out=[];let line='';
+  const words=text.split(/(\s+)/);
+  for(const wd of words){
+    if(ctx.measureText(line+wd).width<=maxW){line+=wd;continue;}
+    if(line.trim()&&ctx.measureText(wd).width<=maxW){out.push(line.trim());line=wd.trimStart();continue;}
+    for(const ch of wd){ // char wrap, never before a combining mark
+      if(ctx.measureText(line+ch).width>maxW&&line&&!COMB.test(ch)){out.push(line.trim());line='';}
+      line+=ch;}
+  }
+  if(line.trim())out.push(line.trim());return out;
+}
 
-/* ---------------- helpers ---------------- */
-const $ = id=>document.getElementById(id);
-const tmpC = new THREE.Color();
-function shade(hex,k){tmpC.set(hex);const c=tmpC.clone();return k>0?c.lerp(new THREE.Color('#ffffff'),k):c.lerp(new THREE.Color('#000000'),-k);}
-function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms);}
-function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
+/* ================= geometry of the map: graph + routes ================= */
+const NODES=SITE.nodes;
+const EDGES=SITE.edges.map(([a,b])=>({a,b,A:NODES[a],B:NODES[b],len:Math.hypot(NODES[b][0]-NODES[a][0],NODES[b][1]-NODES[a][1])}));
+function projSeg(P,A,B){const dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy;const t=L?clamp(((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L,0,1):0;const Q=[A[0]+dx*t,A[1]+dy*t];return{t,Q,d:Math.hypot(P[0]-Q[0],P[1]-Q[1])};}
+PL.forEach(p=>{
+  p.pc=p.list?[p.list.reduce((a,q)=>a+q[0],0)/p.list.length,p.list.reduce((a,q)=>a+q[1],0)/p.list.length]:[p.px,p.py];
+  let best=null;EDGES.forEach(e=>{const r=projSeg(p.pc,e.A,e.B);if(!best||r.d<best.d)best=Object.assign(r,{e});});p.entry=best;
+});
+function route(pa,pb){
+  if(pa===pb)return{pts:[pa.pc,pa.pc],px:0,m:0};
+  const ea=pa.entry,eb=pb.entry;const adj={};const pos=Object.assign({},NODES,{S:ea.Q,T:eb.Q});
+  const add=(u,v,w)=>{(adj[u]=adj[u]||[]).push([v,w]);(adj[v]=adj[v]||[]).push([u,w]);};
+  EDGES.forEach(e=>{if(e!==ea.e&&e!==eb.e)add(e.a,e.b,e.len);});
+  if(ea.e===eb.e){const e=ea.e;const f=ea.t<=eb.t;const lo=Math.min(ea.t,eb.t),hi=Math.max(ea.t,eb.t);const s1=f?'S':'T',s2=f?'T':'S';
+    add(e.a,s1,e.len*lo);add(s1,s2,e.len*(hi-lo));add(s2,e.b,e.len*(1-hi));}
+  else{[[ea,'S'],[eb,'T']].forEach(([x,id])=>{add(x.e.a,id,x.e.len*x.t);add(id,x.e.b,x.e.len*(1-x.t));});}
+  const dist={S:0},prev={},done=new Set();
+  while(true){let u=null,bd=Infinity;for(const k in dist)if(!done.has(k)&&dist[k]<bd){bd=dist[k];u=k;}
+    if(u===null||u==='T')break;done.add(u);for(const [v,w] of adj[u]||[]){const nd=bd+w;if(nd<(dist[v]??Infinity)){dist[v]=nd;prev[v]=u;}}}
+  const ids=[];let k='T';if(dist.T===undefined)return{pts:[pa.pc,pb.pc],px:Math.hypot(pb.pc[0]-pa.pc[0],pb.pc[1]-pa.pc[1])};
+  while(k){ids.unshift(k);k=prev[k];}
+  const raw=[pa.pc,...ids.map(i=>pos[i]),pb.pc];const pts=[];
+  raw.forEach(q=>{const l=pts[pts.length-1];if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>0.8)pts.push(q);});
+  let px=0;for(let i=1;i<pts.length;i++)px+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  return{pts,px,m:px*MPP};
+}
+const DIRS=['เหนือ','ตะวันออกเฉียงเหนือ','ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ'];
+function compass(dx,dy){const b=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;return DIRS[Math.round(b/45)%8];}
+const fmtM=m=>m<1000?`${Math.max(5,Math.round(m/5)*5)} ม.`:`${(m/1000).toFixed(2)} กม.`;
+const walkMin=m=>Math.max(1,Math.round(m/1.2/60));
+function coordOf(pt){const E=Math.round((pt[0]-START.pc[0])*MPP),N=Math.round(-(pt[1]-START.pc[1])*MPP);return{E,N,txt:`E ${E>=0?'+':'−'}${Math.abs(E)} ม. · N ${N>=0?'+':'−'}${Math.abs(N)} ม.`};}
+function simplify(pts){if(pts.length<3)return pts.slice();const o=[pts[0]];for(let i=1;i<pts.length-1;i++){const a=o[o.length-1],b=pts[i],c=pts[i+1];
+  const a1=Math.atan2(b[1]-a[1],b[0]-a[0]),a2=Math.atan2(c[1]-b[1],c[0]-b[0]);let d=Math.abs(a2-a1);if(d>Math.PI)d=2*Math.PI-d;if(d>0.22)o.push(b);}o.push(pts[pts.length-1]);return o;}
+function landmark(A,B,skip){let best=null;PL.forEach(p=>{if(skip.includes(p))return;const r=projSeg(p.pc,A,B);const lim=10+Math.max(p.w||20,p.d||20)*.55;
+  if(r.t>0.08&&r.t<0.92&&r.d<lim&&(!best||r.d<best.d))best={p,d:r.d};});return best?best.p:null;}
+function stepsFor(r,pa,pb){
+  const minPx=8/MPP;const fp=[r.pts[0]];r.pts.slice(1).forEach((q,i,arr)=>{const l=fp[fp.length-1];const far=Math.hypot(q[0]-l[0],q[1]-l[1])>=minPx;if(i===arr.length-1){if(!far&&fp.length>1)fp.pop();fp.push(q);}else if(far)fp.push(q);});
+  const pts=simplify(fp);const out=[];let cum=0;const c0=coordOf(pts[0]);
+  out.push({s:0,text:`เริ่มต้นที่ ${pa.n}`,co:c0.txt});
+  for(let i=0;i<pts.length-1;i++){const A=pts[i],B=pts[i+1];const L=Math.hypot(B[0]-A[0],B[1]-A[1])*MPP;let turn='ออกเดิน';
+    if(i>0){const P=pts[i-1];const v1=[A[0]-P[0],A[1]-P[1]],v2=[B[0]-A[0],B[1]-A[1]];const cr=v1[0]*v2[1]-v1[1]*v2[0];
+      let ang=Math.abs(Math.atan2(v2[1],v2[0])-Math.atan2(v1[1],v1[0]))*180/Math.PI;if(ang>180)ang=360-ang;
+      turn=ang<25?'ตรงไป':ang>150?'กลับทิศ':cr>0?'เลี้ยวขวา':'เลี้ยวซ้าย';}
+    const lm=landmark(A,B,[pa,pb]);
+    out.push({s:cum,text:`${turn} มุ่งหน้าทิศ${compass(B[0]-A[0],B[1]-A[1])} ${fmtM(L)}${lm?` ผ่าน${lm.n}`:''}`,co:coordOf(A).txt});cum+=L;}
+  out.push({s:cum,text:`ถึง ${pb.n} แล้ว`,co:coordOf(pts[pts.length-1]).txt});
+  return out;
+}
+function narration(p){
+  if(p.nar)return p.nar.slice();
+  const s=[];
+  if(p===START)s.push(`ยินดีต้อนรับสู่${SITE.short||SITE.name} เราเริ่มต้นที่ ${p.n}`);
+  else s.push(`${/^[0-9]+$/.test(p.c)&&!p.n.startsWith('อาคาร')?'อาคาร '+p.c+' ':''}${p.n}`);
+  if(p.u&&p.u.length){const u=p.u.slice();const last=u.length>1?' และ'+u.pop():'';s.push(`ภายในเป็นที่ตั้งของ ${u.join(' ')}${last}`);}
+  if(p!==START){const r=route(START,p);s.push(`ตั้งอยู่ทางทิศ${compass(p.pc[0]-START.pc[0],p.pc[1]-START.pc[1])}ของ${START.n} ระยะเดินประมาณ ${fmtM(r.m)} หรือราว ${walkMin(r.m)} นาที`);}
+  return s;
+}
 
-/* ---------------- renderer / scene ---------------- */
+/* ================= renderer / scene / lighting ================= */
 const stage=$('stage');
-/* โหมดเบา: GPU เล็ก (Raspberry Pi = V3D/VideoCore, GPU มือถือ, หรือวาดด้วยซอฟต์แวร์) หรือเปิดด้วย ?lite=1
-   — ปิด antialias, เรนเดอร์ 67% ของจอ, วัสดุ Lambert, ไม่มีเงา, ธงไม่โบก, ไม่วาดใหม่ตอนไม่มีอะไรขยับ (?lite=0 บังคับคุณภาพเต็ม)
-   (ดูจากชื่อ GPU เพราะ Chromium รุ่นใหม่รายงาน userAgent เป็น "Linux x86_64" แม้บน Pi) */
+/* โหมดเบา (ยกมาจากทัวร์รุ่นแรก): GPU เล็ก (Raspberry Pi = V3D/VideoCore, GPU มือถือ, วาดด้วยซอฟต์แวร์) หรือ ?lite=1
+   — ปิด antialias, เรนเดอร์ 67% ของจอ, ไม่มีเงา, ธงไม่โบก, ตอนไม่มีใครขยับวาดไม่เกิน 10 ภาพ/วินาที (?lite=0 บังคับคุณภาพเต็ม) */
 function gpuName(){try{const g=document.createElement('canvas').getContext('webgl');const e=g&&g.getExtension('WEBGL_debug_renderer_info');return e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';}catch(e){return '';}}
 const LITE=/[?&]lite=1/.test(location.search)||(!/[?&]lite=0/.test(location.search)&&/V3D|VideoCore|Broadcom|Mali|Adreno|PowerVR|llvmpipe|SwiftShader|softpipe/i.test(gpuName()));
-const renderer=new THREE.WebGLRenderer({antialias:!LITE,preserveDrawingBuffer:false,powerPreference:'high-performance'});
-const PR=parseFloat((location.search.match(/[?&]pr=([\d.]+)/)||[])[1])||0;   // ?pr=0.5 ทดสอบความละเอียด
-renderer.setPixelRatio(PR||(LITE?0.67:Math.min(devicePixelRatio,2)));
-renderer.shadowMap.enabled=!LITE;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // เงาบน Pi กิน ~35% ของเฟรม → ปิดในโหมดเบา
-renderer.shadowMap.autoUpdate=false;   // ฉากไม่ขยับ (ยกเว้นธง) → คำนวณเงาครั้งเดียวหลังสร้างฉาก
-renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const renderer=new THREE.WebGLRenderer({antialias:!LITE,powerPreference:'high-performance'});
+renderer.setPixelRatio(LITE?0.67:Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=!LITE;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.92;
 stage.insertBefore(renderer.domElement,stage.firstChild);
 const scene=new THREE.Scene();
-scene.background=canvasTex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#6fb3ff');gr.addColorStop(.55,'#bfe0ff');gr.addColorStop(1,'#ffe9cc');g.fillStyle=gr;g.fillRect(0,0,w,h);});
-scene.background.encoding=THREE.sRGBEncoding;
-scene.fog=new THREE.Fog(0xd8e9f7,170,420);
-const camera=new THREE.PerspectiveCamera(42,1,0.3,600);
-camera.position.set(0,80,90);
+scene.background=canvasTex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4f97e6');gr.addColorStop(.5,'#a9d2fb');gr.addColorStop(1,'#f6e6cf');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+scene.fog=new THREE.Fog(0xcfe2f3,180,460);
+// sky environment for glass reflections (8-bit equirect -> PMREM; widely supported)
+let ENV=null;
+(function(){try{const t=canvasTex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3f7fd0');gr.addColorStop(.45,'#cfe4f7');gr.addColorStop(.5,'#eef4f8');gr.addColorStop(.56,'#9aa58a');gr.addColorStop(1,'#56603f');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    const sg=g.createRadialGradient(w*.62,h*.22,2,w*.62,h*.22,40);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=sg;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<14;i++){g.beginPath();g.ellipse(Math.random()*w,h*.12+Math.random()*h*.25,30+Math.random()*50,6+Math.random()*8,0,0,7);g.fill();}});
+  t.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(renderer);ENV=pm.fromEquirectangular(t).texture;pm.dispose();scene.environment=ENV;}catch(e){console.warn('env off',e);}})();
+const camera=new THREE.PerspectiveCamera(42,1,0.3,700);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=1.42;controls.minDistance=6;controls.maxDistance=180;
+controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=1.45;controls.minDistance=5;controls.maxDistance=220;
+scene.add(new THREE.HemisphereLight(0xe3f1ff,0x5c7a42,0.32));
+const sun=new THREE.DirectionalLight(0xfff0d8,1.55);sun.position.set(60,52,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-70,right:70,top:55,bottom:-55,near:1,far:240});sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.03;scene.add(sun);
 
-scene.add(new THREE.HemisphereLight(0xdcefff,0x6c8a4a,0.75));
-const sun=new THREE.DirectionalLight(0xffefd2,1.25);
-sun.position.set(55,48,30);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-60,right:60,top:45,bottom:-45,near:1,far:200});
-sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;
-scene.add(sun);
-
-/* ---------------- materials / textures ---------------- */
-const winTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
-  g.fillStyle='#e9edf2';g.fillRect(0,h*0.86,w,h*0.14);
-  for(const x of [10,70]){const gr=g.createLinearGradient(x,0,x+48,0);gr.addColorStop(0,'#3d5a78');gr.addColorStop(.6,'#6f93b5');gr.addColorStop(1,'#3d5a78');g.fillStyle=gr;g.fillRect(x,22,48,56);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x+23,22,2,56);}
-});
-winTex.wrapS=winTex.wrapT=THREE.RepeatWrapping;winTex.encoding=THREE.sRGBEncoding;
-const std=LITE
-  ?(o)=>{const q=Object.assign({},o);delete q.roughness;delete q.metalness;return new THREE.MeshLambertMaterial(q);}
-  :(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o));
-const matCache={};
-function M(hex,o){const k=hex+JSON.stringify(o||{});return matCache[k]||(matCache[k]=std(Object.assign({color:hex},o)));}
-function shadowAll(obj){obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});return obj;}
-
-/* ---------------- ground, roads, water ---------------- */
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),M('#86b45a'));
-ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function polyShape(pts){const s=new THREE.Shape();pts.forEach(([px,py],i)=>{const v=W(px,py);i?s.lineTo(v.x,-v.z):s.moveTo(v.x,-v.z);});return s;}
-function flat(pts,color,y){const m=new THREE.Mesh(new THREE.ShapeGeometry(polyShape(pts)),M(color));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m;}
-// campus ground (paved / lawn)
-flat([[8,214],[300,149],[600,149],[600,388],[560,388],[150,420]],'#d9d3c3',0.02);
-flat([[612,149],[813,149],[813,340],[612,392]],'#d9d3c3',0.02);
-// lawns
-flat([[330,150],[470,150],[470,205],[380,225],[345,212]],'#c0c4c4',0.04); // front plaza (grey on map)
-flat([[400,282],[590,240],[596,252],[404,296]],'#8fc45a',0.05);           // green strip between 1 & 2
-flat([[612,200],[800,196],[800,250],[612,262]],'#9ccc6a',0.04);
-flat([[612,262],[790,250],[780,300],[612,345]],'#95c562',0.04);
-// pond
-const pond=flat([[600,148],[813,148],[813,165],[700,168],[640,172],[618,196],[600,200]],'#3aa6e8',0.06);
-pond.material=std({color:'#3aa6e8',roughness:.15,metalness:.1});
-// roads
-const roadMat=M('#5b5f66');const innerRoadMat=M('#8a8d92');
-function road(a,b,wd,mat,y){const A=W(...a),B=W(...b);const len=A.distanceTo(B);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,wd),mat);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(B.z-A.z,B.x-A.x);m.position.set((A.x+B.x)/2,y||0.07,(A.z+B.z)/2);m.receiveShadow=true;scene.add(m);return m;}
-road([-700,136],[1500,136],2.8,roadMat,0.08);
-// dashed center line on Phatthanaphong road
-for(let x=-650;x<1450;x+=40){road([x,136],[x+20,136],0.18,M('#ffffff'),0.09);}
-// kerbs
-road([-700,121.5],[1500,121.5],0.25,M('#eeeeee'),0.085);road([-700,150.5],[1500,150.5],0.25,M('#eeeeee'),0.085);
-[[[345,150],[400,276]],[[400,276],[600,233]],[[418,344],[640,314]],[[600,150],[600,392]],[[612,150],[612,392]],
- [[40,214],[300,156]],[[45,222],[135,398]],[[135,398],[308,362]],[[308,362],[328,205]],[[328,205],[300,156]],
- [[612,205],[795,203]],[[795,203],[795,330]],[[612,290],[790,252]],[[400,276],[420,345]],[[365,262],[400,276]]]
- .forEach(([a,b])=>road(a,b,1.3,innerRoadMat,0.075));
-
-/* ---------------- label sprites ---------------- */
-const labelSprites=[];
-function makeLabel(p){
-  const c=document.createElement('canvas');const g=c.getContext('2d');
-  g.font=`600 46px ${FONT}`;const tw=g.measureText(p.n).width;
-  const badge=p.c.length>1?96:80;c.width=Math.ceil(tw+badge+60);c.height=104;
-  g.font=`600 46px ${FONT}`;
-  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;g.shadowOffsetY=3;
-  g.fillStyle='rgba(255,255,255,.96)';rrect(g,6,8,c.width-12,86,22);g.fill();g.shadowColor='transparent';
-  g.fillStyle=p.col;rrect(g,14,16,badge,70,16);g.fill();
-  g.fillStyle=tmpC.set(p.col).getHSL({}).l>0.7?'#1b2433':'#ffffff';
-  g.textAlign='center';g.textBaseline='middle';g.font=`700 44px ${FONT}`;g.fillText(p.c,14+badge/2,53);
-  g.fillStyle='#1b2433';g.textAlign='left';g.font=`600 46px ${FONT}`;g.fillText(p.n,badge+30,54);
-  const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true,sizeAttenuation:false}));
-  sp.renderOrder=10;const hgt=0.034;sp.userData.base=new THREE.Vector2(hgt*c.width/c.height,hgt);sp.scale.set(sp.userData.base.x,hgt,1);
-  sp.center.set(0.5,0);return sp;
-}
-function textSprite(txt,size,bg){const c=document.createElement('canvas');const g=c.getContext('2d');g.font=`600 ${size}px ${FONT}`;const w=g.measureText(txt).width;c.width=w+48;c.height=size*1.8;
-  g.fillStyle=bg;rrect(g,0,0,c.width,c.height,c.height/2);g.fill();g.fillStyle='#fff';g.font=`600 ${size}px ${FONT}`;g.textBaseline='middle';g.fillText(txt,24,c.height/2+2);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));const h=2;s.scale.set(h*c.width/c.height,h,1);return s;}
-
-/* ---------------- builders ---------------- */
-function wallMats(col,w,d,h,opt){
-  const wall=shade(col,opt&&opt.dark?0.15:0.5);const roof=new THREE.Color(col);
-  const floors=Math.max(1,Math.round(h/1.0));
-  const mk=(len)=>{const t=winTex.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(len/1.4)),floors);return std({color:wall,map:t,roughness:.7});};
-  const sx=mk(d),sz=mk(w);const top=std({color:roof,roughness:.6});const bot=M('#777');
-  return [sx,sx,top,bot,sz,sz];
-}
+/* ================= materials ================= */
+const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0,envMapIntensity:.3},o));
+const MC={};const M=(hex,o)=>{const k=hex+JSON.stringify(o||{});return MC[k]||(MC[k]=std(Object.assign({color:hex},o)));};
+const GLASS=std({color:'#6f9cbc',metalness:.9,roughness:.06,envMapIntensity:1.1});
+const GLASS_D=std({color:'#2a4256',metalness:.85,roughness:.08,envMapIntensity:.9});
+const WHITE=M('#f4f3ef',{roughness:.55}),CONC=M('#d6d2ca'),DARK=M('#3a3f45',{roughness:.5}),METAL=M('#b9bec4',{metalness:.6,roughness:.35});
+function shadowAll(o){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});return o;}
 function box(w,h,d,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.y=h/2;return m;}
-function placeGroup(g,p){const v=W(p.px,p.py);g.position.copy(v);g.rotation.y=-(p.a||0);scene.add(shadowAll(g));return g;}
+function at(m,x,y,z){m.position.set(x,y,z);return m;}
 
-function buildBuilding(p){
-  const g=new THREE.Group();const w=p.w*S,d=p.d*S,h=p.h;
-  const b=box(w,h,d,wallMats(p.col,w,d,h,{dark:p.col==='#7a2e22'}));g.add(b);
-  // roof parapet / accent
-  const par=box(w+.2,.18,d+.2,M(shade(p.col,-0.15).getStyle()));par.position.y=h+.09;g.add(par);
-  if(p.shed){ // gable roof workshop
-    const r=new THREE.Mesh(new THREE.CylinderGeometry(d*.62,d*.62,w,3,1,false),std({color:shade(p.col,-0.2)}));r.rotation.z=Math.PI/2;r.rotation.x=Math.PI/2*0+Math.PI/6;r.position.y=h+d*.22;r.scale.set(1,1,.45);g.add(r);
+/* ================= ground, areas, roads ================= */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),M('#7fae55'));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function areaPts(a){if(a.circle){const[x,y,r]=a.circle;return Array.from({length:48},(_,i)=>[x+Math.cos(i/48*6.2832)*r,y+Math.sin(i/48*6.2832)*r]);}return a.pts;}
+function flat(pts,mat,y){const s=new THREE.Shape();pts.forEach(([px,py],i)=>{const v=W(px,py);i?s.lineTo(v.x,-v.z):s.moveTo(v.x,-v.z);});
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m;}
+const WATER=std({color:'#2f9ad8',roughness:.08,metalness:.3,envMapIntensity:1.2});
+SITE.areas.forEach((a,i)=>flat(areaPts(a),a.kind==='water'?WATER:M(a.col),(a.y||0.02)+i*0.002));
+function strip(a,b,wd,mat,y){const A=W(...a),B=W(...b);const len=A.distanceTo(B);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,wd),mat);
+  m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(B.z-A.z,B.x-A.x);m.position.set((A.x+B.x)/2,y,(A.z+B.z)/2);m.receiveShadow=true;scene.add(m);return m;}
+const MR=SITE.mainRoad;
+strip([-900,MR.y],[1700,MR.y],MR.w*S,M('#4f545b',{roughness:.9}),0.09);
+for(let x=-880;x<1680;x+=40)strip([x,MR.y],[x+20,MR.y],.16,M('#f7f7f7'),0.1);
+strip([-900,MR.y-MR.w/2-2],[1700,MR.y-MR.w/2-2],.4,M('#e6e2da'),0.095);strip([-900,MR.y+MR.w/2+2],[1700,MR.y+MR.w/2+2],.4,M('#e6e2da'),0.095);
+const ROAD=M('#7d8187',{roughness:.9}),KERB=M('#e9e6df');
+EDGES.forEach(e=>{strip(e.A,e.B,(SITE.roadW||1.3)+.35,KERB,0.08);strip(e.A,e.B,SITE.roadW||1.3,ROAD,0.085);});
+Object.values(NODES).forEach(n=>{const d=new THREE.Mesh(new THREE.CircleGeometry((SITE.roadW||1.3)/2+.17,20),KERB);d.rotation.x=-Math.PI/2;d.position.copy(W(...n)).setY(0.081);scene.add(d);
+  const d2=new THREE.Mesh(new THREE.CircleGeometry((SITE.roadW||1.3)/2,20),ROAD);d2.rotation.x=-Math.PI/2;d2.position.copy(W(...n)).setY(0.086);scene.add(d2);});
+
+/* ================= labels ================= */
+function makeLabel(p){
+  const c=document.createElement('canvas');const g=c.getContext('2d');g.font=`600 46px ${FONT}`;const tw=g.measureText(p.n).width;
+  const bw=p.c.length>1?100:80;c.width=Math.ceil(tw+bw+60);c.height=104;
+  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;g.shadowOffsetY=3;g.fillStyle='rgba(255,255,255,.96)';rrect(g,6,8,c.width-12,86,22);g.fill();g.shadowColor='transparent';
+  g.fillStyle=p.col;rrect(g,14,16,bw,70,16);g.fill();g.fillStyle=lum(p.col)>.7?'#1b2433':'#fff';g.textAlign='center';g.textBaseline='middle';
+  g.font=`700 ${p.c.length>2?30:44}px ${FONT}`;g.fillText(p.c,14+bw/2,53);g.fillStyle='#1b2433';g.textAlign='left';g.font=`600 46px ${FONT}`;g.fillText(p.n,bw+30,54);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false}));
+  sp.renderOrder=20;const h=.032;sp.userData.base=[h*c.width/c.height,h];sp.scale.set(h*c.width/c.height,h,1);sp.center.set(.5,0);return sp;
+}
+function textSprite(txt,size,bg,h){const c=document.createElement('canvas');const g=c.getContext('2d');g.font=`600 ${size}px ${FONT}`;c.width=g.measureText(txt).width+48;c.height=size*1.8;
+  g.fillStyle=bg;rrect(g,0,0,c.width,c.height,c.height/2);g.fill();g.fillStyle='#fff';g.font=`600 ${size}px ${FONT}`;g.textBaseline='middle';g.fillText(txt,24,c.height/2+2);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));h=h||2;s.scale.set(h*c.width/c.height,h,1);return s;}
+function codePlate(code,col){const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle=lum(col)>.7?'#1b2433':'#fff';g.font=`700 ${code.length>1?60:84}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(code,w/2,h/2+6);});
+  return new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,roughness:.5}));}
+
+/* ================= modern building kit ================= */
+function finsMesh(list,h,mat){const geo=new THREE.BoxGeometry(.1,h,.34);const im=new THREE.InstancedMesh(geo,mat,list.length);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(1,1,1),e=new THREE.Euler();
+  list.forEach(([x,y,z,r],i)=>{q.setFromEuler(e.set(0,r?Math.PI/2:0,0));m.compose(new THREE.Vector3(x,y,z),q,s);im.setMatrixAt(i,m);});im.castShadow=true;im.receiveShadow=true;return im;}
+function roofKit(g,w,d,y,rnd,solar){
+  const n=Math.max(1,Math.round(w*d/22));for(let i=0;i<n;i++){const u=box(.75,.45,.55,METAL);u.position.set((rnd()-.5)*(w-1.4),y+.22,(rnd()-.5)*(d-1.2));g.add(u);}
+  if(solar&&w>5&&d>1.8){const rows=Math.max(1,Math.floor((d-.6)/1.1));for(let r=0;r<rows;r++){const pn=box(Math.min(w*.55,7),.05,.8,M('#1d3157',{metalness:.6,roughness:.25}));pn.rotation.x=-.28;pn.position.set(-w*.12,y+.35,-d/2+.7+r*1.1);g.add(pn);}}
+}
+function modern(p){
+  const g=new THREE.Group();const w=p.w*S,d=p.d*S,fl=p.fl||clamp(Math.round(p.h/.72),2,8),fh=.85,H=fl*fh,b=.12;
+  const acc=std({color:p.col,roughness:.45,metalness:.08});const rnd=mulberry(p.c.charCodeAt(0)*31+7);
+  g.add(box(w+.9,b,d+.9,CONC));
+  g.add(at(box(w-.5,fh,d-.5,GLASS_D),0,b+fh/2,0));
+  if(p.flat){ // residential block: solid walls + balconies with glass railing
+    g.add(at(box(w,H-fh,d,std({color:shade(p.col,.55),roughness:.7})),0,b+fh+(H-fh)/2,0));
+    for(let i=1;i<fl;i++){g.add(at(box(w*.92,.1,.55,WHITE),0,b+i*fh+fh*.0,d/2+.27));g.add(at(box(w*.92,.32,.03,std({color:'#bfe0ef',transparent:true,opacity:.5,metalness:.5,roughness:.1})),0,b+i*fh+.2,d/2+.54));
+      for(let x=-w/2+.7;x<w/2;x+=1.4)g.add(at(box(.6,.55,.02,GLASS),x,b+i*fh+.45,d/2+.01));}
+  }else{
+    g.add(at(box(w-.14,H-fh,d-.14,GLASS),0,b+fh+(H-fh)/2,0));
+    const fins=[];const st=.72;for(let x=-w/2+st/2;x<w/2;x+=st){fins.push([x,b+fh+(H-fh)/2,d/2+.1,0],[x,b+fh+(H-fh)/2,-d/2-.1,0]);}
+    for(let z=-d/2+st/2;z<d/2;z+=st){fins.push([w/2+.1,b+fh+(H-fh)/2,z,1],[-w/2-.1,b+fh+(H-fh)/2,z,1]);}
+    g.add(finsMesh(fins,H-fh,(p.finWhite?WHITE:acc)));
   }
-  if(p.hall){ // assembly hall barrel roof
-    const r=new THREE.Mesh(new THREE.CylinderGeometry(w*.5,w*.5,d,24,1,false,0,Math.PI),std({color:shade(p.col,-0.25),roughness:.5}));r.rotation.z=Math.PI/2;r.rotation.y=Math.PI/2;r.position.y=h;r.scale.set(.35,1,1);
-    r.rotation.set(0,0,0);r.rotation.x=Math.PI/2;r.rotation.z=Math.PI/2;g.add(r);
-  }
-  if(p.flat){ // balconies
-    for(let i=1;i<4;i++){const bl=box(w*.96,.08,.35,M('#f3eee8'));bl.position.set(0,i*0.9,d/2+.17);g.add(bl);}
-  }
+  for(let i=1;i<=fl;i++)g.add(at(box(w+.2,.13,d+.2,WHITE),0,b+i*fh,0));
+  // stair/lift core in accent colour with building code
+  const cw=Math.min(1.7,w*.2);const core=box(cw,H+.6,d+.06,acc);core.position.set(w/2-cw/2-.05,b+(H+.6)/2,0);g.add(core);
+  const pl=codePlate(p.c,p.col);pl.scale.setScalar(Math.min(cw*.8,1.3));pl.position.set(w/2-cw/2-.05,b+H-.4,d/2+.04);g.add(pl);
+  // roof: white rim + map-colour deck
+  const top=b+H+.07;g.add(at(box(w+.2,.18,d+.2,WHITE),0,top,0));g.add(at(box(w-.5,.08,d-.5,acc),0,top+.12,0));
+  if(p.hall){const r=new THREE.Mesh(new THREE.CylinderGeometry(w*.5,w*.5,d+.4,32,1,true,-Math.PI/2,Math.PI),std({color:shade(p.col,-.15),metalness:.5,roughness:.35,side:THREE.DoubleSide}));
+    r.geometry.rotateX(Math.PI/2);r.position.y=top+.1;r.scale.y=.32;g.add(r);}
+  else roofKit(g,w-.6,d-.6,top+.16,rnd,!p.noSolar);
   // entrance canopy
-  const can=box(Math.min(2.4,w*.3),.12,1.0,M('#f4f4f4'));can.position.set(0,1.0,d/2+.5);g.add(can);
-  return {g,top:h+(p.hall?w*.18:p.shed?d*.3:0.2)};
+  const cvW=Math.min(3.4,w*.34);g.add(at(box(cvW,.12,1.7,WHITE),-w*.12,b+fh+.04,d/2+.85));
+  for(const sx of [-1,1])g.add(at(box(.09,fh,.09,DARK),-w*.12+sx*(cvW/2-.15),b+fh/2,d/2+1.6));
+  g.add(at(box(cvW*.6,fh*.85,.05,GLASS_D),-w*.12,b+fh*.43,d/2+.02));
+  // planters
+  for(const sx of [-1,1]){const pt=box(1.2,.35,.6,CONC);pt.position.set(-w*.12+sx*(cvW/2+1),.17,d/2+1.1);g.add(pt);const sh=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,0),M('#4d9a3f',{flatShading:true}));sh.position.set(-w*.12+sx*(cvW/2+1),.65,d/2+1.1);g.add(sh);}
+  return{g,top:top+(p.hall?w*.17:.5)};
 }
-function buildDome(p){
-  const g=new THREE.Group();const w=p.w*S,d=p.d*S;
-  const base=box(w,1.1,d,wallMats('#9fb5e6',w,d,1.1));g.add(base);
-  const r=new THREE.Mesh(new THREE.CylinderGeometry(w/2,w/2,d,40,1,true,0,Math.PI),std({color:p.col,roughness:.35,metalness:.25,side:THREE.DoubleSide}));
-  r.rotation.x=Math.PI/2;r.rotation.y=Math.PI/2;r.rotation.set(Math.PI/2,0,Math.PI/2);
-  // orient: axis along z (length d), arc on top
-  const geo=new THREE.CylinderGeometry(w/2,w/2,d,40,1,true,-Math.PI/2,Math.PI);geo.rotateX(Math.PI/2);
-  const roof=new THREE.Mesh(geo,std({color:p.col,roughness:.35,metalness:.2,side:THREE.DoubleSide}));roof.position.y=1.1;roof.scale.y=.75;g.add(roof);
-  // ribs
-  for(let i=-4;i<=4;i++){const rib=new THREE.Mesh(new THREE.TorusGeometry(w/2,.06,6,24,Math.PI),M('#dde6ff'));rib.position.set(0,1.1,i*d/9);rib.scale.y=.75;g.add(rib);}
-  const capF=new THREE.Mesh(new THREE.CircleGeometry(w/2,32,0,Math.PI),std({color:'#cfe0ff',transparent:true,opacity:.85,side:THREE.DoubleSide}));
-  capF.position.set(0,1.1,d/2);capF.scale.y=.75;g.add(capF);const capB=capF.clone();capB.position.z=-d/2;g.add(capB);
-  return {g,top:1.1+w/2*.75};
+function workshop(p){
+  const g=new THREE.Group();const w=p.w*S,d=p.d*S,H=Math.max(2.1,p.h*1.05);const acc=std({color:p.col,roughness:.45,metalness:.2});
+  g.add(box(w+.6,.1,d+.6,CONC));g.add(at(box(w,H,d,std({color:'#e4e7ea',metalness:.35,roughness:.45})),0,.1+H/2,0));
+  g.add(at(box(w+.03,.35,d+.03,acc),0,.1+H*.82,0));g.add(at(box(w+.04,.28,d+.04,GLASS_D),0,.1+H*.55,0));
+  const sh=new THREE.Shape();sh.moveTo(-d/2-.25,0);sh.lineTo(d/2+.25,0);sh.lineTo(0,d*.2+.3);sh.closePath();
+  const rg=new THREE.ExtrudeGeometry(sh,{depth:w+.4,bevelEnabled:false});rg.translate(0,0,-(w+.4)/2);rg.rotateY(Math.PI/2);
+  const roof=new THREE.Mesh(rg,acc);roof.position.y=.1+H;g.add(roof);
+  const nd=Math.max(1,Math.floor(w/2.6));for(let i=0;i<nd;i++){g.add(at(box(1.3,1.5,.05,M('#59606a',{metalness:.4,roughness:.5})),-w/2+(i+.5)*w/nd,.1+.75,d/2+.03));}
+  const pl=codePlate(p.c,p.col);pl.scale.setScalar(.9);pl.position.set(w/2-.7,.1+H*.82,d/2+.05);g.add(pl);
+  return{g,top:.1+H+d*.2+.4};
 }
-function buildField(p){
+function dome(p){
+  const g=new THREE.Group();const w=p.w*S,d=p.d*S;g.add(box(w+.8,.1,d+.8,CONC));
+  g.add(at(box(w,1.2,d,GLASS_D),0,.7,0));
+  const geo=new THREE.CylinderGeometry(w/2,w/2,d,48,1,true,-Math.PI/2,Math.PI);geo.rotateX(Math.PI/2);
+  const roof=new THREE.Mesh(geo,std({color:p.col,roughness:.3,metalness:.45,side:THREE.DoubleSide}));roof.position.y=1.3;roof.scale.y=.72;g.add(roof);
+  for(let i=-5;i<=5;i++){const rib=new THREE.Mesh(new THREE.TorusGeometry(w/2,.07,6,32,Math.PI),WHITE);rib.position.set(0,1.3,i*d/10.5);rib.scale.y=.72;g.add(rib);}
+  const cap=new THREE.Mesh(new THREE.CircleGeometry(w/2,40,0,Math.PI),std({color:'#cfe4f5',metalness:.7,roughness:.1,transparent:true,opacity:.75,side:THREE.DoubleSide}));
+  cap.position.set(0,1.3,d/2);cap.scale.y=.72;g.add(cap);const c2=cap.clone();c2.position.z=-d/2;g.add(c2);
+  return{g,top:1.3+w/2*.72};
+}
+function field(p){
   const w=p.w*S,d=p.d*S;const g=new THREE.Group();
-  const tex=canvasTex(1024,750,(c,W2,H)=>{for(let i=0;i<12;i++){c.fillStyle=i%2?'#58a83a':'#63b545';c.fillRect(i*W2/12,0,W2/12,H);}
-    c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=6;const m=70;c.strokeRect(m,m,W2-2*m,H-2*m);
-    c.beginPath();c.moveTo(W2/2,m);c.lineTo(W2/2,H-m);c.stroke();c.beginPath();c.arc(W2/2,H/2,80,0,7);c.stroke();
-    c.strokeRect(m,H/2-160,140,320);c.strokeRect(W2-m-140,H/2-160,140,320);c.strokeRect(m,H/2-70,50,140);c.strokeRect(W2-m-50,H/2-70,50,140);
-    c.fillStyle='#fff';c.beginPath();c.arc(W2/2,H/2,8,0,7);c.fill();
-    c.strokeStyle='#c85b3a';c.lineWidth=30;rrect(c,18,18,W2-36,H-36,120);c.stroke();});
-  tex.encoding=THREE.sRGBEncoding;
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std({map:tex,roughness:.95}));pl.rotation.x=-Math.PI/2;pl.position.y=0.06;pl.receiveShadow=true;g.add(pl);
-  // goals
-  for(const s of [-1,1]){const gx=s*(w/2-w*0.068);const post=M('#ffffff');
-    const gp=new THREE.Group();[[-1.2],[1.2]].forEach(([z])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,8),post);c.position.set(0,.5,z);gp.add(c);});
-    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,8),post);bar.rotation.x=Math.PI/2;bar.position.y=1;gp.add(bar);gp.position.x=gx;g.add(gp);}
-  // stand
-  const st=box(w*.4,.8,1.6,M('#d6d6d6'));st.position.set(0,.4,d/2+1.4);g.add(st);
-  const stRoof=box(w*.42,.1,2.0,M('#3f6fb5'));stRoof.position.set(0,2.2,d/2+1.4);g.add(stRoof);
-  for(const x of [-1,1])for(const z of [0]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.2,6),M('#888'));c.position.set(x*w*.2,1.1,d/2+2.2);g.add(c);}
-  return {g,top:1.5};
+  const tex=canvasTex(1024,750,(c,Wd,H)=>{c.fillStyle='#c0583a';c.fillRect(0,0,Wd,H);c.fillStyle='#3f9a35';rrect(c,46,46,Wd-92,H-92,110);c.fill();
+    for(let i=0;i<12;i++){c.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';c.fillRect(70+i*(Wd-140)/12,70,(Wd-140)/12,H-140);}
+    c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=6;const m=80;c.strokeRect(m,m,Wd-2*m,H-2*m);c.beginPath();c.moveTo(Wd/2,m);c.lineTo(Wd/2,H-m);c.stroke();
+    c.beginPath();c.arc(Wd/2,H/2,80,0,7);c.stroke();c.strokeRect(m,H/2-160,140,320);c.strokeRect(Wd-m-140,H/2-160,140,320);
+    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;for(let k=1;k<6;k++){rrect(c,10+k*6,10+k*6,Wd-20-k*12,H-20-k*12,120);c.stroke();}});
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std({map:tex,roughness:.95}));pl.rotation.x=-Math.PI/2;pl.position.y=.06;pl.receiveShadow=true;g.add(pl);
+  for(const s of [-1,1]){const gp=new THREE.Group();for(const z of [-1.2,1.2])gp.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,8),WHITE),0,.5,z));
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,8),WHITE);bar.rotation.x=Math.PI/2;bar.position.y=1;gp.add(bar);gp.position.x=s*(w/2-w*.075);g.add(gp);}
+  // modern grandstand
+  const st=new THREE.Group();for(let i=0;i<5;i++)st.add(at(box(w*.42,.25,.5,i%2?M('#2f6fb5'):M('#e9e9e9')),0,.12+i*.25,i*.5));
+  const rf=box(w*.46,.12,3.2,WHITE);rf.position.set(0,2.7,1.2);rf.rotation.x=-.12;st.add(rf);for(const x of [-1,0,1])st.add(at(box(.12,2.6,.12,DARK),x*w*.2,1.3,2.6));
+  st.position.set(0,0,d/2+.9);g.add(st);
+  for(const x of [-1,1])for(const z of [-1,1]){const pole=at(new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,6,8),METAL),x*(w/2+.6),3,z*(d/2+.6));g.add(pole);g.add(at(box(.9,.5,.2,M('#fffbe6',{emissive:'#fff3c4',emissiveIntensity:.5})),x*(w/2+.6),6,z*(d/2+.6)));}
+  return{g,top:3};
 }
-function buildCourt(p,tennis){
+function court(p,tennis){
   const w=p.w*S,d=p.d*S;const g=new THREE.Group();
-  const tex=canvasTex(512,240,(c,W2,H)=>{c.fillStyle=tennis?'#9c86c9':'#2f8fd6';c.fillRect(0,0,W2,H);c.fillStyle=tennis?'#5f8f4a':'#e3753a';c.fillRect(20,16,W2-40,H-32);
-    c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(34,30,W2-68,H-60);c.beginPath();c.moveTo(W2/2,30);c.lineTo(W2/2,H-30);c.stroke();
-    if(!tennis){c.beginPath();c.arc(W2/2,H/2,30,0,7);c.stroke();c.beginPath();c.arc(34,H/2,70,-1.57,1.57);c.stroke();c.beginPath();c.arc(W2-34,H/2,70,1.57,4.71);c.stroke();}
-    else{c.beginPath();c.moveTo(110,48);c.lineTo(110,H-48);c.moveTo(W2-110,48);c.lineTo(W2-110,H-48);c.moveTo(110,H/2);c.lineTo(W2-110,H/2);c.stroke();}});
-  tex.encoding=THREE.sRGBEncoding;
+  const tex=canvasTex(512,240,(c,Wd,H)=>{c.fillStyle=tennis?'#8c76bf':'#2b84c9';c.fillRect(0,0,Wd,H);c.fillStyle=tennis?'#3f7f58':'#e3753a';c.fillRect(20,16,Wd-40,H-32);
+    c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(34,30,Wd-68,H-60);c.beginPath();c.moveTo(Wd/2,30);c.lineTo(Wd/2,H-30);c.stroke();
+    if(!tennis){c.beginPath();c.arc(Wd/2,H/2,30,0,7);c.stroke();c.beginPath();c.arc(34,H/2,70,-1.57,1.57);c.stroke();c.beginPath();c.arc(Wd-34,H/2,70,1.57,4.71);c.stroke();}
+    else{c.beginPath();c.moveTo(110,48);c.lineTo(110,H-48);c.moveTo(Wd-110,48);c.lineTo(Wd-110,H-48);c.moveTo(110,H/2);c.lineTo(Wd-110,H/2);c.stroke();}});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std({map:tex,roughness:.8}));pl.rotation.x=-Math.PI/2;pl.position.y=.07;pl.receiveShadow=true;g.add(pl);
-  if(tennis){const net=box(.05,.5,d*.8,std({color:'#ffffff',transparent:true,opacity:.7}));g.add(net);}
-  else for(const s of [-1,1]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.2,8),M('#444'));pole.position.set(s*(w/2-.3),1.1,0);g.add(pole);
-    const bb=box(.08,.7,1.1,M('#ffffff'));bb.position.set(s*(w/2-.55),2.2,0);g.add(bb);}
-  // fence
-  const fm=std({color:'#3d4a55',transparent:true,opacity:.35});
-  [[0,d/2,w,.04],[0,-d/2,w,.04],[w/2,0,.04,d],[-w/2,0,.04,d]].forEach(([x,z,a,b])=>{const f=box(a,1.4,b,fm);f.position.set(x,.7,z);f.castShadow=false;g.add(f);});
-  return {g,top:1.6};
+  if(tennis)g.add(box(.05,.5,d*.8,std({color:'#fff',transparent:true,opacity:.7})));
+  else for(const s of [-1,1]){g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.2,8),DARK),s*(w/2-.3),1.1,0));g.add(at(box(.08,.7,1.1,WHITE),s*(w/2-.55),2.2-.35,0));}
+  const fm=std({color:'#3d4a55',transparent:true,opacity:.3});
+  [[0,d/2,w,.04],[0,-d/2,w,.04],[w/2,0,.04,d],[-w/2,0,.04,d]].forEach(([x,z,a,b2])=>{const f=box(a,1.5,b2,fm);f.position.set(x,.75,z);g.add(f);});
+  return{g,top:1.7};
 }
-function house(w,d,col,h){const g=new THREE.Group();const b=box(w,h,d,wallMats(col,w,d,h));g.add(b);
-  const r=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,1.0,4),std({color:shade(col,-0.35),roughness:.6}));r.rotation.y=Math.PI/4;r.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));r.position.y=h+.5;g.add(r);return g;}
-function buildHouses(p){const g=new THREE.Group();const [hw,hd,hh]=p.hs;const c=centroid(p.list);
-  p.list.forEach(([x,y])=>{const hs=house(hw*S,hd*S,p.col,hh);const v=W(x,y).sub(c);hs.position.copy(v);hs.rotation.y=0.08;g.add(hs);});
-  g.position.copy(c);scene.add(shadowAll(g));return {g,top:hh+1.2};}
-function buildRows(p){const g=new THREE.Group();const c=centroid(p.list);
-  p.list.forEach(([x,y,w,d,a])=>{const hh=2.4;const r=new THREE.Group();const b=box(w*S,hh,d*S,wallMats(p.col,w*S,d*S,hh));r.add(b);
-    for(let i=0;i<Math.round(w/8);i++){const sep=box(.06,hh+.2,d*S+.1,M('#f5e3d3'));sep.position.x=-w*S/2+(i+1)*w*S/Math.round(w/8);r.add(sep);}
-    const rf=box(w*S+.2,.15,d*S+.2,M(shade(p.col,-0.3).getStyle()));rf.position.y=hh;r.add(rf);
+function house(w,d,col,h,rnd){const g=new THREE.Group();g.add(at(box(w,h,d,WHITE),0,h/2,0));
+  g.add(at(box(w*.42,h+.02,d+.02,M('#9b6a3c',{roughness:.7})),-w*.28,h/2,0));
+  g.add(at(box(w*.45,h*.55,.04,GLASS_D),w*.2,h*.45,d/2+.01));
+  g.add(at(box(w+.5,.14,d+.5,std({color:col,roughness:.5})),0,h+.07,0));
+  if(rnd()>.4)g.add(at(box(w*.5,.6,d*.6,WHITE),w*.15,h+.44,0));
+  return g;}
+function houses(p){const g=new THREE.Group();const c=W(...p.pc);const[hw,hd,hh]=p.hs;const rnd=mulberry(5);
+  p.list.forEach(([x,y])=>{const hs=house(hw*S,hd*S,p.col,hh,rnd);hs.position.copy(W(x,y).sub(c));g.add(hs);});
+  g.position.copy(c);scene.add(shadowAll(g));return{g,top:hh+1};}
+function rows(p){const g=new THREE.Group();const c=W(...p.pc);
+  p.list.forEach(([x,y,w,d,a])=>{const hh=2.5;const r=new THREE.Group();const n=Math.max(2,Math.round(w/8));const uw=w*S/n;
+    for(let i=0;i<n;i++){const ux=-w*S/2+uw*(i+.5);r.add(at(box(uw-.04,hh,d*S,i%2?WHITE:std({color:shade(p.col,.35),roughness:.6})),ux,hh/2,0));
+      r.add(at(box(uw*.6,.8,.04,GLASS_D),ux,hh*.7,d*S/2+.01));r.add(at(box(uw*.5,1.1,.04,GLASS_D),ux,.55,d*S/2+.01));}
+    r.add(at(box(w*S+.3,.14,d*S+.3,std({color:p.col,roughness:.5})),0,hh+.07,0));
     r.position.copy(W(x,y).sub(c));r.rotation.y=-a;g.add(r);});
-  g.position.copy(c);scene.add(shadowAll(g));return {g,top:2.8};}
-function centroid(list){const v=new THREE.Vector3();list.forEach(([x,y])=>v.add(W(x,y)));return v.multiplyScalar(1/list.length);}
-
-function buildSmall(p){
+  g.position.copy(c);scene.add(shadowAll(g));return{g,top:3};}
+function carMesh(col){const g=new THREE.Group();g.add(at(box(.8,.35,1.7,std({color:col,roughness:.35,metalness:.4})),0,.3,0));g.add(at(box(.7,.3,.9,GLASS_D),0,.62,-.1));return g;}
+function small(p){
   const g=new THREE.Group();let top=2;
-  if(p.t==='gate'){ // two booths + arch
-    const booth=(x)=>{const b=new THREE.Group();const bx=box(1.2,1.6,1.2,wallMats('#cfe3ea',1.2,1.2,1.6));b.add(bx);const rf=box(1.6,.15,1.6,M('#2f6f8f'));rf.position.y=1.65;b.add(rf);b.position.x=x;return b;};
-    g.add(booth(-3.6));g.add(booth(3.6));
-    for(const x of [-2.6,2.6]){const c=box(.35,3.2,.35,M('#f2f2f2'));c.position.x=x;g.add(c);}
-    const beam=box(5.8,.6,.45,M('#1f4e9c'));beam.position.y=3.4;g.add(beam);
-    const sign=textSprite('วท.ท่าหลวงซิเมนต์ไทยอนุสรณ์',40,'#1f4e9c');sign.scale.multiplyScalar(.62);sign.position.set(0,4.4,0);g.add(sign);
-    const barrier=box(2.4,.08,.08,M('#e53935'));barrier.position.set(-1.2,.9,.4);g.add(barrier);
-    top=4.9;
-  } else if(p.t==='shrine'){
-    const base=box(1.6,.5,1.6,M('#f1ece2'));g.add(base);const b2=box(1.1,.6,1.1,M('#e8dcc4'));b2.position.y=.8;g.add(b2);
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,1.0,12),std({color:'#d4a52c',metalness:.7,roughness:.3}));body.position.y=1.6;g.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),std({color:'#d4a52c',metalness:.7,roughness:.3}));head.position.y=2.25;g.add(head);
-    const crown=new THREE.Mesh(new THREE.ConeGeometry(.14,.4,12),std({color:'#e7c04a',metalness:.8,roughness:.25}));crown.position.y=2.6;g.add(crown);
-    const roof=new THREE.Mesh(new THREE.ConeGeometry(1.4,1.0,4),std({color:'#a8322c'}));roof.position.y=3.5;roof.rotation.y=Math.PI/4;g.add(roof);
-    for(const x of [-.65,.65])for(const z of [-.65,.65]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,8),M('#f5f0e6'));c.position.set(x,1.7,z);g.add(c);}
-    top=4.1;
-  } else if(p.t==='flag'){
-    const base=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.5,.35,24),M('#e9e6df'));base.position.y=.17;g.add(base);
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,7,10),std({color:'#e6e6e6',metalness:.6,roughness:.3}));pole.position.y=3.85;g.add(pole);
-    const ftex=canvasTex(150,100,(c)=>{const cs=['#a51931','#f4f5f8','#2d2a4a','#2d2a4a','#f4f5f8','#a51931'];const hs=[1,1,1,1,1,1];c.fillStyle='#a51931';c.fillRect(0,0,150,100);c.fillStyle='#f4f5f8';c.fillRect(0,16.7,150,66.6);c.fillStyle='#2d2a4a';c.fillRect(0,33.3,150,33.4);});
-    ftex.encoding=THREE.sRGBEncoding;
-    const fg=new THREE.PlaneGeometry(1.8,1.2,12,1);fg.translate(.9,0,0);
-    const flag=new THREE.Mesh(fg,std({map:ftex,side:THREE.DoubleSide,roughness:.9}));flag.position.y=6.6;g.add(flag);g.userData.flag=flag;top=7.6;
-  } else if(p.t==='sign'){
-    for(const x of [-1.2,1.2]){const l=box(.12,1.6,.12,M('#555'));l.position.x=x;g.add(l);}
-    const stex=canvasTex(512,220,(c,W2,H)=>{const gr=c.createLinearGradient(0,0,W2,0);gr.addColorStop(0,'#1f4e9c');gr.addColorStop(1,'#2aa3d9');c.fillStyle=gr;c.fillRect(0,0,W2,H);
-      c.fillStyle='#ffb020';c.fillRect(0,H-18,W2,18);c.fillStyle='#fff';c.font=`700 52px ${FONT}`;c.textAlign='center';c.fillText('ยินดีต้อนรับ',W2/2,88);c.font=`400 30px ${FONT}`;c.fillText('ข่าวสาร · กิจกรรม · ประชาสัมพันธ์',W2/2,150);});
-    stex.encoding=THREE.sRGBEncoding;
-    const board=new THREE.Mesh(new THREE.BoxGeometry(3,1.3,.12),[M('#333'),M('#333'),M('#333'),M('#333'),std({map:stex}),M('#444')]);board.position.y=2.1;g.add(board);top=2.9;
-  } else if(p.t==='parking'){
-    const w=p.w*S,d=p.d*S;const ptex=canvasTex(256,256,(c,W2,H)=>{c.fillStyle='#7c7f84';c.fillRect(0,0,W2,H);c.strokeStyle='#f2f2f2';c.lineWidth=3;for(let i=0;i<=6;i++){c.beginPath();c.moveTo(20+i*36,20);c.lineTo(20+i*36,90);c.moveTo(20+i*36,166);c.lineTo(20+i*36,236);c.stroke();}});
-    ptex.encoding=THREE.sRGBEncoding;
-    const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std({map:ptex}));pl.rotation.x=-Math.PI/2;pl.position.y=.06;pl.receiveShadow=true;g.add(pl);
+  if(p.t==='gate'){
+    for(const x of [-3.7,3.7]){g.add(at(box(1.4,1.7,1.3,GLASS_D),x,.85,0));g.add(at(box(1.9,.14,1.8,WHITE),x,1.77,0));}
+    for(const x of [-2.7,2.7])g.add(at(box(.45,3.6,.6,std({color:SITE.accent||'#1f4e9c',roughness:.4})),x,1.8,0));
+    g.add(at(box(6.4,.5,1.2,WHITE),0,3.6,0));
+    const sg=textSprite(SITE.gateText||SITE.short||SITE.name,40,SITE.accent||'#1f4e9c',1.1);sg.position.set(0,4.5,0);g.add(sg);
+    g.add(at(box(2.4,.08,.08,M('#e53935')),-1.2,.9,.5));top=5;
+  }else if(p.t==='shrine'){
+    g.add(box(1.8,.5,1.8,M('#f1ece2')));g.add(at(box(1.1,.6,1.1,M('#e8dcc4')),0,.8,0));
+    const gold=std({color:'#d4a52c',metalness:.8,roughness:.25});g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,1,12),gold),0,1.6,0));
+    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),gold),0,2.25,0));g.add(at(new THREE.Mesh(new THREE.ConeGeometry(.14,.4,12),gold),0,2.6,0));
+    const rf=new THREE.Mesh(new THREE.ConeGeometry(1.5,1,4),std({color:'#a8322c'}));rf.position.y=3.5;rf.rotation.y=Math.PI/4;g.add(rf);
+    for(const x of [-.7,.7])for(const z of [-.7,.7])g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,8),WHITE),x,1.7,z));top=4.1;
+  }else if(p.t==='flag'){
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.6,.35,32),CONC),0,.17,0));
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,7,10),METAL),0,3.85,0));
+    const ft=canvasTex(150,100,c=>{c.fillStyle='#a51931';c.fillRect(0,0,150,100);c.fillStyle='#f4f5f8';c.fillRect(0,16.7,150,66.6);c.fillStyle='#2d2a4a';c.fillRect(0,33.3,150,33.4);});
+    const fg=new THREE.PlaneGeometry(1.8,1.2,12,1);fg.translate(.9,0,0);const fl=new THREE.Mesh(fg,std({map:ft,side:THREE.DoubleSide}));fl.position.y=6.6;g.add(fl);g.userData.flag=fl;top=7.6;
+  }else if(p.t==='sign'){
+    for(const x of [-1.3,1.3])g.add(at(box(.14,1.7,.14,DARK),x,.85,0));
+    const st=canvasTex(512,220,(c,Wd,H)=>{const gr=c.createLinearGradient(0,0,Wd,0);gr.addColorStop(0,SITE.accent||'#1f4e9c');gr.addColorStop(1,'#2aa3d9');c.fillStyle=gr;c.fillRect(0,0,Wd,H);
+      c.fillStyle='#ffb020';c.fillRect(0,H-18,Wd,18);c.fillStyle='#fff';c.font=`700 52px ${FONT}`;c.textAlign='center';c.fillText('ยินดีต้อนรับ',Wd/2,88);c.font=`400 30px ${FONT}`;c.fillText('ข่าวสาร · กิจกรรม · ประชาสัมพันธ์',Wd/2,150);});
+    const bd=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.4,.12),[DARK,DARK,DARK,DARK,std({map:st,emissive:'#ffffff',emissiveMap:st,emissiveIntensity:.25}),DARK]);bd.position.y=2.2;g.add(bd);top=3;
+  }else if(p.t==='parking'){
+    const w=p.w*S,d=p.d*S;const pt=canvasTex(256,256,(c,Wd,H)=>{c.fillStyle='#6f7379';c.fillRect(0,0,Wd,H);c.strokeStyle='#f2f2f2';c.lineWidth=3;for(let i=0;i<=6;i++){c.beginPath();c.moveTo(20+i*36,20);c.lineTo(20+i*36,90);c.moveTo(20+i*36,166);c.lineTo(20+i*36,236);c.stroke();}});
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std({map:pt}));pl.rotation.x=-Math.PI/2;pl.position.y=.06;pl.receiveShadow=true;g.add(pl);
     const cols=['#e53935','#ffffff','#1e88e5','#212121','#9e9e9e','#fdd835','#ffffff','#43a047'];let k=0;
-    for(const z of [-1,1])for(let i=0;i<6;i++){if((i+z)%3===0)continue;const car=carMesh(cols[k++%cols.length]);car.position.set(-w/2+w*(i+.5)/6*.9+w*.05,0,z*d*.3);car.rotation.y=Math.PI/2;g.add(car);}
-    top=1.4;
-  } else if(p.t==='shops'){
-    const w=p.w*S,d=p.d*S;const n=6;
-    for(let i=0;i<n;i++){const sw=w/n*.92;const s=box(sw,p.h,d,wallMats(p.col,sw,d,p.h));s.position.x=-w/2+w*(i+.5)/n;g.add(s);
-      const aw=box(sw,.08,.6,M(i%2?'#e53935':'#ffffff'));aw.position.set(s.position.x,p.h*.8,d/2+.3);aw.rotation.x=.3;g.add(aw);}
-    top=p.h+.4;
-  } else if(p.t==='garage'){
+    for(const z of [-1,1])for(let i=0;i<6;i++){if((i+z)%3===0)continue;const car=carMesh(cols[k++%8]);car.position.set(-w/2+w*(i+.5)/6*.9+w*.05,0,z*d*.3);car.rotation.y=Math.PI/2;g.add(car);}
+    // solar carport
+    g.add(at(box(w*.9,.08,d*.22,M('#1d3157',{metalness:.6,roughness:.25})),0,2.1,-d*.3));for(const x of [-1,1])g.add(at(box(.1,2.1,.1,METAL),x*w*.4,1.05,-d*.3));top=2.4;
+  }else if(p.t==='shops'){
+    const w=p.w*S,d=p.d*S,n=6;
+    for(let i=0;i<n;i++){const sw=w/n*.94,x=-w/2+w*(i+.5)/n;g.add(at(box(sw,p.h*1.3,d,std({color:shade(p.col,.45)})),x,p.h*.65,0));g.add(at(box(sw*.8,p.h*.8,.04,GLASS_D),x,p.h*.45,d/2+.01));
+      const aw=box(sw,.07,.7,std({color:i%2?p.col:'#ffffff'}));aw.position.set(x,p.h*1.0,d/2+.33);aw.rotation.x=.25;g.add(aw);}
+    g.add(at(box(w+.2,.12,d+.2,std({color:p.col})),0,p.h*1.3+.06,0));top=p.h*1.3+.4;
+  }else if(p.t==='garage'){
     const w=p.w*S,d=p.d*S,h=p.h;
-    for(let i=0;i<3;i++){const sl=box(w,.18,d,M(i===2?p.col:'#c9cfc0'));sl.position.y=i*h/2+.09;g.add(sl);}
-    for(const x of [-1,-.33,.33,1])for(const z of [-1,1]){const c=box(.25,h,.25,M('#d9ddd2'));c.position.set(x*(w/2-.2),h/2,z*(d/2-.2));g.add(c);}
+    for(let i=0;i<3;i++)g.add(at(box(w,.18,d,i===2?std({color:p.col}):M('#cfd4c8')),0,i*h/2+.09,0));
+    for(const x of [-1,-.33,.33,1])for(const z of [-1,1])g.add(at(box(.25,h,.25,M('#d9ddd2')),x*(w/2-.2),h/2,z*(d/2-.2)));
     for(let i=0;i<4;i++){const car=carMesh(['#1e88e5','#ffffff','#e53935','#424242'][i]);car.scale.setScalar(.8);car.position.set(-w/2+1+i*1.3,h/2+.18,0);g.add(car);}
-    top=h+.4;
+    const sl=box(w*.8,.05,d*.7,M('#1d3157',{metalness:.6,roughness:.25}));sl.position.y=h+.3;sl.rotation.x=-.2;g.add(sl);top=h+.6;
   }
-  return {g,top};
+  return{g,top};
 }
-function carMesh(col){const g=new THREE.Group();const b=box(.8,.35,1.7,std({color:col,roughness:.4,metalness:.3}));b.position.y=.3;g.add(b);
-  const cab=box(.7,.3,.9,std({color:'#28323c',roughness:.2,metalness:.5}));cab.position.y=.62;cab.position.z=-.1;g.add(cab);return g;}
 
-/* ---------------- build all ---------------- */
+/* ================= build site ================= */
+const labels=[];
 function buildAll(){
   PL.forEach(p=>{
     let r;
-    if(p.t==='bld')r=buildBuilding(p);
-    else if(p.t==='dome')r=buildDome(p);
-    else if(p.t==='field')r=buildField(p);
-    else if(p.t==='court')r=buildCourt(p,false);
-    else if(p.t==='tennis')r=buildCourt(p,true);
-    else if(p.t==='houses'){r=buildHouses(p);}
-    else if(p.t==='rows'){r=buildRows(p);}
-    else r=buildSmall(p);
-    if(p.t!=='houses'&&p.t!=='rows')placeGroup(r.g,p);
+    if(p.t==='bld')r=p.shed?workshop(p):modern(p);
+    else if(p.t==='dome')r=dome(p);else if(p.t==='field')r=field(p);else if(p.t==='court')r=court(p,false);else if(p.t==='tennis')r=court(p,true);
+    else if(p.t==='houses')r=houses(p);else if(p.t==='rows')r=rows(p);else r=small(p);
+    if(!p.list){r.g.position.copy(W(p.px,p.py));r.g.rotation.y=-(p.a||0);scene.add(shadowAll(r.g));}
     p.obj=r.g;p.top=r.top;p.center=r.g.position.clone();
-    const span=p.list?Math.max(...p.list.map(q=>W(q[0],q[1]).distanceTo(p.center)))*2+3:Math.max(p.w||12,p.d||12)*S;
-    p.span=span;
-    const lb=makeLabel(p);lb.position.set(p.center.x,r.top+0.6,p.center.z);scene.add(lb);p.label=lb;labelSprites.push(lb);
+    p.span=p.list?Math.max(...p.list.map(q=>W(q[0],q[1]).distanceTo(p.center)))*2+3:Math.max(p.w||14,p.d||14)*S;
+    const lb=makeLabel(p);lb.position.set(p.center.x,r.top+.6,p.center.z);scene.add(lb);p.label=lb;labels.push(lb);
   });
-  // road direction signs
-  const l1=textSprite('◀  ไปบริษัทปูนซิเมนต์ไทย (โรงงานท่าหลวง)',40,'rgba(30,40,55,.85)');l1.position.copy(W(-40,128)).setY(1.6);scene.add(l1);
-  const l2=textSprite('ไปถนนพหลโยธิน  ▶',40,'rgba(30,40,55,.85)');l2.position.copy(W(720,128)).setY(1.6);scene.add(l2);
-  const l3=textSprite('ถนนพัฒนพงศ์',44,'rgba(214,120,20,.92)');l3.position.copy(W(470,128)).setY(1.8);scene.add(l3);
-  // street lamps along main road
-  for(let x=-200;x<1100;x+=45){const lp=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,3,6),M('#9aa0a6'));pole.position.y=1.5;lp.add(pole);
-    const hd=box(.5,.1,.18,M('#e8e8e8'));hd.position.set(.2,3,0);lp.add(hd);lp.position.copy(W(x,151));scene.add(lp);}
-  plantTrees();
-  // background cement plant hint (far left) & town (far right)
-  const plant=new THREE.Group();
-  for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,14,16),M('#cfcfcf'));s.position.set(i*3.2,7,0);plant.add(s);}
-  const chim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.8,22,12),M('#b8b8b8'));chim.position.set(-4,11,2);plant.add(chim);
-  const shed=box(14,5,8,M('#d7d2c8'));shed.position.set(2,0,6);plant.add(shed);
-  plant.position.copy(W(-420,60));scene.add(shadowAll(plant));
+  (MR.labels||[]).forEach(l=>{const s=textSprite(l.t,40,l.hl?'rgba(214,120,20,.92)':'rgba(30,40,55,.85)');s.position.copy(W(l.x,MR.y-MR.w/2-8)).setY(1.7);scene.add(s);});
+  for(let x=-300;x<1300;x+=42){const lp=new THREE.Group();lp.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,3.2,6),METAL),0,1.6,0));lp.add(at(box(.6,.08,.2,WHITE),.25,3.2,0));lp.position.copy(W(x,MR.y+(MR.lampSide||1)*(MR.w/2+6)));scene.add(lp);}
+  if(SITE.backdrop==='cement'){const pg=new THREE.Group();for(let i=0;i<3;i++)pg.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,14,16),M('#cfcfcf')),i*3.2,7,0));
+    pg.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.5,.8,22,12),M('#b8b8b8')),-4,11,2));pg.add(at(box(14,5,8,M('#d7d2c8')),2,2.5,6));pg.position.copy(W(-440,60));scene.add(shadowAll(pg));}
+  trees();cars();
 }
-function plantTrees(){
-  const blocks=PL.filter(p=>!p.list).map(p=>({c:p.center,r:Math.hypot((p.w||14)*S,(p.d||14)*S)/2+1.2}));
-  PL.filter(p=>p.list).forEach(p=>p.list.forEach(q=>blocks.push({c:W(q[0],q[1]),r:2.4})));
-  const pts=[];const rnd=mulberry(7);
-  const ok=(v,pad)=>{if(Math.abs(v.z-W(0,136).z)<2.6)return false; for(const b of blocks)if(b.c.distanceTo(v)<b.r+(pad||0))return false;return true;};
-  // rows along roads & boundary
-  for(let x=0;x<813;x+=13){[[x,154],[x,118]].forEach(([a,b])=>{const v=W(a+rnd()*4,b+rnd()*3);if(ok(v))pts.push(v);});}
-  const edge=[[8,214],[150,420],[560,388],[813,345]];for(let i=0;i<edge.length-1;i++){const A=edge[i],B=edge[i+1];const n=Math.round(Math.hypot(B[0]-A[0],B[1]-A[1])/12);for(let k=0;k<=n;k++){const v=W(A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n+6);if(ok(v))pts.push(v);}}
-  // scatter inside campus gaps
-  for(let i=0;i<500;i++){const v=W(20+rnd()*790,160+rnd()*240);if(ok(v,.8)&&rnd()<.55)pts.push(v);}
-  // outside forest
-  for(let i=0;i<900;i++){const a=rnd()*Math.PI*2,r=60+rnd()*120;const v=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r*.8);if(ok(v))pts.push(v);}
-  const trunkG=new THREE.CylinderGeometry(.1,.14,1,6);trunkG.translate(0,.5,0);
-  const leafG=new THREE.IcosahedronGeometry(1,0);
-  const trunks=new THREE.InstancedMesh(trunkG,M('#6b4a2b'),pts.length);
-  const leaves=new THREE.InstancedMesh(leafG,std({color:'#ffffff',roughness:.9,flatShading:true}),pts.length);
-  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3();const greens=['#3f8f3a','#4fa043','#2f7a35','#5aa84a','#6db352'];
-  pts.forEach((v,i)=>{const s=.7+rnd()*.7;sc.set(1,1.2*s,1);m.compose(v,q,sc);trunks.setMatrixAt(i,m);
-    q.setFromEuler(new THREE.Euler(rnd(),rnd()*3,0));sc.set(s,s*1.05,s);const pos=v.clone();pos.y=1.2*s+s*.7;m.compose(pos,q,sc);leaves.setMatrixAt(i,m);q.identity();
-    leaves.setColorAt(i,new THREE.Color(greens[i%greens.length]));});
-  [trunks,leaves].forEach(o=>{o.castShadow=true;o.receiveShadow=true;scene.add(o);});
+function trees(){
+  const blocks=PL.filter(p=>!p.list).map(p=>({c:p.center,r:Math.hypot((p.w||14)*S,(p.d||14)*S)/2+1.3}));
+  PL.filter(p=>p.list).forEach(p=>p.list.forEach(q=>blocks.push({c:W(q[0],q[1]),r:2.6})));
+  const water=SITE.areas.filter(a=>a.kind==='water'||a.noTrees).map(areaPts);
+  const inPoly=(x,y,pts)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+  const rnd=mulberry(7);const pts=[];
+  const ok=(v)=>{const[px,py]=[v.x/S+MX,v.z/S+MY];if(Math.abs(py-MR.y)<MR.w/2+5)return false;
+    for(const b of blocks)if(b.c.distanceTo(v)<b.r)return false;for(const e of EDGES)if(projSeg([px,py],e.A,e.B).d<12)return false;
+    for(const w of water)if(inPoly(px,py,w))return false;return true;};
+  const bb=SITE.planBox;
+  for(let x=bb[0]-200;x<bb[2]+200;x+=13){const v=W(x+rnd()*4,MR.y+(MR.lampSide||1)*(MR.w/2+12)+rnd()*3);if(ok(v))pts.push(v);}
+  for(let i=0;i<1400;i++){const v=W(bb[0]+rnd()*(bb[2]-bb[0]),bb[1]+rnd()*(bb[3]-bb[1]));if(ok(v)&&rnd()<(SITE.treeDensity||.13))pts.push(v);}
+  for(let i=0;i<1100;i++){const a=rnd()*6.283,r=70+rnd()*140;const v=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r*.8);if(ok(v))pts.push(v);}
+  const tg=new THREE.CylinderGeometry(.1,.14,1,6);tg.translate(0,.5,0);const lg=new THREE.IcosahedronGeometry(1,0);
+  const tr=new THREE.InstancedMesh(tg,M('#6b4a2b'),pts.length);const lv=new THREE.InstancedMesh(lg,std({color:'#fff',roughness:.9,flatShading:true}),pts.length);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),greens=['#3f8f3a','#4fa043','#2f7a35','#5aa84a','#6db352'];
+  pts.forEach((v,i)=>{const s=.7+rnd()*.7;sc.set(1,1.2*s,1);q.identity();m.compose(v,q,sc);tr.setMatrixAt(i,m);
+    q.setFromEuler(new THREE.Euler(rnd(),rnd()*3,0));sc.set(s,s*1.05,s);const pp=v.clone();pp.y=1.2*s+s*.7;m.compose(pp,q,sc);lv.setMatrixAt(i,m);lv.setColorAt(i,new THREE.Color(greens[i%5]));});
+  [tr,lv].forEach(o=>{o.castShadow=true;o.receiveShadow=true;scene.add(o);});
 }
-function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const traffic=[];
+function cars(){const cols=['#e53935','#ffffff','#1e88e5','#212121','#fdd835','#9e9e9e','#ffffff','#43a047'];
+  for(let i=0;i<10;i++){const c=carMesh(cols[i%8]);const dir=i%2?1:-1;c.rotation.y=dir>0?Math.PI/2:-Math.PI/2;c.userData={dir,x:-120+i*26,z:W(0,MR.y).z+dir*MR.w*S*.22,v:6+i%3*2};scene.add(shadowAll(c));traffic.push(c);}}
 
-/* ---------------- tour timeline ---------------- */
+/* ================= route rendering ================= */
+const routeG=new THREE.Group();scene.add(routeG);
+const arrowTex=canvasTex(128,32,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.fillStyle='#ffd27a';for(const x of [10,74]){g.beginPath();g.moveTo(x,4);g.lineTo(x+30,16);g.lineTo(x,28);g.lineTo(x+12,16);g.closePath();g.fill();}});
+arrowTex.wrapS=THREE.RepeatWrapping;
+function pin(col){const g=new THREE.Group();const m=std({color:col,emissive:col,emissiveIntensity:.35,roughness:.4});
+  const c=new THREE.Mesh(new THREE.ConeGeometry(.45,1.2,16),m);c.rotation.x=Math.PI;c.position.y=.8;g.add(c);g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.55,20,14),m),0,1.6,0));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.6,.95,32),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.12;g.add(ring);g.userData.ring=ring;return g;}
+let RT=null;
+function showRoute(pts,opt){
+  clearRoute();opt=opt||{};const vs=pts.map(q=>W(...q).setY(.25));const path=new THREE.CurvePath();
+  for(let i=0;i<vs.length-1;i++)path.add(new THREE.LineCurve3(vs[i],vs[i+1]));
+  const L=path.getLength();const segs=Math.max(24,Math.round(L*3));
+  const geo=new THREE.TubeGeometry(path,segs,.3,8,false);const tex=arrowTex.clone();tex.needsUpdate=true;tex.repeat.set(L/1.6,1);
+  const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:opt.color||'#ff7a00',map:tex,transparent:true,opacity:.95,depthWrite:false}));mesh.scale.y=.4;mesh.renderOrder=5;routeG.add(mesh);
+  const a=pin('#21b35a');a.position.copy(vs[0]).setY(0);routeG.add(a);const b=pin('#e5383b');b.position.copy(vs[vs.length-1]).setY(0);routeG.add(b);
+  const walker=new THREE.Group();walker.add(at(new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),std({color:'#ffffff',emissive:'#ffb020',emissiveIntensity:.8})),0,.6,0));
+  const halo=new THREE.Mesh(new THREE.RingGeometry(.5,.8,32),new THREE.MeshBasicMaterial({color:'#ffb020',transparent:true,opacity:.7,side:THREE.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.position.y=.14;walker.add(halo);
+  walker.visible=false;routeG.add(walker);
+  RT={pts,path,L,mesh,geo,tex,walker,pins:[a,b],grow:opt.grow?0:1,idxCount:geo.index.count,rad:8};
+  setGrow(RT.grow);return RT;
+}
+function setGrow(f){if(!RT)return;RT.grow=f;const per=RT.rad*6;const n=Math.floor(RT.idxCount/per*clamp(f,0,1))*per;RT.geo.setDrawRange(0,n);RT.pins[1].visible=f>=.98;}
+function clearRoute(){while(routeG.children.length){const o=routeG.children.pop();o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}RT=null;}
+
+/* ================= director (tour / single / nav / free) ================= */
+const D={mode:'free',idx:0,phase:'fly',t:0,shot:0,from:null,shotFrom:null,speed:1,style:'full',elapsed:0,trail:[],voice:false};
 const STOPS=[{kind:'open'}].concat(ORDER.map(c=>({kind:'place',p:byCode[c]}))).concat([{kind:'end'}]);
-const tour={mode:'free',idx:0,phase:'hold',t:0,from:null,speed:1,elapsed:0};
-const HOLD=4.6,FLY=2.5,OPEN=8,END=6;
-function poseFor(stop,k){
-  if(stop.kind==='open'){const az=-0.9+0.9*k;const dist=100-30*ease(k);const el=.9-.25*ease(k);const tg=new THREE.Vector3(2,0,6);
-    return {pos:new THREE.Vector3(tg.x+Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,tg.z+Math.cos(az)*Math.cos(el)*dist),tgt:tg};}
-  if(stop.kind==='end'){const az=.3+.6*k;const dist=75+25*k,el=.7+.15*k;const tg=new THREE.Vector3(2,0,6);
-    return {pos:new THREE.Vector3(tg.x+Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,tg.z+Math.cos(az)*Math.cos(el)*dist),tgt:tg};}
-  const p=stop.p;const tg=p.center.clone();tg.y=Math.min(p.top*.45,2.2);
-  const dist=clamp(p.span*1.05+8,10,36);const el=p.t==='field'?.62:.42;
-  const base=(p.az!==undefined?p.az:-0.25);const az=base+(-0.35+0.7*k);
-  return {pos:new THREE.Vector3(tg.x+Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist+.5,tg.z+Math.cos(az)*Math.cos(el)*dist),tgt:tg};
+const FOCUS=W(...SITE.focus),VR=SITE.viewR;
+const camTgt=new THREE.Vector3();let AF=1;
+function orbitPose(tg,dist,el,az){dist*=AF;return{pos:new THREE.Vector3(tg.x+Math.sin(az)*Math.cos(el)*dist,tg.y+Math.sin(el)*dist,tg.z+Math.cos(az)*Math.cos(el)*dist),tgt:tg.clone()};}
+function narrSecs(p){return p._nar.join(' ').length/12+1.5;}
+function shotsFor(st){
+  if(st.kind==='open')return[{name:'ภาพมุมสูงทั้งวิทยาลัย',d:9,f:k=>orbitPose(FOCUS,VR*(1.55-.4*ease(k)),.95-.28*ease(k),-.95+1.0*k)}];
+  if(st.kind==='end')return[{name:'ภาพรวม',d:7,f:k=>orbitPose(FOCUS,VR*(1.2+.35*k),.72+.18*k,.05+.6*k)}];
+  const p=st.p;const tg=p.center.clone();tg.y=Math.min(p.top*.38,2.4);const sp=p.span;const base=p.az!==undefined?p.az:(SITE.defaultAz||0)-.2;
+  const need=narrSecs(p);
+  if(D.style==='quick')return[{name:'มุมกว้าง',d:Math.max(6,need),f:k=>orbitPose(tg,clamp(sp*1.35+18,22,62),.58,base-.45+.9*k)}];
+  const wD=3.6,hD=3.4,oD=Math.max(8,need-wD-hD);
+  return[
+    {name:'มุมกว้าง เห็นบริบทรอบอาคาร',d:wD,f:k=>orbitPose(tg,clamp(sp*1.7+24,28,80),.7,base-.3+.3*k)},
+    {name:'มุมรอบ 360°',d:oD,f:k=>orbitPose(tg,clamp(sp*1.1+13,16,50),.36,base+Math.PI*2*k)},
+    {name:'มุมใกล้ระดับสายตา',d:hD,f:k=>{const t2=tg.clone();t2.y=Math.min(p.top*.5,3);return orbitPose(t2,clamp(sp*1.0+11,13,40),.17,base+.45-.5*k);}}
+  ];
 }
-function holdDur(s){return s.kind==='open'?OPEN:s.kind==='end'?END:HOLD;}
-const camTgt=new THREE.Vector3();
+function curShots(){return D._shots||(D._shots=shotsFor(STOPS[D.idx]));}
+function snapshot(){return{pos:camera.position.clone(),tgt:camTgt.clone()};}
 function goTo(i,mode){
-  tour.idx=clamp(i,0,STOPS.length-1);tour.mode=mode||tour.mode;
-  tour.from={pos:camera.position.clone(),tgt:controls.target.clone()};
-  tour.phase=(STOPS[tour.idx].kind==='open'&&tour.idx===0&&mode==='tour'&&tour.fresh)?'hold':'fly';tour.fresh=false;tour.t=0;
-  controls.enabled=false;highlight();updateList();
+  const prev=D.mode!=='free'&&D.mode!=='nav'?STOPS[D.idx]:null;
+  D.idx=clamp(i,0,STOPS.length-1);D.mode=mode;D._shots=null;D.t=0;D.shot=0;D.from=snapshot();D.phase='fly';D.spoken=false;
+  if(mode==='tour'&&D.idx===0&&D.fresh){D.phase='shot';D.fresh=false;}
+  const st=STOPS[D.idx];
+  if(st.kind==='place'){const from=prev&&prev.kind==='place'?prev.p:(D.idx===1?null:null);
+    if(from&&from!==st.p){const r=route(from,st.p);showRoute(r.pts,{grow:true,color:'#ff7a00'});}else clearRoute();
+  }else clearRoute();
+  stopSpeech();controls.enabled=false;highlight();updateList();
 }
-function startTour(){tour.fresh=true;tour.elapsed=0;goTo(0,'tour');$('bPlay').textContent='⏸ หยุดชั่วคราว';}
-function stopTour(){tour.mode='free';controls.enabled=true;controls.target.copy(camTgt);$('bPlay').textContent='▶ เริ่มเล่นวิดีโอทัวร์';highlight();}
-function totalDur(){return STOPS.reduce((a,s,i)=>a+holdDur(s)+(i?FLY:0),0);}
-function tickTour(dt){
-  if(tour.mode==='free')return;
-  const st=STOPS[tour.idx];tour.t+=dt*tour.speed;if(tour.mode==='tour')tour.elapsed+=dt*tour.speed;
+function startTour(){D.fresh=true;D.elapsed=0;D.trail=[];goTo(0,'tour');$('bPlay').textContent='⏸ หยุด';}
+function toFree(){D.mode='free';controls.enabled=true;controls.target.copy(camTgt);$('bPlay').textContent='▶ เริ่มเล่นวิดีโอทัวร์';stopSpeech();highlight();updateList();}
+function totalDur(){let t=0;STOPS.forEach((s,i)=>{if(i)t+=2.8;t+=shotsFor(s).reduce((a,x)=>a+x.d,0);});return t;}
+const FLY=2.8,BLEND=1.4;
+function tickDirector(dt){
+  if(D.mode==='nav')return tickNav(dt);
+  if(D.mode==='free')return;
+  const st=STOPS[D.idx];const sh=curShots();D.t+=dt*D.speed;if(D.mode==='tour')D.elapsed+=dt*D.speed;
   let pose;
-  if(tour.phase==='fly'){
-    const k=clamp(tour.t/FLY,0,1),e=ease(k);const to=poseFor(st,0);
-    pose={pos:tour.from.pos.clone().lerp(to.pos,e),tgt:tour.from.tgt.clone().lerp(to.tgt,e)};
-    pose.pos.y+=Math.sin(Math.PI*e)*Math.min(14,tour.from.pos.distanceTo(to.pos)*.25);
-    if(k>=1){tour.phase='hold';tour.t=0;if(st.kind==='place')sayName(st.p);}   // บินถึงอาคาร → หุ่นอ่านชื่อ
-  } else {
-    const hd=holdDur(st);const k=tour.mode==='single'?((tour.t/hd)%2<1?(tour.t/hd)%1:1-(tour.t/hd)%1):clamp(tour.t/hd,0,1);
-    pose=poseFor(st,st.kind==='place'?k:clamp(tour.t/hd,0,1));
-    if(tour.mode==='tour'&&tour.t>=hd){
-      if(tour.idx<STOPS.length-1)goTo(tour.idx+1,'tour');
-      else{stopTour();if(rec.active)stopRec();toast('จบการนำชมแล้ว ขอบคุณที่ร่วมชม');}
+  if(D.phase==='fly'){
+    const k=clamp(D.t/FLY,0,1),e=ease(k);const to=sh[0].f(0);
+    pose={pos:D.from.pos.clone().lerp(to.pos,e),tgt:D.from.tgt.clone().lerp(to.tgt,e)};pose.pos.y+=Math.sin(Math.PI*e)*Math.min(16,D.from.pos.distanceTo(to.pos)*.25);
+    if(RT&&RT.grow<1)setGrow(e);
+    if(k>=1){D.phase='shot';D.t=0;D.shot=0;D.shotFrom=null;if(st.kind==='place'&&RT)D.trail.push(RT.pts);}
+  }else{
+    const s=sh[D.shot];const k=clamp(D.t/s.d,0,1);pose=s.f(D.mode==='single'&&D.shot===sh.length-1?((D.t/s.d)%2<1?(D.t/s.d)%1:1-(D.t/s.d)%1):k);
+    if(D.shotFrom&&D.t<BLEND){const e=ease(D.t/BLEND);pose.pos=D.shotFrom.pos.clone().lerp(pose.pos,e);pose.tgt=D.shotFrom.tgt.clone().lerp(pose.tgt,e);}
+    if(!D.spoken&&st.kind==='place'){D.spoken=true;speak(st.p._nar.join(' '));}
+    if(D.t>=s.d&&!(D.mode==='single'&&D.shot===sh.length-1)){
+      if(D.shot<sh.length-1){D.shotFrom=snapshot();D.shot++;D.t=0;}
+      else if(D.mode==='tour'){if(D.idx<STOPS.length-1)goTo(D.idx+1,'tour');else{toFree();if(rec.active)stopRec();toast('จบการนำชม ขอบคุณที่ร่วมชม');}}
     }
   }
   camera.position.copy(pose.pos);camTgt.copy(pose.tgt);camera.lookAt(camTgt);
 }
+function stopElapsed(){const sh=curShots();let t=0;for(let i=0;i<D.shot;i++)t+=sh[i].d;return D.phase==='shot'?t+D.t:0;}
 function highlight(){
-  dirty=true;
-  const cur=tour.mode!=='free'?STOPS[tour.idx]:null;
-  PL.forEach(p=>{const on=cur&&cur.p===p;const sp=p.label;const b=sp.userData.base;const s=on?1.7:1;sp.scale.set(b.x*s,b.y*s,1);
-    sp.material.opacity=!cur||on?1:cur.kind==='end'?.85:.0;sp.visible=sp.material.opacity>0;});
+  const st=D.mode==='tour'||D.mode==='single'?STOPS[D.idx]:null;const navSet=D.mode==='nav'&&NAV?[NAV.a,NAV.b]:null;
+  PL.forEach(p=>{const sp=p.label,b=sp.userData.base;let on,vis;
+    if(navSet){on=navSet.includes(p);vis=on;}else if(st){on=st.p===p;vis=st.kind==='end'||on;}else{on=false;vis=true;}
+    const s=on?1.7:1;sp.scale.set(b[0]*s,b[1]*s,1);sp.visible=vis;});
 }
 
-/* ---------------- overlay: lower third + titles (drawn on canvas so it's in the recording) ---------------- */
-const ov=$('overlay');const og=ov.getContext('2d');
-function wrapTokens(ctx,tokens,maxW){const lines=[];let cur='';tokens.forEach((t,i)=>{const s=cur?cur+'  •  '+t:t;if(ctx.measureText(s).width>maxW&&cur){lines.push(cur);cur=t;}else cur=s;});if(cur)lines.push(cur);return lines;}
+/* ================= navigation ================= */
+let NAV=null;
+function startNav(a,b){
+  if(a===b){toast('เลือกจุดเริ่มต้นและปลายทางให้ต่างกัน');return;}
+  const r=route(a,b);const steps=stepsFor(r,a,b);showRoute(r.pts,{grow:true,color:'#ff7a00'});
+  const c=new THREE.Vector3();r.pts.forEach(q=>c.add(W(...q)));c.multiplyScalar(1/r.pts.length);
+  let ext=0;r.pts.forEach(q=>ext=Math.max(ext,W(...q).distanceTo(c)));
+  NAV={a,b,r,steps,phase:'over',t:0,from:snapshot(),c,ext,s:0,step:-1};D.mode='nav';controls.enabled=false;stopSpeech();highlight();
+  $('nInfo').textContent=`${a.n} → ${b.n} · ระยะเดิน ${fmtM(r.m)} · ประมาณ ${walkMin(r.m)} นาที`;
+  $('nSteps').innerHTML=steps.map((s,i)=>`<li data-i="${i}">${s.text}<small>📍 ${s.co}</small></li>`).join('');
+  speak(`นำทางจาก ${a.n} ไปยัง ${b.n} ระยะทางประมาณ ${fmtM(r.m)}`);
+}
+function tickNav(dt){
+  const N=NAV;N.t+=dt*D.speed;const over=orbitPose(N.c,clamp(N.ext*1.9+22,28,110),.95,(SITE.defaultAz||0));
+  if(N.phase==='over'){const e=ease(clamp(N.t/3,0,1));const p={pos:N.from.pos.clone().lerp(over.pos,e),tgt:N.from.tgt.clone().lerp(over.tgt,e)};setGrow(e);
+    camera.position.copy(p.pos);camTgt.copy(p.tgt);if(N.t>=3.6){N.phase='walk';N.t=0;RT.walker.visible=true;N.dur=clamp(RT.L/4.5,8,32);}}
+  else if(N.phase==='walk'){
+    const u=clamp(N.t/N.dur,0,1);const p=RT.path.getPointAt(u);const tg=RT.path.getTangentAt(Math.min(u,.999));RT.walker.position.set(p.x,0,p.z);
+    const want=p.clone().addScaledVector(tg,-13).add(new THREE.Vector3(0,14,0));const look=p.clone().addScaledVector(tg,7);
+    const f=1-Math.exp(-dt*3);camera.position.lerp(want,N.t<.1?.08:f);camTgt.lerp(look,N.t<.1?.08:f);
+    const m=u*N.r.m;let si=0;N.steps.forEach((s,i)=>{if(s.s<=m+0.5)si=i;});if(u>=1)si=N.steps.length-1;
+    if(si!==N.step){N.step=si;speak(N.steps[si].text);document.querySelectorAll('#nSteps li').forEach(li=>li.classList.toggle('cur',+li.dataset.i===si));}
+    N.pos=[p.x/S+MX,p.z/S+MY];
+    if(u>=1){N.phase='arrive';N.t=0;N.from=snapshot();}
+  }else{const tg=N.b.center.clone();tg.y=Math.min(N.b.top*.4,2.4);const hp=orbitPose(tg,clamp(N.b.span*1.2+14,16,50),.4,(SITE.defaultAz||0)+.3*N.t/4);
+    const e=ease(clamp(N.t/2,0,1));camera.position.copy(N.from.pos.clone().lerp(hp.pos,e));camTgt.copy(N.from.tgt.clone().lerp(hp.tgt,e));
+    if(N.t>6){D.mode='free';controls.enabled=true;controls.target.copy(camTgt);highlight();}}
+  camera.lookAt(camTgt);
+}
+
+/* ================= speech ================= */
+let thVoice=null;
+function loadVoices(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices();thVoice=v.find(x=>/^th/i.test(x.lang))||null;}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+/* เปิดในจอหุ่น (iframe) → พูดด้วยเสียงหุ่น (parent.speak) และเปิดเสียงบรรยายไว้เลย — Chromium บน Pi ไม่มีเสียงไทยในเครื่อง */
+const ROBOT=(()=>{try{return window.parent!==window&&typeof window.parent.speak==='function';}catch(e){return false;}})();
+if(ROBOT)D.voice=true;
+function speak(t){if(ROBOT){if(D.voice)try{window.parent.speak(t,'th');}catch(e){}return;}
+  if(!D.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(thVoice)u.voice=thVoice;u.rate=1.02;speechSynthesis.speak(u);}catch(e){}}
+function stopSpeech(){if(ROBOT){try{typeof window.parent.stopSpeech==='function'&&window.parent.stopSpeech();}catch(e){}return;}
+  try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+
+/* ================= overlay: minimap, subtitles, lower-third ================= */
+const ov=$('overlay'),og=ov.getContext('2d');
+const BB=SITE.planBox;let mmExpanded=false,mmRect=null;
+function mmLayout(){const w=ov.width,h=ov.height,pr=renderer.getPixelRatio();const br=$('brand').getBoundingClientRect();
+  const aspect=(BB[2]-BB[0])/(BB[3]-BB[1]);let mw,mh,x,y;
+  if(mmExpanded){mw=Math.min(w*.92,h*.78*aspect);mh=mw/aspect;x=(w-mw)/2;y=(h-mh)/2;}
+  else{mw=Math.min(w*.34,h*.3*aspect,320*pr);mh=mw/aspect;x=10*pr;y=br.bottom*pr+8*pr;}
+  return{x,y,w:mw,h:mh,sc:mw/(BB[2]-BB[0])};}
+function drawPlan(L,u){
+  const g=og,tx=px=>L.x+(px-BB[0])*L.sc,ty=py=>L.y+(py-BB[1])*L.sc;
+  g.save();g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=12*u;g.fillStyle='rgba(248,250,246,.94)';rrect(g,L.x-6*u,L.y-6*u,L.w+12*u,L.h+12*u,12*u);g.fill();g.restore();
+  g.save();rrect(g,L.x,L.y,L.w,L.h,8*u);g.clip();g.fillStyle='#cfe3bf';g.fillRect(L.x,L.y,L.w,L.h);
+  SITE.areas.forEach(a=>{const P=areaPts(a);g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(tx(x),ty(y)):g.moveTo(tx(x),ty(y)));g.closePath();g.fillStyle=a.kind==='water'?'#4aa9e3':a.col;g.fill();});
+  g.fillStyle='#5b6068';g.fillRect(L.x,ty(MR.y-MR.w/2),L.w,MR.w*L.sc);
+  g.strokeStyle='#8d9096';g.lineCap='round';g.lineWidth=Math.max(2,13*L.sc);EDGES.forEach(e=>{g.beginPath();g.moveTo(tx(e.A[0]),ty(e.A[1]));g.lineTo(tx(e.B[0]),ty(e.B[1]));g.stroke();});
+  PL.forEach(p=>{g.fillStyle=p.col;const rects=p.list?p.list.map(q=>[q[0],q[1],q[2]||p.hs[0],q[3]||p.hs[1],q[4]||0]):[[p.px,p.py,p.w||14,p.d||14,p.a||0]];
+    rects.forEach(([x,y,w2,d2,a])=>{g.save();g.translate(tx(x),ty(y));g.rotate(a);g.fillRect(-w2*L.sc/2,-d2*L.sc/2,w2*L.sc,d2*L.sc);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;g.strokeRect(-w2*L.sc/2,-d2*L.sc/2,w2*L.sc,d2*L.sc);g.restore();});
+    const fs=Math.max(9*u,Math.min(18*u,L.sc*22));if(mmExpanded||L.w>260*u){g.font=`700 ${fs}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3*u;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(p.c,tx(p.pc[0]),ty(p.pc[1]));g.fillStyle='#1b2433';g.fillText(p.c,tx(p.pc[0]),ty(p.pc[1]));}});
+  const line=(pts,col,wd)=>{g.strokeStyle=col;g.lineWidth=wd;g.lineJoin='round';g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(tx(x),ty(y)):g.moveTo(tx(x),ty(y)));g.stroke();};
+  D.trail.forEach(t=>line(t,'rgba(255,122,0,.45)',3*u));
+  if(RT)line(RT.pts,'#ff7a00',4.5*u);
+  // current stop ring
+  const st=(D.mode==='tour'||D.mode==='single')&&STOPS[D.idx].kind==='place'?STOPS[D.idx].p:null;
+  if(st){g.strokeStyle='#e5383b';g.lineWidth=3*u;g.beginPath();g.arc(tx(st.pc[0]),ty(st.pc[1]),12*u+Math.sin(performance.now()/200)*2*u,0,7);g.stroke();}
+  if(D.mode==='nav'&&NAV&&NAV.pos){g.fillStyle='#ffb020';g.strokeStyle='#fff';g.lineWidth=2*u;g.beginPath();g.arc(tx(NAV.pos[0]),ty(NAV.pos[1]),6*u,0,7);g.fill();g.stroke();}
+  // camera marker
+  const cx=camera.position.x/S+MX,cy=camera.position.z/S+MY,ax=camTgt.x/S+MX,ay=camTgt.z/S+MY;const ang=Math.atan2(ay-cy,ax-cx);
+  const qx=clamp(tx(cx),L.x+8*u,L.x+L.w-8*u),qy=clamp(ty(cy),L.y+8*u,L.y+L.h-8*u);
+  g.save();g.translate(qx,qy);g.rotate(ang);g.fillStyle='rgba(30,95,180,.25)';g.beginPath();g.moveTo(0,0);g.arc(0,0,30*u,-.45,.45);g.closePath();g.fill();
+  g.fillStyle='#1e5fb4';g.beginPath();g.moveTo(9*u,0);g.lineTo(-6*u,6*u);g.lineTo(-6*u,-6*u);g.closePath();g.fill();g.restore();
+  g.restore();
+  // north arrow + scale bar
+  g.save();g.fillStyle='#1b2433';g.font=`700 ${12*u}px ${FONT}`;g.textAlign='center';const nx=L.x+L.w-16*u,ny=L.y+18*u;
+  g.beginPath();g.moveTo(nx,ny-10*u);g.lineTo(nx+6*u,ny+6*u);g.lineTo(nx,ny+2*u);g.lineTo(nx-6*u,ny+6*u);g.closePath();g.fill();g.fillText('N',nx,ny+18*u);
+  const m50=50/MPP*L.sc;g.fillRect(L.x+10*u,L.y+L.h-12*u,m50,3*u);g.textAlign='left';g.font=`600 ${10*u}px ${FONT}`;g.fillText('50 ม.',L.x+14*u+m50,L.y+L.h-8*u);g.restore();
+}
+function lowerThird(card,u,alpha,slide){
+  const w=ov.width,h=ov.height,pad=22*u,g=og;const bw=Math.min(w-2*pad,880*u);
+  g.save();g.globalAlpha=alpha;g.font=`300 ${18*u}px ${FONT}`;
+  const lines=[];(card.lines||[]).forEach(t=>wrapText(g,t,bw-160*u).forEach(l=>lines.push(l)));const L2=lines.slice(0,3);
+  const bh=(80+L2.length*25+(card.foot?30:0))*u;const x0=pad-(1-slide)*300*u,y0=h-bh-pad-6*u;
+  g.fillStyle=card.col;rrect(g,x0,y0,108*u,bh,14*u);g.fill();g.fillStyle=lum(card.col)>.7?'#1b2433':'#fff';g.textAlign='center';g.textBaseline='middle';
+  g.font=`700 ${(card.code.length>2?28:card.code.length>1?40:56)*u}px ${FONT}`;g.fillText(card.code,x0+54*u,y0+bh/2);
+  const bx=x0+116*u,barW=(bw-116*u)*slide;
+  if(barW>4){g.save();rrect(g,bx,y0,barW,bh,14*u);g.clip();const gr=g.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'rgba(10,20,36,.93)');gr.addColorStop(1,'rgba(10,20,36,.74)');g.fillStyle=gr;g.fillRect(bx,y0,bw,bh);
+    g.fillStyle=card.col;g.fillRect(bx,y0,5*u,bh);g.textAlign='left';g.textBaseline='alphabetic';
+    g.fillStyle='#ffb020';g.font=`600 ${14*u}px ${FONT}`;g.fillText(card.head,bx+22*u,y0+26*u);
+    g.fillStyle='#fff';let ts=29*u;g.font=`600 ${ts}px ${FONT}`;const tmax=bw-116*u-40*u;const tw0=g.measureText(card.title).width;if(tw0>tmax){ts*=tmax/tw0;g.font=`600 ${ts}px ${FONT}`;}g.fillText(card.title,bx+22*u,y0+61*u);
+    g.fillStyle='#d5deea';g.font=`300 ${18*u}px ${FONT}`;L2.forEach((l,i)=>g.fillText(l,bx+22*u,y0+(89+i*25)*u));
+    if(card.foot){g.fillStyle='#ffd27a';g.font=`400 ${15*u}px ${FONT}`;g.fillText(card.foot,bx+22*u,y0+(94+L2.length*25)*u);}
+    g.restore();}
+  g.restore();return y0;
+}
+function subtitle(text,u,yBottom,alpha){
+  const w=ov.width,g=og;g.save();g.globalAlpha=alpha;g.font=`500 ${21*u}px ${FONT}`;const lines=wrapText(g,text,Math.min(w*.86,900*u)).slice(-2);
+  const lh=31*u;let y=yBottom-12*u-lines.length*lh;g.textAlign='center';g.textBaseline='top';
+  lines.forEach(l=>{const tw=g.measureText(l).width;g.fillStyle='rgba(0,0,0,.62)';rrect(g,w/2-tw/2-12*u,y-3*u,tw+24*u,lh,8*u);g.fill();g.fillStyle='#fff';g.fillText(l,w/2,y+2*u);y+=lh+2*u;});g.restore();
+}
+function titleCard(big,small,top,u,alpha){const w=ov.width,h=ov.height,g=og;g.save();g.globalAlpha=alpha;g.textAlign='center';g.fillStyle='rgba(8,16,30,.45)';g.fillRect(0,h*.36,w,170*u);
+  g.fillStyle='#ffb020';g.font=`600 ${22*u}px ${FONT}`;g.fillText(top,w/2,h*.36+40*u);g.fillStyle='#fff';g.font=`700 ${Math.min(44*u,w*.9/Math.max(10,big.length)*1.6)}px ${FONT}`;g.fillText(big,w/2,h*.36+95*u);
+  g.font=`300 ${19*u}px ${FONT}`;g.fillStyle='#dfe8f4';g.fillText(small,w/2,h*.36+135*u);g.restore();}
 function drawOverlay(){
-  const w=ov.width,h=ov.height;og.clearRect(0,0,w,h);
-  const u=Math.min(w,h*1.6)/1000; // unit
-  // vignette subtle
-  const st=tour.mode!=='free'?STOPS[tour.idx]:null;
-  if(st&&st.kind==='open'){
-    const a=tour.phase==='hold'?clamp(tour.t*tour.speed/1.2,0,1)*clamp((OPEN-tour.t)/1.2,0,1):0;
-    if(a>0){og.save();og.globalAlpha=a;og.textAlign='center';
-      og.fillStyle='rgba(8,16,30,.45)';const bh=170*u;og.fillRect(0,h*.36,w,bh);
-      og.fillStyle='#ffb020';og.font=`600 ${22*u}px ${FONT}`;og.fillText('CAMPUS TOUR 3D',w/2,h*.36+40*u);
-      og.fillStyle='#fff';og.font=`700 ${44*u}px ${FONT}`;og.fillText('วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์',w/2,h*.36+95*u);
-      og.font=`300 ${20*u}px ${FONT}`;og.fillStyle='#dfe8f4';og.fillText('Tha Luang Cement Thai Anusorn Technical College · ถนนพัฒนพงศ์',w/2,h*.36+135*u);og.restore();}
+  const w=ov.width,h=ov.height;og.clearRect(0,0,w,h);const u=w<h?w/600:Math.min(w,h*1.6)/1000;
+  mmRect=mmLayout();drawPlan(mmRect,u*(mmExpanded?1.2:1));
+  if(mmExpanded)return;
+  const st=(D.mode==='tour'||D.mode==='single')?STOPS[D.idx]:null;
+  if(st&&st.kind==='open'&&D.phase==='shot'){const a=clamp(D.t/1.2,0,1)*clamp((9-D.t)/1.2,0,1);if(a>0)titleCard(SITE.name,SITE.nameEn||'', 'CAMPUS TOUR 3D',u,a);}
+  if(st&&st.kind==='end'&&D.phase==='shot'){titleCard('ขอบคุณที่ร่วมชม',SITE.name,'THE END',u,clamp(D.t/1.2,0,1));}
+  if(st&&st.kind==='place'&&D.phase==='shot'){
+    const p=st.p,sh=curShots(),tot=sh.reduce((a,x)=>a+x.d,0),el=stopElapsed();
+    const tin=clamp(el/.6,0,1),tout=D.mode==='tour'?clamp((tot-el)/.45,0,1):1;
+    const r=route(START,p),co=coordOf(p.pc);
+    const y0=lowerThird({col:p.col,code:p.c,head:`จุดที่ ${String(ORDER.indexOf(p.c)+1).padStart(2,'0')}/${ORDER.length} · ${p.g||''} · 🎥 ${sh[D.shot].name}`,title:p.n,lines:[(p.u||[]).join('  •  ')],
+      foot:p===START?`📍 จุดเริ่มต้น (E 0 · N 0) — ใช้เป็นจุดอ้างอิงพิกัดทั้งหมด`:`📍 ${co.txt} จาก${START.n} · เดิน ${fmtM(r.m)} (~${walkMin(r.m)} นาที)`},u,tout,ease(tin));
+    // subtitle sentence by time share
+    const sents=p._nar;const lens=sents.map(s=>s.length);const sum=lens.reduce((a,b)=>a+b,0);let acc=0,cur=sents[0];const frac=clamp(el/Math.max(tot*.92,1),0,1)*sum;
+    for(let i=0;i<sents.length;i++){acc+=lens[i];if(frac<=acc){cur=sents[i];break;}}
+    subtitle(cur,u,y0,tout*clamp(el/.4,0,1));
   }
-  if(st&&st.kind==='end'&&tour.phase==='hold'){
-    const a=clamp(tour.t/1.2,0,1);og.save();og.globalAlpha=a;og.textAlign='center';og.fillStyle='rgba(8,16,30,.45)';og.fillRect(0,h*.4,w,120*u);
-    og.fillStyle='#fff';og.font=`700 ${40*u}px ${FONT}`;og.fillText('ขอบคุณที่ร่วมชม',w/2,h*.4+60*u);og.font=`300 ${20*u}px ${FONT}`;og.fillStyle='#dfe8f4';og.fillText('วิทยาลัยเทคนิคท่าหลวงซิเมนต์ไทยอนุสรณ์',w/2,h*.4+98*u);og.restore();
-  }
-  if(st&&st.kind==='place'&&tour.phase==='hold'){
-    const p=st.p;const hd=holdDur(st);
-    const tin=clamp(tour.t/0.6,0,1),tout=tour.mode==='tour'?clamp((hd-tour.t)/0.45,0,1):1;const e=ease(tin)*tout;
-    const pad=24*u,x0=pad-(1-ease(tin))*300*u;const bw=Math.min(w-2*pad,820*u);
-    og.save();og.globalAlpha=tout;
-    og.font=`300 ${19*u}px ${FONT}`;const lines=wrapTokens(og,p.u,bw-150*u).slice(0,3);
-    const bh=(78+lines.length*27)*u;const y0=h-bh-pad-10*u;
-    // badge
-    og.fillStyle=p.col;rrect(og,x0,y0,108*u,bh,14*u);og.fill();
-    og.fillStyle='rgba(0,0,0,.12)';rrect(og,x0,y0+bh-8*u,108*u,8*u,4*u);og.fill();
-    const light=tmpC.set(p.col).getHSL({}).l>0.7;og.fillStyle=light?'#1b2433':'#fff';og.textAlign='center';og.textBaseline='middle';
-    og.font=`700 ${(p.c.length>1?40:56)*u}px ${FONT}`;og.fillText(p.c,x0+54*u,y0+bh/2);
-    // main bar
-    const bx=x0+116*u;const barW=(bw-116*u)*e;
-    if(barW>4){og.save();rrect(og,bx,y0,barW,bh,14*u);og.clip();
-      const gr=og.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'rgba(10,20,36,.92)');gr.addColorStop(1,'rgba(10,20,36,.72)');og.fillStyle=gr;og.fillRect(bx,y0,bw,bh);
-      og.fillStyle=p.col;og.fillRect(bx,y0,5*u,bh);
-      og.textAlign='left';og.textBaseline='alphabetic';
-      og.fillStyle='#ffb020';og.font=`600 ${14*u}px ${FONT}`;const n=STOPS.indexOf(st);og.fillText(`จุดที่ ${String(n).padStart(2,'0')} / ${ORDER.length}   ·   ${typeName(p)}`,bx+22*u,y0+26*u);
-      og.fillStyle='#fff';og.font=`600 ${30*u}px ${FONT}`;og.fillText(p.n,bx+22*u,y0+62*u);
-      og.fillStyle='#d5deea';og.font=`300 ${19*u}px ${FONT}`;lines.forEach((l,i)=>og.fillText(l,bx+22*u,y0+(92+i*27)*u));
-      og.restore();}
-    og.restore();
-  }
-  // watermark + REC
-  og.save();og.textAlign='right';og.textBaseline='alphabetic';og.fillStyle='rgba(255,255,255,.75)';og.font=`600 ${13*u}px ${FONT}`;
-  if(rec.active){og.fillStyle='#ff3b3b';og.beginPath();og.arc(w-150*u,h-22*u,6*u,0,7);og.fill();og.fillStyle='#fff';og.fillText('REC '+fmt(rec.sec()),w-pad(u),h-17*u);}
-  og.restore();
+  if(D.mode==='nav'&&NAV){const N=NAV;const si=Math.max(0,N.step);const s=N.steps[si];const live=N.pos?coordOf(N.pos).txt:N.steps[0].co;
+    const y0=lowerThird({col:'#ff7a00',code:'🧭',head:`นำทาง · ${fmtM(N.r.m)} · เดินประมาณ ${walkMin(N.r.m)} นาที · ขั้นที่ ${si+1}/${N.steps.length}`,title:`${N.a.c} ${N.a.n}  →  ${N.b.c} ${N.b.n}`,lines:[s.text],foot:`📍 ตำแหน่งปัจจุบัน ${live}`},u,1,1);
+    if(N.phase==='over')subtitle(`เส้นทางจาก ${N.a.n} ไป ${N.b.n} ระยะทางประมาณ ${fmtM(N.r.m)}`,u,y0,1);}
+  if(rec.active){og.save();og.textAlign='right';og.fillStyle='#ff3b3b';og.beginPath();og.arc(w-120*u,h-22*u,6*u,0,7);og.fill();og.fillStyle='#fff';og.font=`600 ${13*u}px ${FONT}`;og.fillText('REC '+fmt(rec.sec()),w-24*u,h-17*u);og.restore();}
 }
-function pad(u){return 24*u}
-function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-function typeName(p){if(/^[1-9]$/.test(p.c))return 'อาคารเรียนและปฏิบัติการ';if('ABCD'.includes(p.c))return 'บ้านพักและสวัสดิการ';if('EFGHIJK⚽'.includes(p.c))return 'สนามกีฬาและจุดสำคัญหน้าวิทยาลัย';return 'ศูนย์บริการและโรงฝึกงาน';}
+const fmt=s=>{s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 
-/* ---------------- recording ---------------- */
-const rec={active:false,mr:null,chunks:[],start:0,canvas:null,ctx:null,mime:'',ext:'webm',sec(){return (performance.now()-this.start)/1000;}};
-let downloads=null;
-if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d;}).catch(()=>{});
-function pickMime(){const c=[['video/mp4;codecs=avc1.42E01E','mp4'],['video/mp4','mp4'],['video/webm;codecs=vp9','webm'],['video/webm;codecs=vp8','webm'],['video/webm','webm']];
-  for(const [m,e] of c){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return [m,e];}return ['', 'webm'];}
+/* ================= recording ================= */
+const rec={active:false,mr:null,chunks:[],start:0,canvas:null,ctx:null,mime:'',ext:'webm',sec(){return(performance.now()-this.start)/1000;}};
+let downloads=null;if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d;}).catch(()=>{});
+function pickMime(){for(const[m,e]of[['video/mp4;codecs=avc1.42E01E','mp4'],['video/mp4','mp4'],['video/webm;codecs=vp9','webm'],['video/webm;codecs=vp8','webm'],['video/webm','webm']])if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return[m,e];return['','webm'];}
 function startRec(){
   if(!window.MediaRecorder){toast('เบราว์เซอร์นี้ไม่รองรับการบันทึกวิดีโอ');return;}
   const src=renderer.domElement;rec.canvas=document.createElement('canvas');rec.canvas.width=src.width&~1;rec.canvas.height=src.height&~1;rec.ctx=rec.canvas.getContext('2d');
-  const [m,e]=pickMime();rec.mime=m;rec.ext=e;
-  const stream=rec.canvas.captureStream(30);
-  try{rec.mr=new MediaRecorder(stream,m?{mimeType:m,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6});}catch(err){toast('เริ่มบันทึกไม่ได้: '+err.message);return;}
-  rec.chunks=[];rec.mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)rec.chunks.push(ev.data);};
-  rec.mr.onstop=saveRec;rec.mr.start(500);rec.active=true;rec.start=performance.now();
-  $('bRec').classList.add('on');$('bRec').textContent='■ หยุดบันทึก';
-  if(tour.mode!=='tour'){startTour();toast('เริ่มบันทึก + เล่นทัวร์ตั้งแต่ต้น (จะหยุดเองเมื่อจบ)');}
+  const[m,e]=pickMime();rec.mime=m;rec.ext=e;const stream=rec.canvas.captureStream(30);
+  try{rec.mr=new MediaRecorder(stream,m?{mimeType:m,videoBitsPerSecond:9e6}:{videoBitsPerSecond:9e6});}catch(err){toast('เริ่มบันทึกไม่ได้: '+err.message);return;}
+  rec.chunks=[];rec.mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)rec.chunks.push(ev.data);};rec.mr.onstop=saveRec;rec.mr.start(500);rec.active=true;rec.start=performance.now();
+  $('bRec').classList.add('on');$('bRec').textContent='■ หยุดบันทึก';mmExpanded=false;
+  if(D.mode!=='tour'&&D.mode!=='nav'){startTour();toast('เริ่มบันทึก + เล่นทัวร์ตั้งแต่ต้น (หยุดเองเมื่อจบ)');}
 }
-function stopRec(){if(!rec.active)return;rec.active=false;rec.mr.stop();$('bRec').classList.remove('on');$('bRec').textContent='● บันทึกวิดีโอ';}
-async function saveRec(){
-  const blob=new Blob(rec.chunks,{type:rec.mime||'video/webm'});const name=`TLCT-Campus-Tour.${rec.ext}`;
+function stopRec(){if(!rec.active)return;rec.active=false;rec.mr.stop();$('bRec').classList.remove('on');$('bRec').textContent='● บันทึก';}
+async function saveRec(){const blob=new Blob(rec.chunks,{type:rec.mime||'video/webm'});const name=`${SITE.file||'Campus-Tour'}.${rec.ext}`;
   if(downloads){try{await downloads.save({filename:name,data:blob});toast('บันทึกไฟล์ '+name+' แล้ว');return;}catch(e){if(e&&e.code==='declined'){toast('ยกเลิกการดาวน์โหลด');return;}}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('กำลังดาวน์โหลด '+name);}
-  catch(e){toast('ดาวน์โหลดไม่สำเร็จในหน้าต่างนี้');}
-}
-function captureFrame(){if(!rec.active)return;const c=rec.ctx,W2=rec.canvas.width,H=rec.canvas.height;c.drawImage(renderer.domElement,0,0,W2,H);c.drawImage(ov,0,0,W2,H);}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){toast('ดาวน์โหลดไม่สำเร็จในหน้าต่างนี้');}}
+function captureFrame(){if(!rec.active)return;const c=rec.ctx,Wd=rec.canvas.width,H=rec.canvas.height;c.drawImage(renderer.domElement,0,0,Wd,H);c.drawImage(ov,0,0,Wd,H);}
 
-/* ---------------- UI ---------------- */
-function buildList(){
-  const d=$('drawer');let html='';let grp='';
-  ORDER.forEach((c,i)=>{const p=byCode[c];const g=typeName(p);if(g!==grp){html+=`<h4>${g}</h4>`;grp=g;}
-    html+=`<div class="stop" data-i="${i+1}"><i style="background:${p.col};color:${tmpC.set(p.col).getHSL({}).l>.7?'#1b2433':'#fff'}">${c}</i><span>${p.n}</span></div>`;});
-  d.innerHTML=html;
-  d.querySelectorAll('.stop').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(tour.mode==='tour'){goTo(i,'tour');}else goTo(i,'single');if(innerWidth<700)d.classList.remove('open');});
+/* ================= UI ================= */
+function openPanel(id){['listP','navP'].forEach(p=>$(p).classList.toggle('open',p===id&&!$(p).classList.contains('open')));}
+function buildUI(){
+  let html='',grp='';ORDER.forEach((c,i)=>{const p=byCode[c];if(p.g!==grp){html+=`<h4>${p.g||''}</h4>`;grp=p.g;}
+    html+=`<div class="stop" data-i="${i+1}"><i style="background:${p.col};color:${lum(p.col)>.7?'#1b2433':'#fff'}">${c}</i><span>${p.n}</span></div>`;});
+  $('listP').innerHTML=html;
+  $('listP').querySelectorAll('.stop').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;goTo(i,D.mode==='tour'?'tour':'single');if(innerWidth<700)$('listP').classList.remove('open');});
+  const opts=ORDER.map(c=>`<option value="${c}">${c} · ${byCode[c].n}</option>`).join('');$('nFrom').innerHTML=opts;$('nTo').innerHTML=opts;
+  $('nFrom').value=SITE.startCode;$('nTo').value=ORDER[ORDER.length-1];
 }
-function updateList(){document.querySelectorAll('.stop').forEach(el=>el.classList.toggle('cur',tour.mode!=='free'&&+el.dataset.i===tour.idx));}
-$('bPlay').onclick=()=>{if(tour.mode==='tour'){stopTour();if(rec.active)stopRec();}else startTour();};
-$('bNext').onclick=()=>goTo(Math.min(tour.idx+1,STOPS.length-1),tour.mode==='tour'?'tour':'single');
-$('bPrev').onclick=()=>goTo(Math.max(tour.idx-1,0),tour.mode==='tour'?'tour':'single');
-const SPEEDS=[1,1.5,2,0.75];$('bSpeed').onclick=()=>{tour.speed=SPEEDS[(SPEEDS.indexOf(tour.speed)+1)%SPEEDS.length];$('bSpeed').textContent=tour.speed+'×';};
+function updateList(){document.querySelectorAll('.stop').forEach(el=>el.classList.toggle('cur',(D.mode==='tour'||D.mode==='single')&&+el.dataset.i===D.idx));}
+$('bPlay').onclick=()=>{if(D.mode==='tour'){toFree();if(rec.active)stopRec();}else startTour();};
+$('bNext').onclick=()=>goTo(Math.min((D.mode==='free'||D.mode==='nav'?0:D.idx)+1,STOPS.length-1),D.mode==='tour'?'tour':'single');
+$('bPrev').onclick=()=>goTo(Math.max(D.idx-1,0),D.mode==='tour'?'tour':'single');
+const SPEEDS=[1,1.5,2,.75];$('bSpeed').onclick=()=>{D.speed=SPEEDS[(SPEEDS.indexOf(D.speed)+1)%4];$('bSpeed').textContent=D.speed+'×';};
+$('bStyle').onclick=()=>{D.style=D.style==='full'?'quick':'full';$('bStyle').textContent=D.style==='full'?'🎥 ทุกมุม':'🎥 ด่วน';D._shots=null;D.total=totalDur();toast(D.style==='full'?'ถ่ายละเอียด: มุมกว้าง → รอบ 360° → มุมใกล้ ทุกจุด':'ถ่ายแบบด่วน: มุมกว้างจุดละครั้งเดียว');};
+$('bVoice').onclick=()=>{D.voice=!D.voice;$('bVoice').textContent=D.voice?'🔊 เสียง':'🔇 เสียง';$('bVoice').classList.toggle('on',D.voice);
+  if(ROBOT){if(D.voice)speak('เปิดเสียงบรรยายแล้ว');else stopSpeech();return;}
+  if(D.voice){if(!window.speechSynthesis){toast('อุปกรณ์นี้ไม่รองรับเสียงบรรยาย');return;}loadVoices();speak('เปิดเสียงบรรยายแล้ว');if(!thVoice)toast('ไม่พบเสียงภาษาไทยในเครื่อง อาจได้ยินสำเนียงอื่น');}else stopSpeech();};
+$('bNav').onclick=()=>openPanel('navP');$('bList').onclick=()=>openPanel('listP');
+$('nGo').onclick=()=>{startNav(byCode[$('nFrom').value],byCode[$('nTo').value]);if(innerWidth<700)$('navP').classList.remove('open');};
+$('nClr').onclick=()=>{clearRoute();NAV=null;if(D.mode==='nav')toFree();$('nInfo').textContent='';$('nSteps').innerHTML='';};
 $('bRec').onclick=()=>rec.active?stopRec():startRec();
-$('bList').onclick=()=>$('drawer').classList.toggle('open');
-renderer.domElement.addEventListener('pointerdown',()=>{if(tour.mode==='single')stopTour();});
-renderer.domElement.addEventListener('wheel',()=>{if(tour.mode==='single')stopTour();},{passive:true});
+renderer.domElement.addEventListener('pointerdown',()=>{if(D.mode==='single'||(D.mode==='nav'&&NAV&&NAV.phase==='arrive'))toFree();});
+renderer.domElement.addEventListener('wheel',()=>{if(D.mode==='single')toFree();},{passive:true});
+$('mmHit').addEventListener('click',ev=>{
+  if(mmExpanded&&mmRect){const pr=renderer.getPixelRatio();const px=(ev.clientX*pr-mmRect.x)/mmRect.sc+BB[0],py=(ev.clientY*pr-mmRect.y)/mmRect.sc+BB[1];
+    let best=null;PL.forEach(p=>{const d=Math.hypot(p.pc[0]-px,p.pc[1]-py);if(d<Math.max(25,(p.w||20)*.6)&&(!best||d<best.d))best={p,d};});
+    mmExpanded=false;if(best)goTo(ORDER.indexOf(best.p.c)+1,'single');}
+  else mmExpanded=true;});
+function placeHit(){if(!mmRect)return;const pr=renderer.getPixelRatio();const r=mmExpanded?{x:0,y:0,w:ov.width,h:ov.height}:mmRect;Object.assign($('mmHit').style,{left:r.x/pr+'px',top:r.y/pr+'px',width:r.w/pr+'px',height:r.h/pr+'px'});}
 
-/* ---------------- แตะป้ายชื่อ → หุ่นพูดชื่อสถานที่ ----------------
-   เปิดในหน้าหุ่น (iframe) ใช้เสียงเดียวกับหุ่น (parent.speak) / เปิดหน้านี้เดี่ยว ๆ ใช้เสียงในเครื่อง
-   แยกแตะออกจากลากหมุน: กดแล้วปล่อยเร็ว ๆ ไม่ขยับเกิน 8px ถึงนับว่าแตะ */
-function sayName(p){
-  if(!p)return;const text=p.n;
-  try{if(window.parent!==window&&typeof window.parent.speak==='function'){window.parent.speak(text,'th');return;}}catch(e){}
-  if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';speechSynthesis.speak(u);}
-}
-const picker=new THREE.Raycaster(),pickPt=new THREE.Vector2();let downAt=null;
-function pickLabel(ev){
-  const r=renderer.domElement.getBoundingClientRect();
-  pickPt.set((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height)*2+1);
-  picker.setFromCamera(pickPt,camera);
-  const hit=picker.intersectObjects(PL.map(p=>p.label).filter(s=>s&&s.visible),false)[0];
-  return hit?PL.find(p=>p.label===hit.object):null;
-}
-renderer.domElement.addEventListener('pointerdown',ev=>{downAt={x:ev.clientX,y:ev.clientY,t:performance.now()};});
-renderer.domElement.addEventListener('pointerup',ev=>{
-  const d=downAt;downAt=null;
-  if(!d||Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>8||performance.now()-d.t>600)return;
-  const p=pickLabel(ev);if(!p)return;
-  sayName(p);
-  const sp=p.label,b=sp.userData.base;sp.scale.set(b.x*1.4,b.y*1.4,1);setTimeout(highlight,350);   // ป้ายเด้งให้รู้ว่าแตะโดน
-});
-
-/* ---------------- loop ---------------- */
-let dirty=true,lastDraw=0;   // dirty = ต้องวาดใหม่ (โหมดเบาจะข้ามเฟรมที่ไม่มีอะไรเปลี่ยน)
-function resize(){dirty=true;const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?58:42;camera.updateProjectionMatrix();
-  const pr=renderer.getPixelRatio();ov.width=Math.round(w*pr);ov.height=Math.round(h*pr);}
+/* ================= loop ================= */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?60:44;camera.updateProjectionMatrix();AF=w<h?clamp(1.05/(w/h),1.2,1.75):1;const pr=renderer.getPixelRatio();ov.width=Math.round(w*pr);ov.height=Math.round(h*pr);}
 addEventListener('resize',resize);
-let last=performance.now();const clock={t:0};
+let last=performance.now(),clk=0,lastDraw=0;
 function frame(now){
-  const dt=Math.min(.25,(now-last)/1000);last=now;clock.t+=dt;
-  tickTour(dt);
-  let moved=false;
-  if(tour.mode==='free'){moved=controls.update();camTgt.copy(controls.target);}
-  if(LITE&&tour.mode==='free'&&!moved&&!dirty&&!rec.active&&now-lastDraw<1000){requestAnimationFrame(frame);return;}
-  dirty=false;lastDraw=now;
-  const flag=!LITE&&byCode['I'].obj.userData.flag;if(flag){const pa=flag.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(x*3-clock.t*5)*.12*x);}pa.needsUpdate=true;}
-  renderer.render(scene,camera);drawOverlay();captureFrame();
-  if(tour.mode==='tour'){$('progFill').style.width=(100*tour.elapsed/totalDur()).toFixed(2)+'%';}else $('progFill').style.width='0';
+  const dt=Math.min(.25,(now-last)/1000);last=now;clk+=dt;
+  tickDirector(dt);let moved=false;if(D.mode==='free'){moved=controls.update();camTgt.copy(controls.target);}
+  if(LITE&&D.mode==='free'&&!moved&&now-lastDraw<100){requestAnimationFrame(frame);return;}
+  lastDraw=now;
+  const fp=!LITE&&PL.find(p=>p.obj&&p.obj.userData.flag);if(fp){const pa=fp.obj.userData.flag.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(x*3-clk*5)*.12*x);}pa.needsUpdate=true;}
+  traffic.forEach(c=>{const u=c.userData;u.x+=u.dir*u.v*dt;if(u.x>130)u.x=-130;if(u.x<-130)u.x=130;c.position.set(u.x,0,u.z);});
+  if(RT){RT.tex.offset.x-=dt*1.2;RT.pins.forEach((p,i)=>{p.children[1].position.y=1.6+Math.sin(clk*3+i)*.15;p.userData.ring.scale.setScalar(1+.25*Math.sin(clk*4));});}
+  renderer.render(scene,camera);envCheck();drawOverlay();placeHit();captureFrame();
+  $('progFill').style.width=D.mode==='tour'?(100*D.elapsed/D.total).toFixed(2)+'%':'0';
   requestAnimationFrame(frame);
 }
-/* รวมชิ้นที่อยู่นิ่ง + ใช้วัสดุเดียวกันเป็นก้อนเดียว — ฉากมี ~380 ชิ้น = ~520 draw call ต่อเฟรม หนักมากบน CPU ของ Pi
-   หน้าตาเหมือนเดิมทุกอย่าง (ข้ามธงที่โบก, ต้นไม้ InstancedMesh, ป้ายชื่อ Sprite) */
-function mergeStatic(){
-  scene.updateMatrixWorld(true);
-  const flag=byCode['I']&&byCode['I'].obj.userData.flag;const groups=new Map();
-  scene.traverse(o=>{
-    if(!o.isMesh||o.isInstancedMesh||o===flag||Array.isArray(o.material)||o.material.vertexColors)return;
-    const g=o.geometry;if(!g.attributes.position||!g.attributes.normal||g.morphAttributes.position)return;
-    const k=[o.material.uuid,o.castShadow,o.receiveShadow,o.renderOrder,!!g.attributes.uv].join('|');
-    if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);
-  });
-  groups.forEach(list=>{
-    if(list.length<2)return;
-    const parts=list.map(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone());g.applyMatrix4(o.matrixWorld);
-      if(o.matrixWorld.determinant()<0){for(const a of ['position','normal','uv']){const at=g.attributes[a];if(!at)continue;const s=at.itemSize,arr=at.array;
-        for(let i=0;i<at.count;i+=3)for(let c=0;c<s;c++){const t=arr[(i+1)*s+c];arr[(i+1)*s+c]=arr[(i+2)*s+c];arr[(i+2)*s+c]=t;}}}
-      return g;});
-    const n=parts.reduce((t,g)=>t+g.attributes.position.count,0),hasUv=!!parts[0].attributes.uv;
-    const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=hasUv?new Float32Array(n*2):null;let off=0;
-    parts.forEach(g=>{const c=g.attributes.position.count;pos.set(g.attributes.position.array.subarray(0,c*3),off*3);nor.set(g.attributes.normal.array.subarray(0,c*3),off*3);
-      if(uv)uv.set(g.attributes.uv.array.subarray(0,c*2),off*2);off+=c;g.dispose();});
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));
-    if(uv)geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.computeBoundingSphere();
-    const m=new THREE.Mesh(geo,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;m.renderOrder=list[0].renderOrder;
-    list.forEach(o=>{o.parent&&o.parent.remove(o);o.geometry.dispose();});scene.add(m);
-  });
-}
+let envChecked=0;function envCheck(){if(envChecked>3||!scene.environment)return;envChecked++;if(envChecked<3)return;
+  const gl=renderer.getContext();const px=new Uint8Array(4*9);let dark=0;const W2=gl.drawingBufferWidth,H2=gl.drawingBufferHeight;
+  [[.3,.6],[.5,.7],[.7,.6]].forEach(([x,y],i)=>{gl.readPixels(Math.floor(W2*x),Math.floor(H2*(1-y)),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]+px[1]+px[2]<24)dark++;});
+  if(dark>=2){scene.environment=null;Object.values(MC).concat([GLASS,GLASS_D,WATER]).forEach(m=>m.needsUpdate=true);console.warn('environment disabled (black frame)');}}
 function init(){
-  buildAll();buildList();mergeStatic();resize();
-  const p0=poseFor(STOPS[0],0);camera.position.copy(p0.pos);controls.target.copy(p0.tgt);camTgt.copy(p0.tgt);controls.update();
-  renderer.shadowMap.needsUpdate=true;
-  window.__tour={renderer,scene,LITE};   // ไว้วัดประสิทธิภาพ (renderer.info)
+  buildAll();PL.forEach(p=>p._nar=narration(p));buildUI();resize();D.total=totalDur();
+  const p0=shotsFor(STOPS[0])[0].f(0);camera.position.copy(p0.pos);controls.target.copy(p0.tgt);camTgt.copy(p0.tgt);controls.update();
   $('loading').remove();requestAnimationFrame(frame);
-  setTimeout(()=>toast('กด “▶ เริ่มเล่นวิดีโอทัวร์” เพื่อชมแบบอัตโนมัติ หรือแตะ “☰ สถานที่” เพื่อเลือกจุด',4200),600);
+  if(ROBOT){$('bVoice').textContent='🔊 เสียง';$('bVoice').classList.add('on');}   // ในจอหุ่นเปิดเสียงบรรยายไว้แล้ว
+  setTimeout(()=>toast('▶ เล่นทัวร์ · 🧭 นำทางจากจุดหนึ่งไปอีกจุด · 🔊 เปิดเสียงบรรยาย · ● บันทึกเป็นวิดีโอ',4500),600);
+  window.__tour={D,goTo,startNav,byCode,route,stepsFor,setExp:v=>{mmExpanded=v;}};
 }
-const fontReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load(`600 40px Kanit`),document.fonts.load(`700 40px Kanit`),document.fonts.load(`300 20px Kanit`)]):Promise.resolve();
-Promise.race([fontReady,new Promise(r=>setTimeout(r,2500))]).then(init,init);
+const fr=document.fonts&&document.fonts.load?Promise.all(['600 40px Kanit','700 40px Kanit','300 20px Kanit','500 20px Kanit'].map(f=>document.fonts.load(f))):Promise.resolve();
+Promise.race([fr,new Promise(r=>setTimeout(r,2500))]).then(init,init);
 })();
 </script>
 </body>

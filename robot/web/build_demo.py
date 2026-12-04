@@ -10,6 +10,11 @@ from pathlib import Path
 
 from places import menu_tree
 import portrait_systems
+import directors
+import staff
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # robot/ — ให้ import database ได้ เหมือน server.py
+from database import load_college_data   # noqa: E402
 
 WEB_DIR = Path(__file__).resolve().parent
 STATIC = WEB_DIR / "static"
@@ -29,7 +34,8 @@ def build(out: Path) -> None:
     (out / "static").mkdir(parents=True, exist_ok=True)
     for f in ("logo.jpg", "map.jpg", "campus_tour.html"):
         shutil.copy2(STATIC / f, out / "static" / f)
-    shutil.copytree(STATIC / "places", out / "static" / "places", dirs_exist_ok=True)
+    for d in ("places", "programs", "directors", "staff"):   # รูปที่เที่ยว / ป้ายสาขา / ผู้บริหาร / บุคลากร
+        shutil.copytree(STATIC / d, out / "static" / d, dirs_exist_ok=True)
     shutil.copytree(STATIC / "vendor", out / "static" / "vendor", dirs_exist_ok=True)   # qrcode.js (QR ของลิงก์ในคำตอบ)
     (out / "static" / "guides").mkdir(exist_ok=True)
     shutil.copy2(STATIC / "guides" / "user-guide.jpg", out / "static" / "guides" / "user-guide.jpg")   # ปุ่มคู่มือของจอแนวตั้ง
@@ -62,7 +68,11 @@ def build(out: Path) -> None:
     (out / "demo.js").write_text(demo_js, encoding="utf-8")
 
     data = json.loads(SARABURI_DATA.read_text(encoding="utf-8"))
-    menu = _relative(json.dumps(menu_tree(data), ensure_ascii=False))
+    people = staff.load(load_college_data())
+    # เหมือน /menu ใน server.py — รวมเมนูผู้บริหารและบุคลากร
+    menu = _relative(json.dumps(dict(**menu_tree(data), directors=directors.menu_list(),
+                                     director_groups=directors.menu_groups(),
+                                     staff_groups=staff.groups(people)), ensure_ascii=False))
     (out / "menu.json").write_text(menu, encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")   # ให้ Pages เสิร์ฟไฟล์ตรง ๆ ไม่ผ่าน Jekyll
 

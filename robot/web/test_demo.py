@@ -33,7 +33,8 @@ def test_demo_shim_loads_before_screen_js(tmp_path):
 def test_demo_menu_photos_exist(tmp_path):
     build(tmp_path)
     menu = json.loads((tmp_path / "menu.json").read_text(encoding="utf-8"))
-    photos = [it["photo"] for sec in menu.values() for c in sec["categories"] for it in c["items"] if it["photo"]]
+    photos = [it["photo"] for sec in menu.values() if isinstance(sec, dict) and "categories" in sec   # ข้ามรายชื่อผู้บริหาร/บุคลากร
+              for c in sec["categories"] for it in c["items"] if it["photo"]]
     assert photos
     for p in photos:
         assert p.startswith("static/places/") and (tmp_path / p).is_file(), p

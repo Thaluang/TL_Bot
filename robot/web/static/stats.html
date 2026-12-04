@@ -197,18 +197,92 @@
   @media (max-width:760px){body{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
     .brand{margin:0 12px 0 0}.who{margin:0 0 0 auto;border:0;padding:0}main{padding:20px 14px}}
 </style>
+<style>
+/* ===== ปรับปรุงหน้าสถิติ (เก็บโลกเดิม: แถบม่วงเข้ม การ์ดขาว ม่วง/ทอง) ===== */
+svg.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em}
+h2 svg.ic{margin-right:6px;color:var(--violet)}
+.mini svg.ic,.btn svg.ic{margin-right:5px}
+::selection{background:#ddd0fe;color:var(--ink)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* แท็บ: สีม่วงทึบ ไม่มีไล่สี/แสงเรืองรอบ ไอคอนจางตอนไม่ได้เลือก */
+.tab,.guide{gap:12px}
+.tab svg.ic{opacity:.7}
+.tab.on{background:var(--violet);box-shadow:none}
+.tab.on svg.ic{opacity:1}
+.guide{border-style:solid;border-color:#ffffff26}
+.btn{background:#6d28d9;box-shadow:none}
+.btn:hover{background:#5b21b6}
+.btn.g:hover{background:#f6f2ff}
+
+/* หัวหน้า: เวลาอัปเดตอยู่แนวเดียวกับหัวข้อ */
+.title{align-items:center}
+.updated{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+/* ตัวเลขหลัก: ใหญ่ขึ้น การ์ดเตี้ยลง */
+.kpi{padding:18px 22px}
+.kpi .value{font-size:2.6rem;line-height:1.1;margin:4px 0 2px}
+.kpi .label{font-size:.88rem;font-weight:500;color:#5d5679}
+
+/* คอมจอใหญ่: คำถามที่ถามบ่อยอยู่ขวาสูงเต็ม ซ้ายเป็นคะแนน + ดาวน้อย ไม่มีช่องโหว่ */
+@media (min-width:1100px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+  #view-stats .grid>:nth-child(2){grid-column:2;grid-row:1/span 2}
+  #view-stats .grid>:nth-child(3){grid-column:1;grid-row:2}
+}
+.rows .bar{height:5px}
+
+/* กลุ่มแท็บ: คอม = เรียงลงตามเดิม, มือถือ = แถวเลื่อน */
+.tabs{display:contents}
+
+/* ---------- มือถือ ---------- */
+@media (max-width:760px){
+  body{font-size:15px}
+  aside{min-width:0;position:sticky;top:0;z-index:20;padding:10px 0 0;gap:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+  .brand{margin:0 14px 8px}
+  .brand img{width:34px;height:34px;border-radius:10px}
+  .brand b{font-size:1rem}
+  /* แท็บเป็นแถวเดียวเลื่อนซ้าย-ขวา (เดิมพับหลายบรรทัด กินครึ่งจอแรก) */
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs .tab,.tabs .guide{display:flex;flex:none;padding:8px 14px;font-size:.88rem;border-radius:999px;margin:0;background:#ffffff10}
+  .tabs .tab.on{background:var(--violet)}
+  .who{display:none}
+  main{padding:16px 14px 40px}
+  h1{font-size:1.35rem}
+  .title{margin-bottom:12px}
+  .title p{font-size:.82rem}
+  /* ตัวเลขหลัก 3 ช่องเรียงแถวเดียว */
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpi{padding:12px 12px;border-radius:16px}
+  .kpi .label{font-size:.74rem;line-height:1.3}
+  .kpi .value{font-size:1.7rem}
+  .kpi .value .unit{font-size:.8rem;margin-left:2px}
+  .kpi .sub,.kpi .stars{font-size:.72rem;letter-spacing:0}
+  .card{padding:16px;border-radius:16px}
+  .grid{gap:10px}
+  .card-head .btn.sm{padding:6px 10px}
+  .rows li{padding:9px 0}
+}
+
+/* ความคมชัดตัวหนังสือ (ผ่านเกณฑ์ 4.5:1): สีรองเข้มขึ้น, ตัวอักษรดาวใช้ทองเข้ม แถบยังเป็นทองเดิม */
+:root{--muted:#625b80}
+.dist .s,.kpi .stars{color:#9a6700}
+
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ic-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></symbol><symbol id="ic-news" viewBox="0 0 24 24"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/></symbol><symbol id="ic-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="ic-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L6 21"/></symbol><symbol id="ic-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="ic-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="ic-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-2v15c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v15"/></symbol><symbol id="ic-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="ic-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="ic-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol><symbol id="ic-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="ic-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.5C3.8 8.3 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="ic-cam" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol></svg>
 <aside>
   <div class="brand"><img src="/static/logo.jpg" alt="ตราวิทยาลัย"><div><b>น้องทานตะวัน-Bot</b><small>ห้องธุรการ</small></div></div>
-  <button class="tab on" id="statsTab" data-view="stats">📊 สถิติการใช้งาน</button>
-  <button class="tab" id="newsTab" data-view="news">📰 ข่าวประชาสัมพันธ์</button>
-  <button class="tab" id="guidanceTab" data-view="guidance">📅 ปฏิทินแนะแนว</button>
-  <button class="tab" id="galleryTab" data-view="gallery">🖼️ คลังภาพกิจกรรม</button>
-  <button class="tab" id="surveyTab" data-view="survey">📝 ผลแบบประเมิน</button>
-  <button class="tab" id="evalTab" data-view="eval">🎯 ผลวัดคุณภาพการตอบ</button>
-  <button class="tab" id="historyTab" data-view="history">🗂️ ประวัติคำถาม</button>
-  <button class="guide" id="adminGuideBtn" type="button">📖 คู่มือผู้ดูแลระบบ</button>
+  <div class="tabs"><button class="tab on" id="statsTab" data-view="stats"><svg class=ic aria-hidden=true><use href=#ic-chart></use></svg>สถิติการใช้งาน</button>
+  <button class="tab" id="newsTab" data-view="news"><svg class=ic aria-hidden=true><use href=#ic-news></use></svg>ข่าวประชาสัมพันธ์</button>
+  <button class="tab" id="guidanceTab" data-view="guidance"><svg class=ic aria-hidden=true><use href=#ic-cal></use></svg>ปฏิทินแนะแนว</button>
+  <button class="tab" id="galleryTab" data-view="gallery"><svg class=ic aria-hidden=true><use href=#ic-img></use></svg>คลังภาพกิจกรรม</button>
+  <button class="tab" id="surveyTab" data-view="survey"><svg class=ic aria-hidden=true><use href=#ic-clip></use></svg>ผลแบบประเมิน</button>
+  <button class="tab" id="evalTab" data-view="eval"><svg class=ic aria-hidden=true><use href=#ic-target></use></svg>ผลวัดคุณภาพการตอบ</button>
+  <button class="tab" id="historyTab" data-view="history"><svg class=ic aria-hidden=true><use href=#ic-archive></use></svg>ประวัติคำถาม</button>
+  <button class="guide" id="adminGuideBtn" type="button"><svg class=ic aria-hidden=true><use href=#ic-book></use></svg>คู่มือผู้ดูแลระบบ</button></div>
   <div class="who" id="who"></div>
 </aside>
 
@@ -221,7 +295,7 @@
 <main>
   <!-- ใส่รหัสครั้งเดียว ใช้ได้ทุกแท็บที่แก้ข้อมูล (ข่าว / ปฏิทินแนะแนว / คลังภาพ) -->
   <div class="card login" id="loginBox" hidden>
-    <h2>🔒 ใส่รหัสก่อนแก้ข้อมูล</h2>
+    <h2><svg class=ic aria-hidden=true><use href=#ic-lock></use></svg>ใส่รหัสก่อนแก้ข้อมูล</h2>
     <p class="hint" id="loginHint">รหัสเดียวกับที่ตั้งไว้ในเครื่องหุ่น (ใส่ครั้งเดียว เบราว์เซอร์นี้จะจำไว้)</p>
     <form id="loginForm"><input class="inp" type="password" id="pw" autocomplete="current-password" placeholder="รหัสหน้าครู"><button class="btn" type="submit">เข้าสู่ระบบ</button></form>
     <div class="msg bad" id="loginMsg"></div>
@@ -239,13 +313,13 @@
       <div class="card"><h2>คะแนนที่ได้</h2><p class="hint">คนให้ดาวกี่คนในแต่ละระดับ</p><div class="dist" id="dist"></div></div>
       <div class="card"><h2>คำถามที่ถามบ่อย</h2><p class="hint">10 อันดับแรก (นับเฉพาะข้อความที่ตรงกันทุกตัว)</p><ol class="rows" id="top"></ol></div>
       <div class="card"><div class="card-head"><h2>คำตอบที่ได้ 1–2 ดาว</h2>
-        <a class="btn g sm" href="/low_ratings.doc" download title="คำถามที่ได้ 1–2 ดาวทั้งหมด พร้อมคำตอบที่ครูเพิ่มแล้ว">⬇️ ดาวน์โหลดไฟล์ Word</a></div>
-        <p class="hint">กด ✏️ เพิ่มคำตอบที่ถูก แล้วหุ่นจะใช้คำตอบนั้นตอบข้อนี้ทันที (ต้องเข้าสู่ระบบ) <span id="lowAnswered"></span></p>
+        <a class="btn g sm" href="/low_ratings.doc" download title="คำถามที่ได้ 1–2 ดาวทั้งหมด พร้อมคำตอบที่ครูเพิ่มแล้ว"><svg class=ic aria-hidden=true><use href=#ic-down></use></svg>ดาวน์โหลดไฟล์ Word</a></div>
+        <p class="hint">กด <svg class=ic aria-hidden=true><use href=#ic-pen></use></svg>เพิ่มคำตอบที่ถูก แล้วหุ่นจะใช้คำตอบนั้นตอบข้อนี้ทันที (ต้องเข้าสู่ระบบ) <span id="lowAnswered"></span></p>
         <ul class="rows" id="low"></ul></div>
     </section>
     <!-- คำตอบที่ครูเพิ่ม: หุ่นใช้ตอบก่อนข้อมูลอื่น (เซิร์ฟเวอร์ส่งต่อท้ายข้อมูลให้ AI) -->
     <section class="card ta-card" id="taCard">
-      <h2>📚 คำตอบที่ครูเพิ่ม</h2>
+      <h2><svg class=ic aria-hidden=true><use href=#ic-book></use></svg>คำตอบที่ครูเพิ่ม</h2>
       <p class="hint">หุ่นใช้คำตอบเหล่านี้เป็นหลักเมื่อมีคนถามคำถามเดียวกันหรือคล้ายกัน แก้หรือลบได้ตลอด</p>
       <div class="msg" id="taMsg"></div>
       <div id="taBody"><ul class="rows" id="taList"></ul></div>
@@ -256,12 +330,12 @@
   <section class="view" id="view-news">
     <div class="title"><div><h1>ข่าวประชาสัมพันธ์</h1><p>ข่าวที่ลงจะขึ้นจอหน้าวิทยาลัยภายใน 1 นาที และหุ่นจะตอบคำถามเรื่องนี้ได้ด้วย</p></div>
       <div class="counts" id="counts"></div></div>
-    <div class="warn" id="storageWarn">⚠️ ตอนนี้หุ่นยังไม่เจอแฟลชไดรฟ์ — ข่าวและรูปที่ลงจะหายเมื่อปิด/รีบูตเครื่อง เสียบแฟลชไดรฟ์ที่ Pi แล้วรีบูตก่อนลงข่าวจริง</div>
+    <div class="warn" id="storageWarn"><svg class=ic aria-hidden=true><use href=#ic-warn></use></svg>ตอนนี้หุ่นยังไม่เจอแฟลชไดรฟ์ — ข่าวและรูปที่ลงจะหายเมื่อปิด/รีบูตเครื่อง เสียบแฟลชไดรฟ์ที่ Pi แล้วรีบูตก่อนลงข่าวจริง</div>
     <div class="err" id="newsErr"></div>
 
     <div class="news-grid" id="newsArea" hidden>
       <form class="card" id="newsForm" autocomplete="off">
-        <h2 id="formTitle">✏️ เพิ่มข่าวใหม่</h2>
+        <h2 id="formTitle"><svg class=ic aria-hidden=true><use href=#ic-pen></use></svg>เพิ่มข่าวใหม่</h2>
         <div class="f"><span class="lbl">หมวด</span><div class="segs">
           <input type="radio" name="category" id="c-admission" value="admission" checked><label for="c-admission" class="k-admission">รับสมัคร</label>
           <input type="radio" name="category" id="c-event" value="event"><label for="c-event" class="k-event">กิจกรรม</label>
@@ -278,7 +352,7 @@
         <div class="f"><label for="f-detail">รายละเอียด <small>— หุ่นใช้ตอบคำถาม และอ่านให้ฟังเมื่อมีคนแตะการ์ด</small></label><textarea class="inp" id="f-detail" name="detail" maxlength="1000"></textarea></div>
         <div class="f"><label for="f-link">ลิงก์ <small>(ไม่ใส่ก็ได้ — ใส่แล้วข่าวเด่นจะมี QR ให้สแกน)</small></label><input class="inp" id="f-link" name="link" type="url" placeholder="https://"></div>
         <div class="f"><span class="lbl">รูป <small>(ไม่ใส่ก็ได้ — ระบบย่อรูปให้เอง)</small></span>
-          <div class="drop" id="drop"><div class="ph" id="ph">📷</div><div><span id="imgName">ลากรูปมาวาง หรือแตะเพื่อเลือกไฟล์</span><small id="imgInfo">JPG / PNG</small>
+          <div class="drop" id="drop"><div class="ph" id="ph"><svg class=ic aria-hidden=true><use href=#ic-cam></use></svg></div><div><span id="imgName">ลากรูปมาวาง หรือแตะเพื่อเลือกไฟล์</span><small id="imgInfo">JPG / PNG</small>
             <button type="button" class="linkish" id="removeImg" hidden>เอารูปออก</button></div></div>
           <input type="file" id="f-image" accept="image/jpeg,image/png,image/webp" hidden></div>
         <div class="two">
@@ -292,18 +366,18 @@
 
       <div class="side-col">
         <div class="preview" id="preview"><span class="lbl">ตัวอย่างบนจอจริง</span><iframe id="previewFrame" title="ตัวอย่างจอหน้าวิทยาลัย" tabindex="-1"></iframe></div>
-        <div class="card"><h2>📋 ข่าวทั้งหมด</h2><p class="hint">ข่าวบนสุด = ข่าวเด่น (รูปใหญ่) · กด ↑ ↓ เพื่อเรียง</p><div id="newsList"></div></div>
+        <div class="card"><h2><svg class=ic aria-hidden=true><use href=#ic-list></use></svg>ข่าวทั้งหมด</h2><p class="hint">ข่าวบนสุด = ข่าวเด่น (รูปใหญ่) · กด ↑ ↓ เพื่อเรียง</p><div id="newsList"></div></div>
       </div>
     </div>
   </section>
 
   <!-- ===== ปฏิทินแนะแนว ===== -->
   <section class="view" id="view-guidance">
-    <div class="title"><div><h1>ปฏิทินแนะแนวการศึกษา</h1><p>วันที่ลงไว้จะขึ้นในปฏิทินบนจอหุ่น (ปุ่ม 📅 ปฏิทินแนะแนว) และหุ่นตอบได้ว่าแนะแนววันไหน</p></div></div>
+    <div class="title"><div><h1>ปฏิทินแนะแนวการศึกษา</h1><p>วันที่ลงไว้จะขึ้นในปฏิทินบนจอหุ่น (ปุ่ม <svg class=ic aria-hidden=true><use href=#ic-cal></use></svg>ปฏิทินแนะแนว) และหุ่นตอบได้ว่าแนะแนววันไหน</p></div></div>
     <div class="err" id="gErr"></div>
     <div class="news-grid admin-area" id="gArea" hidden>
       <form class="card" id="gForm" autocomplete="off">
-        <h2 id="gFormTitle">📅 เพิ่มวันแนะแนว</h2>
+        <h2 id="gFormTitle"><svg class=ic aria-hidden=true><use href=#ic-cal></use></svg>เพิ่มวันแนะแนว</h2>
         <div class="two">
           <div class="f"><label for="g-date">วันที่แนะแนว</label><input class="inp" type="date" id="g-date" required></div>
           <div class="f"><label for="g-end">ถึงวันที่ <small>(หลายวัน — ไม่ใส่ก็ได้)</small></label><input class="inp" type="date" id="g-end"></div>
@@ -317,33 +391,33 @@
         <div class="btns"><button class="btn" type="submit" id="gSave">บันทึก</button><button class="btn g" type="button" id="gCancel" hidden>ยกเลิกการแก้</button></div>
         <div class="msg" id="gMsg"></div>
       </form>
-      <div class="card"><h2>📋 กำหนดการทั้งหมด</h2><p class="hint">เรียงตามวันที่ · ที่ผ่านไปแล้วจอหุ่นยังโชว์ในปฏิทินเป็นสีจาง</p><div id="gList"></div></div>
+      <div class="card"><h2><svg class=ic aria-hidden=true><use href=#ic-list></use></svg>กำหนดการทั้งหมด</h2><p class="hint">เรียงตามวันที่ · ที่ผ่านไปแล้วจอหุ่นยังโชว์ในปฏิทินเป็นสีจาง</p><div id="gList"></div></div>
     </div>
   </section>
 
   <!-- ===== คลังภาพกิจกรรม ===== -->
   <section class="view" id="view-gallery">
-    <div class="title"><div><h1>คลังภาพกิจกรรมน้องทานตะวัน-Bot</h1><p>รูปที่เพิ่มจะขึ้นบนจอหุ่น (ปุ่ม 🖼️ คลังภาพกิจกรรม) จัดกลุ่มตามชื่อกิจกรรม</p></div><div class="counts" id="phCount"></div></div>
+    <div class="title"><div><h1>คลังภาพกิจกรรมน้องทานตะวัน-Bot</h1><p>รูปที่เพิ่มจะขึ้นบนจอหุ่น (ปุ่ม <svg class=ic aria-hidden=true><use href=#ic-img></use></svg>คลังภาพกิจกรรม) จัดกลุ่มตามชื่อกิจกรรม</p></div><div class="counts" id="phCount"></div></div>
     <div class="err" id="phErr"></div>
     <div class="news-grid admin-area" id="phArea" hidden>
       <form class="card" id="phForm" autocomplete="off">
-        <h2>🖼️ เพิ่มรูปกิจกรรม</h2>
+        <h2><svg class=ic aria-hidden=true><use href=#ic-img></use></svg>เพิ่มรูปกิจกรรม</h2>
         <div class="f"><label for="ph-title">ชื่อกิจกรรม <small>(ชื่อเดียวกัน = อัลบั้มเดียวกัน)</small></label><input class="inp" id="ph-title" maxlength="100" required list="phAlbums" placeholder="เช่น น้องทานตะวัน-Bot ต้อนรับผู้ปกครอง"><datalist id="phAlbums"></datalist></div>
         <div class="f"><label for="ph-date">วันที่จัดกิจกรรม <small>(ไม่ใส่ก็ได้)</small></label><input class="inp" type="date" id="ph-date"></div>
         <div class="f"><span class="lbl">รูป <small>(เลือกได้หลายรูปพร้อมกัน — ระบบย่อรูปให้เอง)</small></span>
-          <div class="drop" id="phDrop"><div class="ph">📷</div><div><span id="phNames">ลากรูปมาวาง หรือแตะเพื่อเลือกไฟล์</span><small>JPG / PNG</small></div></div>
+          <div class="drop" id="phDrop"><div class="ph"><svg class=ic aria-hidden=true><use href=#ic-cam></use></svg></div><div><span id="phNames">ลากรูปมาวาง หรือแตะเพื่อเลือกไฟล์</span><small>JPG / PNG</small></div></div>
           <input type="file" id="ph-files" accept="image/jpeg,image/png,image/webp" multiple hidden></div>
         <div class="btns"><button class="btn" type="submit" id="phSave">อัปโหลดรูป</button></div>
         <div class="msg" id="phMsg"></div>
       </form>
-      <div class="card"><h2>📋 รูปทั้งหมด</h2><p class="hint">รูปใหม่ขึ้นก่อน · กด 🗑️ เพื่อลบ</p><div class="thumbs" id="phList"></div></div>
+      <div class="card"><h2><svg class=ic aria-hidden=true><use href=#ic-list></use></svg>รูปทั้งหมด</h2><p class="hint">รูปใหม่ขึ้นก่อน · กด <svg class=ic aria-hidden=true><use href=#ic-trash></use></svg>เพื่อลบ</p><div class="thumbs" id="phList"></div></div>
     </div>
   </section>
 
   <!-- ===== ผลแบบประเมิน ===== -->
   <section class="view" id="view-survey">
-    <div class="title"><div><h1>ผลแบบประเมินความพึงพอใจ</h1><p>คนตอบบนจอหุ่น (ปุ่ม 📝 แบบประเมิน) · มาตราส่วน 5 ระดับ</p></div>
-      <a class="btn g" href="/survey.csv" download>⬇️ ดาวน์โหลด Excel (CSV)</a></div>
+    <div class="title"><div><h1>ผลแบบประเมินความพึงพอใจ</h1><p>คนตอบบนจอหุ่น (ปุ่ม <svg class=ic aria-hidden=true><use href=#ic-clip></use></svg>แบบประเมิน) · มาตราส่วน 5 ระดับ</p></div>
+      <a class="btn g" href="/survey.csv" download><svg class=ic aria-hidden=true><use href=#ic-down></use></svg>ดาวน์โหลด Excel (CSV)</a></div>
     <div class="err" id="svErr">โหลดผลแบบประเมินไม่ได้ — เซิร์ฟเวอร์หุ่นเปิดอยู่ไหม?</div>
     <section class="kpis">
       <div class="card kpi"><div class="label">จำนวนผู้ตอบ</div><div class="value" id="svTotal">–</div><div class="sub" id="svToday">&nbsp;</div></div>
@@ -382,7 +456,7 @@
   <!-- ===== ประวัติคำถามทั้งหมด (มีคำตอบของคนอื่น → ต้องใส่รหัส) ===== -->
   <section class="view" id="view-history">
     <div class="title"><div><h1>ประวัติคำถามทั้งหมด</h1><p>ทุกคำถามที่เคยถามหุ่น พร้อมคำตอบ · ใหม่สุดอยู่บน (เริ่มเก็บคำถามตั้งแต่ 6 พ.ย. 2569 · คำตอบเริ่มเก็บตั้งแต่ 3 ธ.ค. 2569)</p></div>
-      <a class="btn g" href="/questions.csv" download>⬇️ ดาวน์โหลด Excel (CSV)</a></div>
+      <a class="btn g" href="/questions.csv" download><svg class=ic aria-hidden=true><use href=#ic-down></use></svg>ดาวน์โหลด Excel (CSV)</a></div>
     <div class="err" id="qhErr">โหลดประวัติคำถามไม่ได้ — เซิร์ฟเวอร์หุ่นเปิดอยู่ไหม?</div>
     <div class="card" id="historyArea">
       <form class="qh-bar" id="qhForm"><input class="inp" id="qhSearch" placeholder="ค้นหาในคำถามหรือคำตอบ เช่น สมัครเรียน"><button class="btn" type="submit">ค้นหา</button><span class="hint" id="qhCount"></span></form>
@@ -447,8 +521,8 @@ function render(d) {
     $("low").innerHTML = d.low.length ? d.low.map((x) =>
       `<li data-q="${esc(x.question)}"><span class="q">${esc(x.question)}</span><span class="low">${starText(x.stars)}</span>` +
       `<small>${esc(x.ts)}${x.count > 1 ? ` · ได้ดาวน้อย ${nf.format(x.count)} ครั้ง` : ""}</small>` +
-      `<div class="ta-acts"><button type="button" class="mini" data-act="answer">✏️ เพิ่มคำตอบ</button></div></li>`).join("")
-      : '<li class="empty">ยังไม่มีคำตอบที่ได้ดาวน้อย 🎉</li>';
+      `<div class="ta-acts"><button type="button" class="mini" data-act="answer"><svg class=ic aria-hidden=true><use href=#ic-pen></use></svg>เพิ่มคำตอบ</button></div></li>`).join("")
+      : '<li class="empty">ยังไม่มีคำตอบที่ได้ดาวน้อย</li>';
   }
   $("updated").textContent = "อัปเดต " + new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
@@ -482,7 +556,7 @@ function loadEval() {
       `<span class="bar"><i style="width:${(c.correct / Math.max(1, c.total)) * 100}%"></i></span></li>`).join("");
     $("evFails").innerHTML = (d.failures || []).length ? d.failures.map((f) =>
       `<li><span class="q">${esc(f.question)}</span><span class="ev-tag">${esc(EV_NAME[f.verdict] || f.verdict)}</span>` +
-      `<small>${esc(f.reason)}</small></li>`).join("") : '<li class="empty">ผ่านทุกข้อ 🎉</li>';
+      `<small>${esc(f.reason)}</small></li>`).join("") : '<li class="empty">ผ่านทุกข้อ</li>';
   }).catch(() => {});
 }
 LOADERS.eval = loadEval;   // โหลดตอนเปิดแท็บ
@@ -500,7 +574,7 @@ function loadAnswers() {
   return fetch("/admin/answers").then(jsonOf).then(({ r, d }) => {
     if (r.status === 401 || r.status === 403) {
       $("taBody").hidden = false;
-      $("taList").innerHTML = '<li class="empty">🔒 เข้าสู่ระบบก่อนจึงจะดู เพิ่ม หรือแก้คำตอบได้ ' +
+      $("taList").innerHTML = '<li class="empty"><svg class=ic aria-hidden=true><use href=#ic-lock></use></svg>เข้าสู่ระบบก่อนจึงจะดู เพิ่ม หรือแก้คำตอบได้ ' +
         '<button type="button" class="mini" data-act="login">เข้าสู่ระบบ</button></li>';
       return;
     }
@@ -511,8 +585,8 @@ function loadAnswers() {
     $("taList").innerHTML = taItems.length ? taItems.map((a) =>
       `<li data-id="${esc(a.id)}"><span class="q">${esc(a.question)}</span><span class="ok-tag">✓ หุ่นใช้ตอบแล้ว</span>` +
       `<div class="ans">${esc(a.answer)}</div><small>แก้ล่าสุด ${esc(a.updated)}</small>` +
-      `<div class="ta-acts"><button type="button" class="mini" data-act="edit">✏️ แก้</button><button type="button" class="mini del" data-act="del">🗑️ ลบ</button></div></li>`).join("")
-      : '<li class="empty">ยังไม่มี — กด ✏️ เพิ่มคำตอบ ที่คำถามด้านบนได้เลย</li>';
+      `<div class="ta-acts"><button type="button" class="mini" data-act="edit"><svg class=ic aria-hidden=true><use href=#ic-pen></use></svg>แก้</button><button type="button" class="mini del" data-act="del"><svg class=ic aria-hidden=true><use href=#ic-trash></use></svg>ลบ</button></div></li>`).join("")
+      : '<li class="empty">ยังไม่มี — กด <svg class=ic aria-hidden=true><use href=#ic-pen></use></svg>เพิ่มคำตอบ ที่คำถามด้านบนได้เลย</li>';
   }).catch(() => taMsg("โหลดคำตอบที่ครูเพิ่มไม่ได้ — เซิร์ฟเวอร์หุ่นเปิดอยู่ไหม?", "bad"));
 }
 // กล่องพิมพ์คำตอบในแถวนั้นเลย (ใช้ทั้งเพิ่มจากรายการดาวน้อย และแก้ในรายการคำตอบของครู)
@@ -618,9 +692,9 @@ function renderList() {
       `<div class="move"><button type="button" data-act="up" title="เลื่อนขึ้น" ${i ? "" : "disabled"}>↑</button><button type="button" data-act="down" title="เลื่อนลง" ${i < items.length - 1 ? "" : "disabled"}>↓</button></div>` +
       `<div class="th" style="${n.image_url ? `background-image:url('${esc(n.image_url)}')` : ""}">${n.image_url ? "" : "Aa"}</div>` +
       `<div><b>${esc(n.title)}<span class="st ${cls}">${label}</span></b><small>${esc(when)}</small></div>` +
-      `<div class="acts"><button type="button" data-act="edit" title="แก้">✏️</button>` +
-      `<button type="button" data-act="hide" title="${n.hidden ? "เอาขึ้นจอ" : "ซ่อน"}">${n.hidden ? "👁️" : "🙈"}</button>` +
-      `<button type="button" data-act="del" title="ลบ">🗑️</button></div></div>`;
+      `<div class="acts"><button type="button" data-act="edit" title="แก้"><svg class=ic aria-hidden=true><use href=#ic-pen></use></svg></button>` +
+      `<button type="button" data-act="hide" title="${n.hidden ? "เอาขึ้นจอ" : "ซ่อน"}">${n.hidden ? '<svg class=ic aria-hidden=true><use href=#ic-eye></use></svg>' : '<svg class=ic aria-hidden=true><use href=#ic-eyeoff></use></svg>'}</button>` +
+      `<button type="button" data-act="del" title="ลบ"><svg class=ic aria-hidden=true><use href=#ic-trash></use></svg></button></div></div>`;
   }).join("") : '<p class="empty">ยังไม่มีข่าว — เพิ่มข่าวแรกจากฟอร์มด้านซ้ายได้เลย</p>';
 }
 
@@ -653,14 +727,14 @@ function afterWrite(r) {
 function resetForm() {
   editing = null; pickedImage = null; removeImage = false;
   $("newsForm").reset();
-  $("formTitle").textContent = "✏️ เพิ่มข่าวใหม่"; $("saveBtn").textContent = "บันทึก + ขึ้นจอ"; $("cancelBtn").hidden = true;
+  $("formTitle").textContent = "เพิ่มข่าวใหม่"; $("saveBtn").textContent = "บันทึก + ขึ้นจอ"; $("cancelBtn").hidden = true;
   showImage("", "");
   renderList();
 }
 function startEdit(n) {
   resetForm();
   editing = n.id;
-  $("formTitle").textContent = "✏️ แก้ข่าว"; $("saveBtn").textContent = "บันทึกการแก้ไข"; $("cancelBtn").hidden = false;
+  $("formTitle").textContent = "แก้ข่าว"; $("saveBtn").textContent = "บันทึกการแก้ไข"; $("cancelBtn").hidden = false;
   const r = document.querySelector(`input[name=category][value="${n.category}"]`); if (r) r.checked = true;
   for (const k of ["title", "subtitle", "detail", "link", "start", "end"]) $("f-" + k).value = n[k] || "";
   $("f-hidden").checked = !!n.hidden;
@@ -671,7 +745,7 @@ function startEdit(n) {
 }
 $("cancelBtn").addEventListener("click", resetForm);
 function showImage(url, name, info) {
-  $("ph").style.backgroundImage = url ? `url('${url}')` : ""; $("ph").textContent = url ? "" : "📷";
+  $("ph").style.backgroundImage = url ? `url('${url}')` : ""; $("ph").innerHTML = url ? "" : '<svg class=ic aria-hidden=true><use href=#ic-cam></use></svg>';
   $("imgName").textContent = name || "ลากรูปมาวาง หรือแตะเพื่อเลือกไฟล์";
   $("imgInfo").textContent = info || "JPG / PNG";
   $("removeImg").hidden = !url;
@@ -780,12 +854,12 @@ function renderGuidance() {
     return `<div class="gi${(e.end || e.date) < gToday ? " past" : ""}${gEditing === e.id ? " editing" : ""}" data-id="${esc(e.id)}">` +
       `<div class="dd"><b>${dd}</b><small>${TH_MON[m - 1]} ${String(Number(e.date.slice(0, 4)) + 543).slice(2)}</small></div>` +
       `<div><b class="t">${esc(e.title)}</b><small class="s">${esc(sub)}</small></div>` +
-      `<div class="acts"><button type="button" data-act="edit" title="แก้">✏️</button><button type="button" data-act="del" title="ลบ">🗑️</button></div></div>`;
+      `<div class="acts"><button type="button" data-act="edit" title="แก้"><svg class=ic aria-hidden=true><use href=#ic-pen></use></svg></button><button type="button" data-act="del" title="ลบ"><svg class=ic aria-hidden=true><use href=#ic-trash></use></svg></button></div></div>`;
   }).join("") : '<p class="empty">ยังไม่มีกำหนดการ — เพิ่มวันแนะแนวจากฟอร์มด้านซ้ายได้เลย</p>';
 }
 function gReset() {
   gEditing = null; $("gForm").reset();
-  $("gFormTitle").textContent = "📅 เพิ่มวันแนะแนว"; $("gSave").textContent = "บันทึก"; $("gCancel").hidden = true;
+  $("gFormTitle").textContent = "เพิ่มวันแนะแนว"; $("gSave").textContent = "บันทึก"; $("gCancel").hidden = true;
   renderGuidance();
 }
 $("gCancel").addEventListener("click", gReset);
@@ -796,7 +870,7 @@ $("gList").addEventListener("click", (e) => {
   if (b.dataset.act === "edit") {
     gReset(); gEditing = id;
     for (const k of G_FIELDS) $("g-" + k).value = g[k] || "";
-    $("gFormTitle").textContent = "✏️ แก้กำหนดการ"; $("gSave").textContent = "บันทึกการแก้ไข"; $("gCancel").hidden = false;
+    $("gFormTitle").textContent = "แก้กำหนดการ"; $("gSave").textContent = "บันทึกการแก้ไข"; $("gCancel").hidden = false;
     renderGuidance(); $("gForm").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
@@ -834,7 +908,7 @@ function loadGallery() {
     $("phAlbums").innerHTML = albums.map((a) => `<option value="${esc(a)}">`).join("");
     $("phList").innerHTML = phItems.length ? phItems.map((p) =>
       `<figure data-id="${esc(p.id)}"><img src="${esc(p.image_url)}" alt="" loading="lazy"><figcaption>${esc(p.title)}</figcaption>` +
-      `<button type="button" data-act="del" title="ลบรูป">🗑️</button></figure>`).join("")
+      `<button type="button" data-act="del" title="ลบรูป"><svg class=ic aria-hidden=true><use href=#ic-trash></use></svg></button></figure>`).join("")
       : '<p class="empty">ยังไม่มีรูป — เพิ่มรูปกิจกรรมจากฟอร์มด้านซ้ายได้เลย</p>';
   }).catch(() => phError("โหลดคลังภาพไม่ได้ — เซิร์ฟเวอร์หุ่นเปิดอยู่ไหม?"));
 }
@@ -899,7 +973,7 @@ function loadSurvey() {
     };
     bars("svGenders", d.genders); bars("svRoles", d.roles); bars("svUsages", d.usages);
     $("svComments").innerHTML = d.comments.length ? d.comments.map((c) =>
-      `<li><span class="q">${c.liked ? "👍 " + esc(c.liked) : ""}${c.liked && c.improve ? "<br>" : ""}${c.improve ? "🔧 " + esc(c.improve) : ""}</span><small>${esc(c.ts)}</small></li>`).join("")
+      `<li><span class="q">${c.liked ? "" + esc(c.liked) : ""}${c.liked && c.improve ? "<br>" : ""}${c.improve ? "" + esc(c.improve) : ""}</span><small>${esc(c.ts)}</small></li>`).join("")
       : '<li class="empty">ยังไม่มีข้อเสนอแนะ</li>';
   }).catch(() => $("svErr").classList.add("show"));
 }

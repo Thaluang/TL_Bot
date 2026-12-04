@@ -76,3 +76,147 @@
 | `market_saphan12.jpg` | ตลาดนัดสะพาน 12 |
 | `market_banmo.jpg` | ตลาดสดบ้านหมอ |
 | `market_suwan.jpg` | ตลาดสุวรรณเกลียวทอง สาขาท่าเรือ |
+
+
+## รูปจากเอกสารที่ต้องอัพใหม่ (ธ.ค. 2569)
+
+รูปที่วิทยาลัยรวบรวมมาในเอกสารที่พัก/ร้านอาหาร/วัด/ที่เที่ยว จังหวัดสระบุรีและพระนครศรีอยุธยา (`เอกสาร/เอกสารที่ต้องอัพใหม่/`) ย่อขนาดแล้ว
+
+| ไฟล์ | รูปของ |
+|---|---|
+| `ay_food_01.jpg` | ก๋วยเตี๋ยวเรือป้าเล็ก |
+| `ay_food_02.jpg` | ร้านอาหารบ้านไม้ริมน้ำ |
+| `ay_food_03.jpg` | แพกรุงเก่า |
+| `ay_food_04.jpg` | ร้านอาหารไทรทอง (สวนอาหารไทรทองริเวอร์) |
+| `ay_food_05.jpg` | ร้านอาหารต้นน้ำริเวอร์วิว |
+| `ay_food_06.jpg` | ร้านอาหารระเบียงวิว |
+| `ay_food_07.jpg` | ก๋วยเตี๋ยวเรือลวกปาก |
+| `ay_food_08.jpg` | ร้านก๋วยเตี๋ยวไทยบ้านคุณยายหยด |
+| `ay_food_09.jpg` | ก๋วยเตี๋ยวเรือบ้านไม้ริมคลอง |
+| `ay_food_10.jpg` | ก๋วยเตี๋ยวเรือยายหนิงในคลอง |
+| `ay_food_11.jpg` | ร้านแม่ป้อมก๋วยเตี๋ยวเรือ |
+| `ay_food_12.jpg` | ก๋วยเตี๋ยวเรือห้อยขา |
+| `ay_food_13.jpg` | Malakor Kitchen and Cafe (ร้านมะละกอ) |
+| `ay_food_14.jpg` | Coffee Old City Thai Bistro |
+| `ay_food_15.jpg` | บ้านตะโกราย |
+| `ay_food_16.jpg` | De Riva Ayothaya |
+| `ay_food_17.jpg` | โรตีสายไหมอาบีดีน-ประนอม แสงอรุณ |
+| `ay_food_18.jpg` | กุ้งแม่น้ำเผา |
+| `ay_food_19.jpg` | ปลาแม่น้ำทอดและต้มยำปลา |
+| `ay_food_20.jpg` | ขนมไทยโบราณอยุธยา |
+| `ay_stay_01.jpg` | sala ayutthaya |
+| `ay_stay_02.jpg` | Classic Kameo Hotel & Serviced Apartments |
+| `ay_stay_03.jpg` | Kantary Hotel Ayutthaya |
+| `ay_stay_04.jpg` | Krungsri River Hotel |
+| `ay_stay_05.jpg` | iuDia Hotel |
+| `ay_stay_06.jpg` | Baan Thai House |
+| `ay_stay_07.jpg` | Ayothaya Riverside Hotel |
+| `ay_stay_08.jpg` | Baan Luang Harn |
+| `ay_stay_09.jpg` | Baan Tye Wang |
+| `ay_stay_10.jpg` | Silp-pa Phra Nakhon Si Ayutthaya |
+| `ay_stay_11.jpg` | Tamarind Guesthouse |
+| `ay_stay_12.jpg` | The Avail Hotel |
+| `ay_stay_13.jpg` | Baan Are Gong Riverside Homestay |
+| `ay_stay_14.jpg` | Early Bird Hostel Ayutthaya |
+| `ay_stay_15.jpg` | Pludhaya Resort & Spa |
+| `ay_stay_17.jpg` | RUS Hotel and Convention |
+| `ay_stay_18.jpg` | Centara Ayutthaya |
+| `ay_stay_19.jpg` | Mayuu Ayutthaya Hotel |
+| `ay_stay_20.jpg` | Banmai87 Guest House |
+| `ay_temple_01.jpg` | วัดมหาธาตุ |
+| `ay_temple_02.jpg` | วัดพระศรีสรรเพชญ์ |
+| `ay_temple_03.jpg` | วัดใหญ่ชัยมงคล |
+| `ay_temple_04.jpg` | วัดไชยวัฒนาราม |
+| `ay_temple_05.jpg` | วัดพนัญเชิงวรวิหาร |
+| `ay_temple_06.jpg` | วัดราชบูรณะ |
+| `ay_temple_07.jpg` | วัดพระราม |
+| `ay_temple_08.jpg` | วัดธรรมิกราช |
+| `ay_temple_09.jpg` | วัดกษัตราธิราชวรวิหาร |
+| `ay_temple_10.jpg` | วัดนิเวศธรรมประวัติราชวรวิหาร พระนครศรีอยุธยา |
+| `ay_temple_11.jpg` | วัดสะตือพุทธไสยาสน์ |
+| `ay_temple_12.jpg` | วัดมเหยงคณ์ |
+| `ay_temple_13.jpg` | ศูนย์ปฏิบัติธรรมวัดมเหยงคณ์ |
+| `ay_temple_14.jpg` | วัดกุฎีดาว |
+| `ay_temple_15.jpg` | วัดท่าการ้อง |
+| `ay_temple_16.jpg` | วัดศาลาปูนวรวิหาร |
+| `ay_temple_17.jpg` | วัดป้อมรามัญ |
+| `ay_temple_18.jpg` | วัดตะโก |
+| `ay_temple_19.jpg` | วัดบางนมโค |
+| `ay_temple_20.jpg` | วัดชุมพลนิกายารามราชวรวิหาร |
+| `ay_trip_01.jpg` | อุทยานประวัติศาสตร์พระนครศรีอยุธยา |
+| `ay_trip_02.jpg` | พระราชวังบางปะอิน |
+| `ay_trip_03.jpg` | พิพิธภัณฑสถานแห่งชาติเจ้าสามพระยา |
+| `ay_trip_04.jpg` | ตลาดน้ำอโยธยา |
+| `ay_trip_05.jpg` | วังช้างอยุธยา แล เพนียด |
+| `ay_trip_06.jpg` | หมู่บ้านญี่ปุ่น |
+| `ay_trip_07.jpg` | หมู่บ้านโปรตุเกส |
+| `ay_trip_08.jpg` | ตลาดโก้งโค้ง (บ้านแสงโสม) |
+| `ay_trip_09.jpg` | ตลาดเจ้าพรหม |
+| `ay_trip_10.jpg` | ศูนย์ศึกษาประวัติศาสตร์อยุธยา |
+| `ay_trip_11.jpg` | คุ้มขุนแผน |
+| `ay_trip_12.jpg` | พระราชวังจันทรเกษม (วังหน้า) |
+| `ay_trip_13.jpg` | ปราสาทนครหลวง |
+| `ay_trip_14.jpg` | อาศรมฤาษีเณร ธาตุพุทธคุณ |
+| `ay_trip_15.jpg` | ศูนย์ศิลปาชีพบางไทร |
+| `ay_trip_16.jpg` | พิพิธภัณฑ์ศิลป์แผ่นดิน |
+| `ay_trip_17.jpg` | ตลาดน้ำทุ่งบัวชม |
+| `ay_trip_18.jpg` | บึงพระราม |
+| `ay_trip_19.jpg` | สถานีรถไฟอยุธยา |
+| `ay_trip_20.jpg` | ทะเลอยุธยา บีชแคมป์ |
+| `sb_food_01.jpg` | รสนิยมข้าวมันไก่ ตำนาน 70 ปี |
+| `sb_food_02.jpg` | ครัวพี่น้อง วัดป่าสัก |
+| `sb_food_03.jpg` | จั๊บบ้านจู |
+| `sb_food_04.jpg` | ครัวป้าแดง |
+| `sb_food_06.jpg` | มวกเหล็กสเต็กเฮ้าส์ |
+| `sb_food_08.jpg` | ร้านสวนริมเขา |
+| `sb_food_09.jpg` | บ้านไร่กาแฟ |
+| `sb_food_10.jpg` | ตลาดต้าน้ำโบราณบ้านต้นตาล |
+| `sb_food_11.jpg` | ตลาดหัวปลี |
+| `sb_food_12.jpg` | ตลาดกาดฮิมน้ำพระยาทด |
+| `sb_food_14.jpg` | สเต็กเนื้อและหมู |
+| `sb_food_15.jpg` | หมูกระทะ |
+| `sb_food_16.jpg` | ส้มตำและไก่ย่าง |
+| `sb_food_17.jpg` | ก๋วยเตี๋ยวเรือ |
+| `sb_food_18.jpg` | ขนมไทยเสาไห้ |
+| `sb_food_20.jpg` | อาหารจากผลิตภัณฑ์นมไทย-เดนมาร์ค |
+| `sb_stay_01.jpg` | Sir James Resort |
+| `sb_stay_02.jpg` | The Soul Resort |
+| `sb_stay_03.jpg` | Kiyomizu Onsen & Glamping |
+| `sb_stay_04.jpg` | Pruksa Valley Resort |
+| `sb_stay_05.jpg` | มวกเหล็กฮิลไซด์ |
+| `sb_stay_06.jpg` | มวกเหล็กพาราไดส์ รีสอร์ท |
+| `sb_stay_07.jpg` | มวกเหล็กฮอลิเดย์อินน์ |
+| `sb_stay_08.jpg` | ไร่พนาวัน |
+| `sb_stay_09.jpg` | บ้านภูเคียง |
+| `sb_stay_10.jpg` | ภูรินดา เรสซิเดนซ์ |
+| `sb_stay_11.jpg` | สระบุรี การ์เด้น รีสอร์ท |
+| `sb_stay_12.jpg` | ไออุ่นรีสอร์ท สระบุรี |
+| `sb_stay_13.jpg` | พาร์ค อินน์ สระบุรี |
+| `sb_stay_14.jpg` | ชลกานต์ รีสอร์ท |
+| `sb_stay_15.jpg` | บ้านสุชาดา รีสอร์ท แอนด์ สปา |
+| `sb_stay_16.jpg` | Nangkinnonfin Resort Pool & Café |
+| `sb_stay_18.jpg` | Leelawadee Resort |
+| `sb_stay_19.jpg` | HOP INN Saraburi |
+| `sb_stay_20.jpg` | Chuan Chom The High Resort |
+| `sb_temple_06.jpg` | วัดพระพุทธแสงธรรม |
+| `sb_temple_07.jpg` | วัดเขาแก้ววรวิหาร |
+| `sb_temple_08.jpg` | วัดสมุหประดิษฐาราม |
+| `sb_temple_09.jpg` | วัดศาลาแดง |
+| `sb_temple_10.jpg` | วัดศรีบุรีรัตนาราม |
+| `sb_temple_12.jpg` | วัดจันทบุรี |
+| `sb_temple_13.jpg` | วัดพะเยาว์ |
+| `sb_temple_15.jpg` | วัดถ้ำดาวเขาแก้ว |
+| `sb_temple_16.jpg` | วัดถ้ำบาดาล |
+| `sb_temple_17.jpg` | วัดถ้ำรัตนบุปผา |
+| `sb_temple_18.jpg` | วัดถ้ำธรรมโอสถ |
+| `sb_temple_20.jpg` | วัดวังเตาราง (สำนักสงฆ์วังเตาราง) |
+| `sb_trip_07.jpg` | สวนบิ๊กเต้ |
+| `sb_trip_10.jpg` | ตลาดต้าน้ำโบราณบ้านต้นตาล |
+| `sb_trip_11.jpg` | ตลาดโรงคั่ว บ้านไร่กาแฟ |
+| `sb_trip_13.jpg` | หอวัฒนธรรมพื้นบ้านไทยวนสระบุรี |
+| `sb_trip_15.jpg` | พิพิธภัณฑ์เมืองแก่งคอย |
+| `sb_trip_16.jpg` | ถ้ำพระธาตุเจริญธรรม |
+| `sb_trip_17.jpg` | ถ้ำศรีวิไล |
+| `sb_trip_18.jpg` | อ่างเก็บน้ำมวกเหล็ก |
+| `sb_trip_19.jpg` | อุโมงค์รถไฟพระพุทธฉาย |
+| `sb_trip_20.jpg` | บ่อพรานล้างเนื้อ |

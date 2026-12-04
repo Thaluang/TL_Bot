@@ -25,17 +25,20 @@ const T = {
     send: "ส่ง", mic: "กดเพื่อพูด", replay: "ฟังอีกครั้ง", theme: "สลับโหมดมืด/สว่าง",
     cMap: "แผนผังวิทยาลัย", cPrograms: "หลักสูตร", cApply: "สมัครเรียน",
     cContact: "ช่องทางติดต่อ", cTrips: "ที่เที่ยวสระบุรี", cSouvenir: "ของฝากสระบุรี",
-    cDirectors: "ข้อมูล ผอ.สอจ.สระบุรี", cDirectorsShort: "ผอ.สอจ.สระบุรี", cDirectorsSub: "ผู้อำนวยการวิทยาลัยในสระบุรี",
-    directorsTitle: "ข้อมูล ผอ.สอจ.สระบุรี", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน",
+    programsTitle: "แนะนำสาขาวิชา", programsSub: "แตะแผนกวิชาเพื่อดูป้ายแนะนำ",
+    programMsg: "นี่คือป้ายแนะนำแผนกวิชา{name}ครับ แตะรูปเพื่อขยายเต็มจอ อยากรู้เรื่องไหนของสาขานี้ ถามต่อได้เลยครับ",
+    cDirectors: "ผู้บริหารอาชีวศึกษาภาคกลาง", cDirectorsShort: "ผู้บริหารภาคกลาง", cDirectorsSub: "ผู้อำนวยการวิทยาลัย 14 จังหวัด",
+    directorsTitle: "ผู้บริหารอาชีวศึกษาภาคกลาง", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน", directorsPick: "เลือกจังหวัด", directorsProv: "ผู้อำนวยการ จ.", dirCount: "ท่าน",
+    staffTitle: "บุคลากรวิทยาลัย", staffPick: "เลือกผู้บริหาร แผนกวิชา หรืองานสนับสนุน", staffSub: "แตะที่รายชื่อเพื่อดูหน้าที่", staffDept: "แผนกวิชา",
     cMapShort: "แผนผัง", cTripsShort: "สถานที่ท่องเที่ยว", cApplySub: "คุณสมบัติ วิธีสมัคร", cProgramsSub: "สาขาที่เปิดสอน",
     cMapSub: "อาคาร ห้องต่าง ๆ", cTourSub: "เดินชมวิทยาลัยเสมือนจริง", cTripsSub: "วัด น้ำตก ธรรมชาติ",
-    cSouvenirSub: "OTOP ของกินขึ้นชื่อ", cStay: "ที่พักใกล้วิทยาลัย", cStaySub: "รีสอร์ท ห้องพัก 5 แห่ง",
+    cSouvenirSub: "OTOP ของกินขึ้นชื่อ", cStay: "ที่พักสระบุรี", cStaySub: "ใกล้วิทยาลัย · ทั่วสระบุรี", cAyut: "เที่ยวอยุธยา", cAyutSub: "วัด ที่เที่ยว ที่พัก ร้านอาหาร",
     cFood: "ร้านอาหาร", cFoodSub: "ก๋วยเตี๋ยว หมูกระทะ ตามสั่ง", cCafe: "คาเฟ่แนะนำ", cCafeSub: "กาแฟ ระบายสี 5 ร้าน",
     cMarket: "ตลาด", cMarketSub: "ตลาดนัด ตลาดสด", cAwards: "ผลงานรางวัล", cAwardsSub: "รางวัลพระราชทาน เหรียญทอง",
     cCalendar: "ปฏิทินแนะแนว", cGallery: "คลังภาพกิจกรรม", cSurvey: "แบบประเมิน",
     cGuide: "คู่มือการใช้งาน", cGuideSub: "วิธีใช้หุ่นทีละขั้น", cOverview: "ภาพรวมการทำงาน", cOverviewSub: "หุ่นทำงานอย่างไร",
     guideMsg: "นี่คือคู่มือการใช้งานหุ่นครับ 📖 ดูรูปทางซ้ายได้เลย แตะรูปเพื่อขยายเต็มจอครับ",
-    overviewMsg: "นี่คือภาพรวมการทำงานของผมครับ ⚙️ ดูรูปทางซ้ายได้เลย แตะรูปเพื่อขยายเต็มจอครับ", openHours: "เวลาเปิด", tel: "โทร", cContactSub: "โทร 0-3628-1295", newChatSub: "ล้างบทสนทนา",
+    overviewMsg: "นี่คือภาพรวมการทำงานของผมครับ ⚙️ ดูรูปทางซ้ายได้เลย แตะรูปเพื่อขยายเต็มจอครับ", openHours: "เวลาเปิด", tel: "โทร", price: "ราคา", cContactSub: "โทร 0-3628-1295", newChatSub: "ล้างบทสนทนา",
     botName: "น้องทานตะวัน-Bot", botSub: "ถามอะไรก็ได้ ยินดีช่วยเสมอครับ", place: "📍 ท่าหลวง สระบุรี", newsHead: "ข่าวเด่นวันนี้",
     backNews: "กลับหน้าข่าว", allMenu: "เมนูทั้งหมด", allMenuTitle: "เมนูทั้งหมด", allMenuSub: "แตะเลือกได้เลยครับ",
     talk: "แตะเพื่อพูด", talkSub: "หุ่นฟังจนคุณพูดจบเอง", listenTalk: "กำลังฟัง…", listenSub: "แตะอีกครั้งเมื่อพูดจบ",
@@ -76,17 +79,20 @@ const T = {
     send: "Send", mic: "Tap to speak", replay: "Play again", theme: "Switch dark/light mode",
     cMap: "Campus map", cPrograms: "Programs", cApply: "Apply",
     cContact: "Contact us", cTrips: "Places to visit", cSouvenir: "Local souvenirs",
-    cDirectors: "Saraburi college directors", cDirectorsShort: "Directors", cDirectorsSub: "Vocational college directors in Saraburi",
-    directorsTitle: "Saraburi college directors", directorsSub: "Tap a director to see their profile",
+    programsTitle: "Our programs", programsSub: "Tap a department to see its poster",
+    programMsg: "Here is the poster for {name}. Tap it to view full screen, and feel free to ask me more about this program.",
+    cDirectors: "Central region college directors", cDirectorsShort: "Directors", cDirectorsSub: "Vocational college directors in the central region",
+    directorsTitle: "Central region college directors", directorsSub: "Tap a director to see their profile", directorsPick: "Pick a province", directorsProv: "Directors · ", dirCount: "people",
+    staffTitle: "College staff", staffPick: "Pick executives, a department or support staff", staffSub: "Tap a name to see their duties", staffDept: "Dept. ",
     cMapShort: "Map", cTripsShort: "Places to visit", cApplySub: "Requirements, how to apply", cProgramsSub: "Programs offered",
     cMapSub: "Buildings and rooms", cTourSub: "Virtual campus walk", cTripsSub: "Temples, waterfalls, nature",
-    cSouvenirSub: "OTOP and local food", cStay: "Places to stay", cStaySub: "5 resorts and rooms nearby",
+    cSouvenirSub: "OTOP and local food", cStay: "Places to stay", cStaySub: "Near the college and around Saraburi", cAyut: "Visit Ayutthaya", cAyutSub: "Temples, sights, stays, food",
     cFood: "Places to eat", cFoodSub: "Noodles, mookata, made-to-order", cCafe: "Cafés", cCafeSub: "Coffee and painting, 5 spots",
     cMarket: "Markets", cMarketSub: "Evening and fresh markets", cAwards: "Awards", cAwardsSub: "Royal awards, gold medals",
     cCalendar: "Guidance calendar", cGallery: "Photo gallery", cSurvey: "Survey",
     cGuide: "User guide", cGuideSub: "How to use me, step by step", cOverview: "How I work", cOverviewSub: "System overview",
     guideMsg: "Here is my user guide 📖 See the picture on the left — tap it to view full screen.",
-    overviewMsg: "Here is how I work ⚙️ See the picture on the left — tap it to view full screen.", openHours: "Open", tel: "Tel.", cContactSub: "Tel. 0-3628-1295", newChatSub: "Clear the conversation",
+    overviewMsg: "Here is how I work ⚙️ See the picture on the left — tap it to view full screen.", openHours: "Open", tel: "Tel.", price: "Price", cContactSub: "Tel. 0-3628-1295", newChatSub: "Clear the conversation",
     botName: "Nong Tantawan-Bot", botSub: "Ask me anything, happy to help", place: "📍 Tha Luang, Saraburi", newsHead: "Today's highlights",
     backNews: "Back to news", allMenu: "All menus", allMenuTitle: "All menus", allMenuSub: "Tap to choose",
     talk: "Tap to speak", talkSub: "I'll listen until you finish", listenTalk: "Listening…", listenSub: "Tap again when done",
@@ -341,17 +347,21 @@ function showPictures(pics) {
 // ---- พิมพ์คำตอบแบบค่อย ๆ ไหล: รับข้อความเข้ามาเป็นก้อน แต่โชว์ไล่ตามทีละนิดให้ลื่น ----
 function typewriter(m) {
   let full = "", shown = 0, finished = false, finalOpts = null, onDone = null, raf = 0;
+  // lead = ประโยคสรุป (บรรทัด [พูด]) ที่ขึ้นทีละคำระหว่าง AI เขียน — โชว์ตัวหนาเป็นหัวคำตอบ
+  let lead = "", leadShown = "";
+  const leadMd = () => (lead ? "**" + lead + "**\n\n" : "");
   const startedAt = Date.now();
   function frame() {
     const follow = userScrollAt < startedAt;   // เลื่อนตามคำตอบตลอด จนกว่าผู้ใช้จะเลื่อนจอเอง
     const backlog = full.length - shown;
-    if (backlog > 0) {
-      shown += Math.max(1, Math.ceil(backlog / 14));   // ค้างเยอะ = เร่ง, ค้างน้อย = ช้าลง
-      renderBot(m, full.slice(0, shown));
+    if (backlog > 0 || lead !== leadShown) {
+      if (backlog > 0) shown += Math.max(1, Math.ceil(backlog / 14));   // ค้างเยอะ = เร่ง, ค้างน้อย = ช้าลง
+      leadShown = lead;
+      renderBot(m, leadMd() + full.slice(0, shown));
     }
     if (follow) scroller.scrollTop = scroller.scrollHeight;
     if (finished && shown >= full.length) {
-      renderBot(m, full, { ...finalOpts, done: true });
+      renderBot(m, leadMd() + full, { ...finalOpts, done: true });
       if (follow) scrollDown();
       raf = 0; if (onDone) onDone();
       return;
@@ -360,6 +370,7 @@ function typewriter(m) {
   }
   return {
     push(piece) { full += piece; if (!raf) raf = requestAnimationFrame(frame); },
+    setLead(text) { lead = text || ""; if (!raf) raf = requestAnimationFrame(frame); },
     finish(opts, cb) { finished = true; finalOpts = opts; onDone = cb; if (!raf) raf = requestAnimationFrame(frame); },
     get text() { return full; },
   };
@@ -508,12 +519,14 @@ function stopAnswer() {
 $("stopTalk").addEventListener("click", stopAnswer);
 
 // ---- ถาม-ตอบหลัก ----
+const isEnglishText = (s) => !/[฀-๿]/.test(s) && (s.match(/[A-Za-z]/g) || []).length >= 3;
 async function ask(question, opts = {}) {
   question = (question || "").trim();
   if (!question) { setState("idle"); return; }
   stopAnswer();   // ยังอ่านคำตอบเก่าอยู่ → หยุดก่อนถามข้อใหม่
   clearLive();    // ฟองตัวหนังสือสดระหว่างพูด → แทนด้วยคำถามจริง
-  const askLang = lang, myConvo = convo;
+  // ถามเป็นภาษาอังกฤษล้วน (ไม่มีตัวอักษรไทย) → ตอบและพูดเป็นภาษาอังกฤษ แม้ปุ่มภาษาอยู่ที่ไทย
+  const askLang = isEnglishText(question) ? "en" : lang, myConvo = convo;
   const stale = () => myConvo !== convo;
   addMsg("user", question, { voice: !!opts.voice, qr: !!opts.qr });
   setState("thinking"); typing(true);
@@ -537,7 +550,14 @@ async function ask(question, opts = {}) {
     }
     // อ่านคำตอบทีละบรรทัด JSON: {"t": ท่อนใหม่} … {"done": true, "image": …} หรือ {"error": …}
     const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "", tw = null, end = null, spokeEarly = false, say = "";
+    let buf = "", tw = null, end = null, spokeEarly = false, say = "", lead = "";
+    const bubble = () => {   // ท่อนแรกมาถึง (สรุปหรือคำตอบ): เลิกโชว์ shimmer เริ่มพิมพ์คำตอบ
+      if (tw) return;
+      typing(false); setState("answering"); checkNet();
+      const m = document.createElement("div");
+      m.className = "msg bot"; m.innerHTML = AVA + '<div class="a-body"></div>';
+      chat.appendChild(m); tw = typewriter(m);
+    };
     while (!end) {
       const { value, done } = await reader.read();
       if (stale()) { reader.cancel().catch(() => {}); return; }
@@ -548,13 +568,12 @@ async function ask(question, opts = {}) {
         const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
         if (!line) continue;
         const msg = JSON.parse(line);
-        if (msg.t) {
-          if (!tw) {   // ท่อนแรกมาถึง: เลิกโชว์ shimmer เริ่มพิมพ์คำตอบ
-            typing(false); setState("answering"); checkNet();
-            const m = document.createElement("div");
-            m.className = "msg bot"; m.innerHTML = AVA + '<div class="a-body"></div>';
-            chat.appendChild(m); tw = typewriter(m);
-          }
+        if (msg.sp) {   // ประโยคสรุปทีละท่อนระหว่าง AI เขียน → ขึ้นจอทันที (เสียงรอสรุปครบ)
+          bubble();
+          lead += msg.sp; tw.setLead(lead);
+        } else if (msg.t) {
+          bubble();
+          if (lead && !say) { lead = ""; tw.setLead(""); }   // สรุปยาวจนกลายเป็นคำตอบ (ไม่มีบรรทัดแยก) → ไม่โชว์ซ้ำ
           tw.push(msg.t);
           if (!spokeEarly) {   // ได้ช่วงต้นที่จะอ่านครบแล้ว → พูดเลยระหว่างตัวหนังสือยังไหล
             const early = earlySpeech(tw.text, askLang);
@@ -562,6 +581,7 @@ async function ask(question, opts = {}) {
           }
         } else if (msg.say) {   // สรุปสำหรับพูด (ไม่โชว์บนจอ) มาก่อนคำตอบ → พูดเลย ไม่ต้องรอตัวหนังสือ
           say = msg.say;
+          if (tw) { lead = say; tw.setLead(say); }   // ให้หัวคำตอบตรงกับประโยคที่พูดเป๊ะ
           if (!spokeEarly) { spokeEarly = true; speakAnswer(say, askLang, true); }
         } else if (msg.done || msg.error) { end = msg; break; }
       }
@@ -578,8 +598,10 @@ async function ask(question, opts = {}) {
   }
 }
 
-// ---- ทักทาย: แขนโบก (เซิร์ฟเวอร์) + หน้าหุ่นยิ้ม (state greeting) + พูดคำทักทาย ----
-// ทักเมื่อไม่มีใครแตะจอนานเกิน GREET_IDLE_MS แล้วมีคนแตะครั้งแรก หรือเมื่อเซนเซอร์ส่ง "greet" มาทาง /events
+// ---- ทักทาย: หน้าหุ่นยิ้ม (state greeting) + พูดคำทักทาย (+ แขนโบก ที่เซิร์ฟเวอร์) ----
+// กล้องเห็นคนเดินมา → เซิร์ฟเวอร์ส่ง "greet" ทาง /events → ทักเต็ม (โบกแขนด้วย)
+// ไม่มีใครแตะจอนานเกิน GREET_IDLE_MS แล้วมีคนแตะครั้งแรก → พูดทักอย่างเดียว ไม่ขยับแขน
+// (กล้องเพิ่งทักไป = lastActive ใหม่ → แตะตามมาไม่ทักซ้ำ)
 const GREET_IDLE_MS = 60 * 1000;   // ให้ตรงกับ GREET_IDLE_SECONDS ใน config.py
 const GREET_MIN_MS = 3000;         // หน้ายิ้มค้างอย่างน้อยเท่ากับเวลาแขนโบก
 let lastActive = -Infinity;        // เปิดเครื่องมา คนแรกที่แตะได้รับการทักเลย
@@ -588,11 +610,11 @@ let greeting = null;               // Promise ระหว่างกำลั�
 // เตรียมเสียงคำทักทายไว้ตั้งแต่เปิดจอ (เซิร์ฟเวอร์เก็บไฟล์ไว้ ครั้งต่อไปได้ทันที)
 setTimeout(() => warmTts(T.th.greet, "th"), 2000);
 
-function greet() {
+function greet(withArm = true) {
   if (PREVIEW || greeting || busy() || listening) return;
   lastActive = Date.now();
   setState("greeting");
-  fetch("/greet", { method: "POST" }).catch(() => {});
+  if (withArm) fetch("/greet", { method: "POST" }).catch(() => {});
   const spoken = new Promise((res) => speak(t().greet, lang, res));
   const minTime = new Promise((res) => setTimeout(res, GREET_MIN_MS));
   greeting = Promise.all([spoken, minTime]).then(() => {
@@ -607,7 +629,7 @@ function onActivity(e) {
   if (e && e.target.closest && e.target.closest('[data-action="newChat"]')) return;
   // แตะคลิปหน้ารอ ("แตะจอเพื่อถามหุ่นยนต์") = มีคนมาใหม่ → โบกทักเสมอ
   // (ดักแบบ capture จึงทำงานก่อน stopAttract — attractOn ยังเป็น true ตอนนี้)
-  if (quiet || attractOn) greet();
+  if (quiet || attractOn) greet(false);   // แตะจอ: พูดทักอย่างเดียว (แขนโบกเฉพาะตอนกล้องเห็นคน)
 }
 document.addEventListener("pointerdown", onActivity, true);
 document.addEventListener("keydown", onActivity, true);
@@ -849,6 +871,7 @@ document.addEventListener("keydown", (e) => {
 
 // รหัสใน qr_codes.json → ส่งเป็นคำถามให้ AI (ได้รูป/แผนผังเหมือนถามเอง) หรือพูดคำตอบตายตัวเลย
 function onScan(code) {
+  if (openLoginQr(code)) return;   // บัตร QR เข้าระบบคนดี → เปิดระบบเข้าบัญชีคนนั้น
   if (attractOn) stopAttract();
   closeTour();
   if (busy() || announcing) return;
@@ -856,7 +879,8 @@ function onScan(code) {
   fetch("/qr?code=" + encodeURIComponent(code) + "&lang=" + lang)
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
-      if (!d) { stopAnswer(); addMsg("bot", t().qrUnknown, { warn: true }); return; }
+      // ไม่รู้จักรหัส: โชว์รหัสเป็นข้อความผู้ใช้ด้วย — จอแนวตั้งสลับไปหน้าแชทเมื่อมีข้อความผู้ใช้ (สแกนจากหน้าแรกจะได้เห็นผล)
+      if (!d) { stopAnswer(); addMsg("user", code, { qr: true }); addMsg("bot", t().qrUnknown, { warn: true }); return; }
       if (d.question) { ask(d.question, { qr: true }); return; }
       stopAnswer();
       addMsg("user", d.label, { qr: true });
@@ -936,6 +960,8 @@ function openMenu(b) {
     (it.distance ? `<p class="dist">🚗 ${t().fromCollege} ${escapeHtml(it.distance)}</p>` : "") +
     // ร้านอาหาร/ตลาด: เวลาเปิด โทร ที่อยู่ (มีเท่าไหร่โชว์เท่านั้น)
     (it.hours ? `<p class="dist">⏰ ${t().openHours} ${escapeHtml(it.hours)}</p>` : "") +
+    (it.checkin ? `<p class="dist">🔑 ${escapeHtml(it.checkin)}</p>` : "") +
+    (it.price ? `<p class="dist">💰 ${t().price} ${escapeHtml(it.price)}</p>` : "") +
     (it.phone ? `<p class="dist">📞 ${t().tel} ${escapeHtml(it.phone)}</p>` : "") +
     (it.address ? `<p class="dist">🏠 ${escapeHtml(it.address)}</p>` : "") +
     (code ? `<div class="place-qr">${code}<span><b>${t().scanMap}</b><small>${t().scanMapSub}</small></span></div>` : "") +
@@ -963,7 +989,10 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (action === "showMap") { showMap(); return; }
-  if (action === "showDirectors") { (menuData ? Promise.resolve() : loadMenu()).then(showDirectors); return; }
+  if (action === "showPrograms") { showPrograms(); return; }
+  if (action === "showProgram") { showProgram(PROGRAMS[+b.dataset.i]); return; }
+  if (action === "showStaff") { (menuData ? Promise.resolve() : loadMenu()).then(() => showStaff(b.dataset.g)); return; }
+  if (action === "showDirectors") { (menuData ? Promise.resolve() : loadMenu()).then(() => showDirectors(b.dataset.prov)); return; }
   if (action === "showGuide") { addMsg("bot", t()[b.dataset.msg] || "", { image: b.dataset.img, noTour: true, imageName: b.textContent.trim() }); return; }   // คู่มือเป็นรูป → ขึ้นแผงซ้ายเหมือนแผนผัง
   if (action === "campusTour") { openTour(); return; }
   // ปฏิทินแนะแนว / คลังภาพ / แบบประเมิน และปุ่มข้างในแผง (extras.js)
@@ -975,14 +1004,79 @@ function showAllMenu() {
   Board.show("menu", $("allMenuTpl").innerHTML, t().allMenuTitle, t().allMenuSub, "☰");
   $("boardBody").querySelectorAll("[data-t]").forEach((e) => { if (t()[e.dataset.t]) e.innerHTML = t()[e.dataset.t]; });
 }
-// ข้อมูล ผอ.สอจ.สระบุรี: รายชื่อพร้อมรูปทางซ้าย → แตะท่านไหน ถาม AI ประวัติท่านนั้น (คำตอบขึ้นรูปท่านทางซ้ายเอง)
-function showDirectors() {
-  const list = (menuData && menuData.directors) || [];
-  if (!list.length) return;
-  Board.show("menu", '<div class="menu-list">' + list.map((d) =>
+// ข้อมูลผู้บริหารอาชีวศึกษาภาคกลาง: เลือกจังหวัด → รายชื่อพร้อมรูป → แตะท่านไหน ถาม AI (คำตอบขึ้นรูปท่านทางซ้ายเอง)
+function showDirectors(prov) {
+  const groups = (menuData && menuData.director_groups) || [];
+  if (!groups.length) {   // เซิร์ฟเวอร์รุ่นเก่า: มีแต่สระบุรี
+    const list = (menuData && menuData.directors) || [];
+    if (list.length) dirList(list, t().directorsTitle, "");
+    return;
+  }
+  const g = prov !== undefined && groups[+prov];
+  if (!g) {
+    menuStep(t().directorsTitle, '<div class="menu-grid">' + groups.map((x, k) =>
+      `<button type="button" class="menu-btn" data-action="showDirectors" data-prov="${k}"><em>👔</em>` +
+      `<span>${escapeHtml(x.province)}<small>${x.items.length} ${t().dirCount}</small></span></button>`).join("") +
+      "</div>", "", t().directorsPick);
+    return;
+  }
+  dirList(g.items, `${t().directorsProv}${g.province}`, 'data-action="showDirectors"');
+}
+// บุคลากรวิทยาลัย: เลือกกลุ่ม (ผู้บริหาร / แผนกวิชา / เจ้าหน้าที่) → รายชื่อพร้อมรูป → แตะคน ถาม AI (คำตอบขึ้นรูปคนนั้นทางซ้ายเอง)
+function showStaff(gi) {
+  const groups = (menuData && menuData.staff_groups) || [];
+  if (!groups.length) return;
+  const g = gi !== undefined && groups[+gi];
+  const label = (x) => (x.is_dept ? t().staffDept : "") + x.name;
+  if (!g) {
+    menuStep(t().staffTitle, '<div class="menu-grid">' + groups.map((x, k) =>
+      `<button type="button" class="menu-btn" data-action="showStaff" data-g="${k}"><em>${x.items.length}</em>` +
+      `<span>${escapeHtml(label(x))}<small>${x.items.length} ${t().dirCount}</small></span></button>`).join("") +
+      "</div>", "", t().staffPick);
+    return;
+  }
+  menuStep(label(g), '<div class="menu-list">' + g.items.map((d) =>
     `<button type="button" class="menu-item" data-q="${escapeHtml(d.q.th)}" data-q-en="${escapeHtml(d.q.en)}">` +
     `<img class="person" src="${d.photo}" alt=""><span><b>${L(d.name)}</b><small>${L(d.role)}</small></span></button>`).join("") +
-    "</div>", t().directorsTitle, t().directorsSub, "👔");
+    "</div>", 'data-action="showStaff"', t().staffSub);
+}
+// ---- แนะนำสาขาวิชา: ป้ายแนะนำแผนกวิชา (static/programs/<slug>.jpg, รูปย่อ <slug>_s.jpg) ----
+// [slug, ชื่อไทย, ชื่ออังกฤษ, สาขาแต่ละระดับ (ตาม หลักสูตรที่เปิดสอน ใน college_data.json)]
+const PROGRAMS = [
+  ["auto", "ช่างยนต์", "Automotive Mechanics", "ปวช. ช่างยนต์ · ปวส. เทคนิคเครื่องกล"],
+  ["ev", "ยานยนต์ไฟฟ้า", "Electric Vehicle Technology", "ปวช. ยานยนต์ไฟฟ้า · ปวส. เทคนิคยานยนต์ไฟฟ้า"],
+  ["machine", "ช่างกลโรงงาน", "Factory Mechanics & Production", "ปวช. ช่างกลโรงงาน · ปวส. เทคนิคการผลิต"],
+  ["welding", "ช่างเชื่อมโลหะ", "Welding", "ปวช. ช่างเชื่อมโลหะ · ปวส. เทคนิคโลหะ"],
+  ["electrical", "ช่างไฟฟ้ากำลัง", "Electrical Power", "ปวช. ช่างไฟฟ้ากำลัง · ปวส. ไฟฟ้า"],
+  ["electronics", "เทคโนโลยีอิเล็กทรอนิกส์", "Electronics Technology", "ปวช. ช่างอิเล็กทรอนิกส์ · ปวส. อิเล็กทรอนิกส์"],
+  ["mecha", "เมคคาทรอนิกส์และหุ่นยนต์", "Mechatronics & Robotics", "ปวช. เมคคาทรอนิกส์ · ปวส. เมคคาทรอนิกส์และหุ่นยนต์"],
+  ["industrial", "เทคนิคอุตสาหกรรม", "Industrial Technician", "ปวช. ช่างซ่อมบำรุง · ปวส. เทคนิคอุตสาหกรรม"],
+  ["computer", "เทคโนโลยีคอมพิวเตอร์", "Computer Technology", "ปวช. ช่างเทคนิคคอมพิวเตอร์ · ปวส. เทคโนโลยีคอมพิวเตอร์"],
+  ["it", "เทคโนโลยีสารสนเทศ", "Information Technology", "ปวช. · ปวส. เทคโนโลยีสารสนเทศ"],
+  ["dbt", "เทคโนโลยีธุรกิจดิจิทัล", "Digital Business Technology", "ปวช. คอมพิวเตอร์ธุรกิจ · ปวส. เทคโนโลยีธุรกิจดิจิทัล"],
+  ["accounting", "การบัญชี", "Accounting", "ปวช. · ปวส. การบัญชี"],
+  ["marketing", "การตลาด", "Marketing", "ปวช. · ปวส. การตลาด"],
+];
+function showPrograms() {
+  const en = lang === "en";
+  menuStep(t().programsTitle, '<div class="menu-list programs">' + PROGRAMS.map(([slug, th, eng, lv], i) =>
+    `<button type="button" class="menu-item" data-action="showProgram" data-i="${i}">` +
+    `<img class="sign" src="static/programs/${slug}_s.jpg" alt=""><span><b>${escapeHtml(en ? eng : th)}</b><small>${escapeHtml(en ? "Vocational Certificate · Diploma" : lv)}</small></span></button>`).join("") +
+    "</div>", "", t().programsSub);
+}
+function showProgram(p) {
+  if (!p) return;
+  const name = lang === "en" ? p[2] : p[1];
+  const msg = t().programMsg.replace("{name}", name);
+  addMsg("user", (lang === "en" ? "" : "แผนกวิชา") + name);
+  addMsg("bot", msg, { image: `static/programs/${p[0]}.jpg`, noTour: true, imageName: name });
+  if (!busy()) { setState("answering"); speakAnswer(msg, lang, true); }
+}
+function dirList(list, title, back) {
+  menuStep(title, '<div class="menu-list">' + list.map((d) =>
+    `<button type="button" class="menu-item" data-q="${escapeHtml(d.q.th)}" data-q-en="${escapeHtml(d.q.en)}">` +
+    `<img class="person" src="${d.photo}" alt=""><span><b>${L(d.name)}</b><small>${L(d.role)}</small></span></button>`).join("") +
+    "</div>", back, t().directorsSub);
 }
 function askChip(b) {
   const q = (lang === "en" && b.dataset.qEn) || b.dataset.q || b.textContent.trim();
@@ -996,21 +1090,55 @@ const tourEl = $("tourView"), tourFrame = tourEl.querySelector("iframe");
 // ใช้เปิดลิงก์ในคำตอบด้วย (เช่น ฟอร์มสมัครเรียนออนไลน์) — เว็บนอกดักการแตะใน iframe ไม่ได้ (คนละ origin)
 // เลยให้เวลานานกว่าก่อนกลับโหมดรอ จะได้กรอกฟอร์มทัน
 const EXTERNAL_IDLE_MS = 15 * 60 * 1000;
+// ระบบที่นักเรียนเข้าด้วยบัตร QR ที่หุ่น (QR = ลิงก์เข้าระบบ) — ใช้เครื่องร่วมกัน จึงต้อง:
+// เปิดจากปุ่มหน้าแรก = ออกจากระบบคนก่อนก่อน, ปิดหน้า = สั่งออกจากระบบ, ไม่มีใครแตะสั้น ๆ ก็ปิดเอง
+const LOGIN_SITES = [{
+  base: "https://thaluangcementhaianusorn.github.io/TLDee/",   // ระบบคนดี (TLDee)
+  qr: /#\/q\/[^\/\s?#]+\/[0-9a-fA-F]{12}/,                     // แบบเดียวกับ parseQrLogin ของ TLDee
+  out: "#/out",                                                  // หน้าออกจากระบบของ TLDee
+  idleMs: 2 * 60 * 1000,
+}];
+const loginSite = (url) => LOGIN_SITES.find((s) => String(url || "").startsWith(s.base));
 let tourOpen = false, tourIdleMs = TOUR_IDLE_MS;
 function openTour(src = TOUR_SRC) {
   if (tourOpen) return;
   cancelMic();
   stopSpeech();
   tourOpen = true; idleSince = Date.now();
-  tourIdleMs = src === TOUR_SRC ? TOUR_IDLE_MS : EXTERNAL_IDLE_MS;
+  const site = loginSite(src);
+  if (site && !site.qr.test(src)) src = site.base + site.out;   // ปุ่มหน้าแรก → เริ่มจากยังไม่เข้าระบบเสมอ
+  tourIdleMs = src === TOUR_SRC ? TOUR_IDLE_MS : site ? site.idleMs : EXTERNAL_IDLE_MS;
   tourFrame.src = src;
   tourEl.classList.add("open");
 }
+// สแกนบัตร QR เข้าระบบ: เปิดหน้าระบบ (หรือสลับคน ถ้าเปิดอยู่แล้ว) — ใช้แค่ส่วน #/q/... กับที่อยู่ที่รู้จัก ไม่เปิดเว็บอื่นตาม QR
+function openLoginQr(code) {
+  const site = LOGIN_SITES.find((s) => s.qr.test(code));
+  if (!site) return false;
+  const url = site.base + code.match(site.qr)[0];
+  if (attractOn) stopAttract();
+  if (tourOpen && loginSite(tourFrame.src) === site) { tourFrame.src = url; idleSince = Date.now(); return true; }
+  closeTour();
+  openTour(url);
+  return true;
+}
+// แตะในเว็บระบบ (คนละ origin) หน้านี้มองไม่เห็น แต่โฟกัสย้ายเข้า iframe → นับว่ามีคนใช้ แล้วดึงโฟกัสกลับ
+// ไม่งั้นเครื่องสแกนจะ "พิมพ์" รหัสคนถัดไปลงเว็บนั้นแทนหน้าหุ่น (คีย์บอร์ดบนจอก็พิมพ์ลงเว็บที่ฝังไม่ได้อยู่แล้ว)
+window.addEventListener("blur", () => {
+  if (!tourOpen || !loginSite(tourFrame.src)) return;
+  idleSince = Date.now();
+  setTimeout(() => { if (document.activeElement === tourFrame) tourEl.focus({ preventScroll: true }); }, 50);
+});
+tourEl.tabIndex = -1;
 function closeTour() {
   if (!tourOpen) return;
   tourOpen = false; idleSince = Date.now();
   tourEl.classList.remove("open");
-  tourFrame.src = "about:blank";
+  const site = loginSite(tourFrame.src);
+  if (site) {   // ออกจากระบบให้ก่อน (โหลดหน้า #/out ซ่อนไว้) แล้วค่อยทิ้งหน้า
+    tourFrame.src = site.base + site.out;
+    setTimeout(() => { if (!tourOpen) tourFrame.src = "about:blank"; }, 8000);
+  } else tourFrame.src = "about:blank";
   stopSpeech();   // ปิดทัวร์ตอนหุ่นยังพูดชื่อสถานที่อยู่ → หยุดด้วย
 }
 // แตะ/ลากในทัวร์ไม่ถึง document หน้านี้ → ดักใน iframe เองเพื่อนับว่ายังมีคนใช้อยู่ (ไฟล์เดียวกัน origin เดียวกัน)
@@ -1060,7 +1188,12 @@ applyLang(lang);   // ตั้งภาษา + ส่งสถานะ idle �
 const evtSrc = PREVIEW ? {} : new EventSource("/events");
 evtSrc.onmessage = (e) => {
   if (e.data === "mic-start" && !listening && !busy()) { stopAttract(); closeTour(); onActivity(); toggleMic(); }
-  if (e.data === "greet") { stopAttract(); greet(); }   // เซนเซอร์เจอคนเดินมา
+  if (e.data === "greet") {   // กล้องเห็นคนเดินมา → ทักพร้อมโบกแขน
+    stopAttract();
+    // กำลังพูดทักจากการแตะจออยู่ (แตะพร้อมเดินเข้ามา) → โบกแขนตามอย่างเดียว ไม่พูดซ้ำ
+    if (greeting && !PREVIEW) fetch("/greet", { method: "POST" }).catch(() => {});
+    else greet(true);
+  }
 };
 
 // ---- โหมดรอ: ไม่มีใครใช้นาน → เปิดวิดีโอวนเต็มจอ, แตะจอ/เซนเซอร์เจอคน → กลับหน้าถามตอบ (เริ่มคุยใหม่) ----

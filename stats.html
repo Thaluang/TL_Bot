@@ -72,6 +72,9 @@
   .err.show,.warn.show{display:block}
 
   /* ---- สถิติ ---- */
+  .ev-kpis .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .ev-h{font-size:.95rem;margin:6px 0 4px}
+  .ev-tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:#fdecea;color:#b3261e;white-space:nowrap}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
   .kpi .label{font-size:.82rem;color:var(--muted)}
   .kpi .value{font-size:2.2rem;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -182,6 +185,14 @@
   .sv-tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
   .sv-tbl td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
   .sv-tbl td.stg{color:var(--violet);white-space:nowrap;font-size:.82rem}
+  .qh-tbl td{vertical-align:top}
+  .qh-tbl td.a{white-space:pre-wrap;color:var(--muted);font-size:.85rem;max-width:520px}
+  .qh-tbl td.a.short{max-height:5.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;cursor:pointer}
+  .qh-src{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;background:var(--surface-2);white-space:nowrap}
+  .qh-src.error{background:#fbebeb;color:#b42318}
+  .qh-bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .qh-bar .inp{flex:1;min-width:220px}
+  .qh-pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px}
   .sv-tbl tr.sum td{font-weight:600;background:var(--surface-2)}
   @media (max-width:760px){body{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
     .brand{margin:0 12px 0 0}.who{margin:0 0 0 auto;border:0;padding:0}main{padding:20px 14px}}
@@ -195,6 +206,8 @@
   <button class="tab" id="guidanceTab" data-view="guidance">📅 ปฏิทินแนะแนว</button>
   <button class="tab" id="galleryTab" data-view="gallery">🖼️ คลังภาพกิจกรรม</button>
   <button class="tab" id="surveyTab" data-view="survey">📝 ผลแบบประเมิน</button>
+  <button class="tab" id="evalTab" data-view="eval">🎯 ผลวัดคุณภาพการตอบ</button>
+  <button class="tab" id="historyTab" data-view="history">🗂️ ประวัติคำถาม</button>
   <button class="guide" id="adminGuideBtn" type="button">📖 คู่มือผู้ดูแลระบบ</button>
   <div class="who" id="who"></div>
 </aside>
@@ -347,6 +360,36 @@
     </section>
     <div class="card" style="margin-top:12px"><h2>ตอนที่ 3 ข้อเสนอแนะ</h2><p class="hint">30 รายการล่าสุด (ทั้งหมดอยู่ในไฟล์ดาวน์โหลด)</p><ul class="rows" id="svComments"></ul></div>
   </section>
+  <section class="view" id="view-eval">
+    <div class="title"><div><h1>ผลวัดคุณภาพการตอบ</h1><p>ทดสอบอัตโนมัติด้วยชุดคำถามจริง · ความแม่นยำ การปฏิเสธคำถามนอกฐานข้อมูล และเวลาตอบ</p></div></div>
+    <!-- ผลวัดคุณภาพการตอบรอบล่าสุด (eval/run_eval.py → /eval.json) -->
+    <div class="card" id="evNone" hidden><p class="hint" style="margin:0">ยังไม่มีผลวัด — รัน <code>python eval/run_eval.py</code> ในโฟลเดอร์ robot ของหุ่น</p></div>
+    <section class="card ev-card" id="evCard" hidden>
+      <p class="hint" id="evHint"></p>
+      <div class="kpis ev-kpis">
+        <div class="kpi"><div class="label">ความแม่นยำ (ตอบถูกครบ)</div><div class="value" id="evAcc">–</div><div class="sub" id="evAccSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">ปฏิเสธถูกต้อง เมื่อถามนอกฐานข้อมูล</div><div class="value" id="evRef">–</div><div class="sub" id="evRefSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">เวลาถึงประโยคแรก (มัธยฐาน)</div><div class="value" id="evFirst">–</div><div class="sub" id="evFirstSub">&nbsp;</div></div>
+        <div class="kpi"><div class="label">ตอบไม่สำเร็จ</div><div class="value" id="evErr">–</div><div class="sub" id="evN">&nbsp;</div></div>
+      </div>
+      <div class="grid">
+        <div><h3 class="ev-h">แยกตามหมวด (คำถามในฐานข้อมูล)</h3><ul class="rows" id="evCats"></ul></div>
+        <div><h3 class="ev-h">ข้อที่ไม่ผ่าน</h3><ul class="rows" id="evFails"></ul></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ===== ประวัติคำถามทั้งหมด (มีคำตอบของคนอื่น → ต้องใส่รหัส) ===== -->
+  <section class="view" id="view-history">
+    <div class="title"><div><h1>ประวัติคำถามทั้งหมด</h1><p>ทุกคำถามที่เคยถามหุ่น พร้อมคำตอบ · ใหม่สุดอยู่บน (เริ่มเก็บคำถามตั้งแต่ 6 พ.ย. 2569 · คำตอบเริ่มเก็บตั้งแต่ 3 ธ.ค. 2569)</p></div>
+      <a class="btn g" href="/questions.csv" download>⬇️ ดาวน์โหลด Excel (CSV)</a></div>
+    <div class="err" id="qhErr">โหลดประวัติคำถามไม่ได้ — เซิร์ฟเวอร์หุ่นเปิดอยู่ไหม?</div>
+    <div class="card" id="historyArea">
+      <form class="qh-bar" id="qhForm"><input class="inp" id="qhSearch" placeholder="ค้นหาในคำถามหรือคำตอบ เช่น สมัครเรียน"><button class="btn" type="submit">ค้นหา</button><span class="hint" id="qhCount"></span></form>
+      <table class="sv-tbl qh-tbl"><thead><tr><th>วันเวลา</th><th>คำถาม</th><th>คำตอบ (แตะเพื่อดูเต็ม)</th><th>ที่มา</th></tr></thead><tbody id="qhRows"></tbody></table>
+      <div class="qh-pager"><button class="btn g sm" type="button" id="qhPrev">ก่อนหน้า</button><span id="qhPage"></span><button class="btn g sm" type="button" id="qhNext">ถัดไป</button></div>
+    </div>
+  </section>
 </main>
 
 <script src="demo.js"></script>
@@ -417,6 +460,33 @@ function load() {
 }
 load();
 setInterval(load, 30000);
+
+// ================= ผลวัดคุณภาพการตอบ (/eval.json รอบล่าสุด) =================
+const EV_NAME = { partial: "ถูกบางส่วน", wrong: "ผิด", refused: "ปฏิเสธ", hallucinated: "แต่งข้อมูล", answered_general: "ตอบความรู้ทั่วไป" };
+const pct = (n, d) => (d ? (100 * n / d).toFixed(1) + "%" : "–");
+function loadEval() {
+  fetch("/eval.json").then((r) => (r.ok ? r.json() : {})).then((d) => {
+    const none = !d || !d.in;
+    $("evCard").hidden = none; $("evNone").hidden = !none;
+    if (none) return;
+    $("evHint").textContent = `ทดสอบอัตโนมัติ ${d.date} · คำถาม ${d.in.total + d.out.total} ข้อ · ตรวจคำตอบโดย ${d.judge} เทียบกับคำตอบอ้างอิงจากรายงาน SAR`;
+    $("evAcc").textContent = pct(d.in.correct, d.in.total);
+    $("evAccSub").textContent = `ถูก ${d.in.correct}/${d.in.total} · บางส่วน ${d.in.partial} · ผิด ${d.in.wrong} · ปฏิเสธ ${d.in.refused}`;
+    $("evRef").textContent = pct(d.out.refused, d.out.total);
+    $("evRefSub").textContent = `${d.out.refused}/${d.out.total} · แต่งข้อมูล ${d.out.hallucinated} · ตอบความรู้ทั่วไป ${d.out.answered_general}`;
+    $("evFirst").innerHTML = d.first_s ? `${d.first_s.median}<span class="unit">วินาที</span>` : "–";
+    $("evFirstSub").textContent = d.first_s ? `เฉลี่ย ${d.first_s.mean} · p90 ${d.first_s.p90} วินาที` : "";
+    $("evErr").textContent = d.errors;
+    $("evN").textContent = `ในฐานข้อมูล ${d.in.total} · นอกฐานข้อมูล ${d.out.total} ข้อ`;
+    $("evCats").innerHTML = (d.categories || []).map((c) =>
+      `<li><span class="q">${esc(c.category)}</span><span class="c">${c.correct}/${c.total}</span>` +
+      `<span class="bar"><i style="width:${(c.correct / Math.max(1, c.total)) * 100}%"></i></span></li>`).join("");
+    $("evFails").innerHTML = (d.failures || []).length ? d.failures.map((f) =>
+      `<li><span class="q">${esc(f.question)}</span><span class="ev-tag">${esc(EV_NAME[f.verdict] || f.verdict)}</span>` +
+      `<small>${esc(f.reason)}</small></li>`).join("") : '<li class="empty">ผ่านทุกข้อ 🎉</li>';
+  }).catch(() => {});
+}
+LOADERS.eval = loadEval;   // โหลดตอนเปิดแท็บ
 
 // ================= คำตอบที่ครูเพิ่ม (จากคำถามที่ได้ 1–2 ดาว) =================
 let taItems = [];
@@ -835,6 +905,39 @@ function loadSurvey() {
   }).catch(() => $("svErr").classList.add("show"));
 }
 LOADERS.survey = loadSurvey;
+
+// ================= ประวัติคำถาม (/admin/questions ทีละ 50 ข้อ) =================
+const QH_SRC = { ai: "AI ตอบ", cache: "คำตอบที่จำไว้", offline: "โหมดออฟไลน์", qr: "สแกน QR", error: "ผิดพลาด", "": "ยังไม่เก็บคำตอบ" };
+let qhPage = 1, qhQuery = "", qhPages = 1;
+function loadHistory() {
+  const url = "/admin/questions?page=" + qhPage + "&q=" + encodeURIComponent(qhQuery);
+  return fetch(url).then(jsonOf).then(({ r, d }) => {
+    if (adminGate(r, "historyArea")) return;
+    if (!r.ok) throw new Error(d.error || r.status);
+    logged = true; setWho(); $("qhErr").classList.remove("show");
+    qhPages = Math.max(1, Math.ceil(d.total / d.per_page));
+    $("qhCount").textContent = (qhQuery ? "พบ " : "ทั้งหมด ") + nf.format(d.total) + " คำถาม";
+    $("qhPage").textContent = "หน้า " + d.page + " / " + qhPages;
+    $("qhPrev").disabled = d.page <= 1; $("qhNext").disabled = d.page >= qhPages;
+    $("qhRows").innerHTML = d.items.length ? d.items.map((x) =>
+      `<tr><td class="n">${esc(x.ts)}</td><td>${esc(x.question)}</td><td class="a short">${esc(x.answer)}</td>` +
+      `<td><span class="qh-src ${esc(x.source)}">${esc(QH_SRC[x.source] || x.source)}</span>` +
+      (x.timing ? `<div class="hint" style="font-size:.75rem;margin-top:4px">${esc(x.timing)}</div>` : "") + `</td></tr>`).join("")
+      : '<tr><td colspan="4" class="hint">ไม่พบคำถาม</td></tr>';
+  }).catch(() => $("qhErr").classList.add("show"));
+}
+$("qhForm").addEventListener("submit", (e) => { e.preventDefault(); qhQuery = $("qhSearch").value.trim(); qhPage = 1; loadHistory(); });
+$("qhPrev").addEventListener("click", () => { if (qhPage > 1) { qhPage--; loadHistory(); } });
+$("qhNext").addEventListener("click", () => { if (qhPage < qhPages) { qhPage++; loadHistory(); } });
+$("qhRows").addEventListener("click", (e) => { const td = e.target.closest("td.a"); if (td) td.classList.toggle("short"); });
+LOADERS.history = loadHistory;
+// เรียลไทม์: อยู่หน้าแรกของแท็บนี้ → ดึงใหม่ทุก 5 วิ คำถามใหม่ขึ้นเองไม่ต้องรีเฟรช
+// (เว้นตอนกำลังเปิดอ่านคำตอบเต็ม หรือกำลังพิมพ์ค้นหา ไม่ให้ตารางกระตุกใต้มือ)
+setInterval(() => {
+  if (currentView !== "history" || qhPage !== 1 || document.hidden) return;
+  if (document.activeElement === $("qhSearch") || document.querySelector("#qhRows td.a:not(.short)")) return;
+  loadHistory();
+}, 5000);
 setInterval(() => { if (currentView === "survey") loadSurvey(); }, 30000);
 
 if (location.hash.length > 1) showView(location.hash.slice(1));

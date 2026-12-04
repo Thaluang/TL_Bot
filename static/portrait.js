@@ -15,12 +15,17 @@
       if (typeof o[k] === "string") o[k] = stripEmoji(o[k]);
       else if (o[k] && typeof o[k] === "object") cleanTable(o[k]);
     }
-  })(T.th);
+  })(T);
   T.th.seeLeft = "ดูรูปใหญ่ด้านบน";   // จอแนวตั้งรูปขึ้นด้านบนแชท ไม่ใช่ทางซ้าย
   T.th.intro = "สวัสดีครับ วันนี้มาติดต่อเรื่องอะไรครับ แตะปุ่มด้านล่างแล้วพูดได้เลย หรือพิมพ์คำถามก็ได้ครับ";
   T.th.mapMsg = "นี่คือแผนผังวิทยาลัยครับ ดูด้านบนได้เลย แตะที่รูปเพื่อขยาย\n\nเยี่ยมชมวิทยาลัยแบบ 3 มิติได้ด้วยนะครับ แตะปุ่มด้านล่างได้เลย";
   T.th.overviewMsg = "นี่คือภาพรวมการทำงานของผมครับ แตะรูปเพื่อขยายเต็มจอได้เลยครับ";
   T.th.guideMsg = "นี่คือคู่มือการใช้งานหุ่นครับ แตะรูปเพื่อขยายเต็มจอได้เลยครับ";
+  T.en.seeLeft = "See the large picture above";
+  T.en.intro = "Hi! How can I help you today? Tap the button below and speak, or type your question.";
+  T.en.mapMsg = "Here is the campus map. It is shown above, tap it to zoom in.\n\nYou can also visit the campus in 3D, just tap the button below.";
+  T.en.overviewMsg = "Here is how I work. Tap the picture to view it full screen.";
+  T.en.guideMsg = "Here is my user guide. Tap the picture to view it full screen.";
 
   function cleanNode(root) {
     if (root.nodeType === 3) { fix(root); return; }
@@ -93,7 +98,9 @@
   // แถบบนของหน้าเว็บเต็มจอ: ระบบของวิทยาลัย / ทัวร์ 3 มิติ / ลิงก์จากคำตอบ AI
   const origOpenTour = openTour;
   openTour = function (src) {
-    const sys = src && Object.values(systems).find((s) => s.url === src);
+    // ตรงลิงก์ปุ่มเป๊ะ ๆ ก่อน ไม่งั้นดูว่าอยู่ใต้ที่อยู่ของระบบไหน (เช่น สแกนบัตรเข้าระบบคนดี = .../TLDee/#/q/...)
+    const all = Object.values(systems);
+    const sys = src && (all.find((s) => s.url === src) || all.find((s) => src.startsWith(s.url.split("#")[0])));
     if (sys) setBar(sys.title, sys.sub, sys.color, sys.icon, sys.url);
     else if (!src || /campus_tour/.test(src)) setBar("ทัวร์วิทยาลัย 3 มิติ", "ชมวิทยาลัยแบบเสมือนจริง", "#d0356c", "i-cube");
     else { let host = src; try { host = new URL(src).host; } catch (e) {} setBar("เว็บไซต์", host, "#1d5fd6", "i-globe"); }
@@ -117,18 +124,58 @@
   }
 
   // ---------- เมนูอื่นๆ (ใช้ทั้งแผงหน้าแรก และ "เมนูทั้งหมด" ที่ screen.js เปิดตอนกดย้อนกลับจากเมนูที่เที่ยว) ----------
+  // [คีย์, ไอคอน, ชื่อ, คำอธิบาย, คำถาม] — ภาษาไทย / ภาษาอังกฤษ
   const MORE = [
-    ["trips", "i-mount", "ที่เที่ยวสระบุรี", "วัด น้ำตก ธรรมชาติ", "สระบุรีมีที่เที่ยวที่ไหนบ้าง"],
-    ["food", "i-food", "ร้านอาหาร", "ก๋วยเตี๋ยว หมูกระทะ ตามสั่ง", "ร้านอาหารใกล้วิทยาลัยมีที่ไหนบ้าง"],
-    ["cafe", "i-coffee", "คาเฟ่แนะนำ", "กาแฟ ระบายสี", "คาเฟ่ใกล้วิทยาลัยมีที่ไหนบ้าง"],
-    ["stay", "i-bed", "ที่พักใกล้วิทยาลัย", "รีสอร์ท ห้องพัก", "ที่พักใกล้วิทยาลัยมีที่ไหนบ้าง"],
-    ["market", "i-store", "ตลาด", "ตลาดนัด ตลาดสด", "ตลาดใกล้วิทยาลัยมีที่ไหนบ้าง"],
-    ["souvenirs", "i-gift", "ของฝากสระบุรี", "OTOP ของกินขึ้นชื่อ", "ของฝากขึ้นชื่อของสระบุรีมีอะไรบ้าง"],
+    ["trips", "i-mount", "ที่เที่ยวสระบุรี", "วัด น้ำตก ธรรมชาติ", "สระบุรีมีที่เที่ยวที่ไหนบ้าง",
+      "Places to visit", "Temples, waterfalls, nature", "What are the places to visit in Saraburi?"],
+    ["food", "i-food", "ร้านอาหาร", "ก๋วยเตี๋ยว หมูกระทะ ตามสั่ง", "ร้านอาหารใกล้วิทยาลัยมีที่ไหนบ้าง",
+      "Places to eat", "Noodles, mookata, made-to-order", "Where can I eat near the college?"],
+    ["cafe", "i-coffee", "คาเฟ่แนะนำ", "กาแฟ ระบายสี", "คาเฟ่ใกล้วิทยาลัยมีที่ไหนบ้าง",
+      "Cafés", "Coffee and painting", "Are there cafés near the college?"],
+    ["stay", "i-bed", "ที่พักสระบุรี", "ใกล้วิทยาลัย · ทั่วสระบุรี", "ที่พักใกล้วิทยาลัยมีที่ไหนบ้าง",
+      "Places to stay", "Near the college · Around Saraburi", "Where can I stay near the college?"],
+    ["market", "i-store", "ตลาด", "ตลาดนัด ตลาดสด", "ตลาดใกล้วิทยาลัยมีที่ไหนบ้าง",
+      "Markets", "Evening and fresh markets", "Are there markets near the college?"],
+    ["souvenirs", "i-gift", "ของฝากสระบุรี", "OTOP ของกินขึ้นชื่อ", "ของฝากขึ้นชื่อของสระบุรีมีอะไรบ้าง",
+      "Local souvenirs", "OTOP and local food", "What are the famous souvenirs from Saraburi?"],
+    ["ayutthaya", "i-land", "เที่ยวอยุธยา", "วัด ที่เที่ยว ที่พัก ร้านอาหาร", "อยุธยามีที่เที่ยวที่ไหนบ้าง",
+      "Visit Ayutthaya", "Temples, sights, stays, food", "What are the places to visit in Ayutthaya?"],
   ];
-  $("pvMoreTiles").innerHTML = MORE.map(([k, ic, name, , q]) =>
-    `<button type="button" class="tile" data-menu="${k}" data-q="${q}"><span class="ti">${ICON(ic)}</span>${name}</button>`).join("");
-  $("allMenuTpl").innerHTML = '<div class="menu-grid">' + MORE.map(([k, ic, name, sub, q]) =>
-    `<button type="button" class="menu-btn" data-menu="${k}" data-q="${q}"><em>${ICON(ic)}</em><span>${name}<small>${sub}</small></span></button>`).join("") + "</div>";
+  function drawMore() {
+    const en = lang === "en";
+    $("pvMoreTiles").innerHTML = MORE.map(([k, ic, name, , q, nameEn, , qEn]) =>
+      `<button type="button" class="tile" data-menu="${k}" data-q="${q}" data-q-en="${qEn}"><span class="ti">${ICON(ic)}</span>${en ? nameEn : name}</button>`).join("");
+    $("allMenuTpl").innerHTML = '<div class="menu-grid">' + MORE.map(([k, ic, name, sub, q, nameEn, subEn, qEn]) =>
+      `<button type="button" class="menu-btn" data-menu="${k}" data-q="${q}" data-q-en="${qEn}"><em>${ICON(ic)}</em><span>${en ? nameEn : name}<small>${en ? subEn : sub}</small></span></button>`).join("") + "</div>";
+  }
+  drawMore();
+
+  // ---------- ภาษา ไทย/EN ----------
+  // ข้อความที่เขียนไว้ในหน้า (data-en) สลับตามภาษา, ข้อความจาก screen.js (T.en) สลับเองใน applyLang
+  // AI ตอบ/พูด/ฟังเสียงเป็นภาษาที่เลือก (screen.js ส่ง lang ไปเซิร์ฟเวอร์)
+  function drawLang() {
+    const en = lang === "en";
+    document.querySelectorAll("[data-en]").forEach((e) => {
+      if (e.dataset.th === undefined) e.dataset.th = e.innerHTML;
+      e.innerHTML = en ? e.dataset.en : e.dataset.th;
+    });
+    document.querySelectorAll(".lang-tg button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+    drawMore();
+  }
+  window.addEventListener("lang-change", drawLang);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".lang-tg button");
+    if (!b || b.dataset.lang === lang) return;
+    applyLang(b.dataset.lang);
+    // ยังไม่ได้คุยกัน → วาดคำทักทายใหม่เป็นภาษาที่เลือก (คุยไปแล้วไม่ล้าง)
+    if (!$("chat").querySelector(".msg.user")) { keepChat = body.classList.contains("view-chat"); newChat(); }
+  });
+  // คนใหม่มา (หน้ารอเปิด) → กลับเป็นภาษาไทย
+  const origStartAttract = startAttract;
+  startAttract = function () {
+    if (lang !== "th") applyLang("th");
+    return origStartAttract.apply(this, arguments);
+  };
 
   // ---------- ปุ่มของหน้านี้ ----------
   // ฟังหลังตัวจัดการของ screen.js (ลงทะเบียนทีหลัง) — ปุ่ม data-q / data-action / data-menu ให้ screen.js ทำงานไปก่อน แล้วค่อยปิดแผงของหน้านี้
@@ -148,7 +195,7 @@
   $("siteQr").innerHTML = qrSvg("https://www.tl.ac.th");
 
   // วาดแชทเริ่มต้นใหม่ด้วยข้อความที่ลบอีโมจิแล้ว + ตั้งป้ายสถานะตามตารางใหม่
-  applyLang(lang);
+  applyLang("th");   // เปิดจอใหม่ = เริ่มภาษาไทยเสมอ (ไม่ใช้ภาษาที่คนก่อนเลือกค้างไว้)
   newChat();
 
   // ---------- บันทึกเวลาช่วงพูดคุยลง log ของหุ่น (/pv/log → /dev/shm/tlbot.log บรรทัด [เสียง]) ----------
@@ -193,7 +240,7 @@
   window.Portrait = { view, home, openSystem };
   body.dataset.pvReady = "1";   // บอกว่าสคริปต์รันจบ (เทสต์ web/test_portrait.py เช็ก)
 
-  // ?pv=chat|info|more|map|homemap|newchat|speaking|attract|sys:<key> — เปิดมุมมองนั้นทันที (ใช้จับภาพตรวจหน้าจอ)
+  // ?pv=chat|info|more|map|homemap|newchat|speaking|attract|en|sys:<key> — เปิดมุมมองนั้นทันที (ใช้จับภาพตรวจหน้าจอ)
   const want = (location.search.match(/[?&]pv=([\w:]+)/) || [])[1];
   if (want === "chat") view("chat");
   else if (want === "info" || want === "more") $(want === "info" ? "pvInfo" : "pvMore").classList.add("on");
@@ -202,5 +249,8 @@
   else if (want === "homemap") showMap();
   else if (want === "speaking") { view("chat"); addMsg("user", "สมัครเรียนทำอย่างไร"); addMsg("bot", "สมัครออนไลน์ได้เลยครับ (ตัวอย่างคำตอบ)", { rateQ: "สมัครเรียนทำอย่างไร" }); body.classList.add("speaking"); }
   else if (want === "attract") { $("attract").classList.add("open"); fetch("/attract").then((r) => r.json()).then((d) => { const v = $("attract").querySelector("video"); if (d.videos && d.videos[0]) { v.src = d.videos[0]; v.muted = true; v.currentTime = 5; } }).catch(() => {}); }
+  else if (want === "en") applyLang("en");
+  else if (want === "programs") showPrograms();
+  else if (want === "program") showProgram(PROGRAMS[0]);
   else if (want === "newchat") { view("chat"); document.querySelector('#pvChat [data-action="newChat"]').click(); }
 })();

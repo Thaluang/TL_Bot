@@ -54,17 +54,28 @@ class CameraWatcher:
         self.period = 1.0 / fps
         self.log = log
         self.faces_seen = 0                    # ไว้ดูใน log ว่ากล้องเห็นอะไรบ้าง
+        self.hold_until = 0.0                  # ปล่อยกล้องให้หน้าเว็บใช้ (เช่น Photobooth) จนถึงเวลานี้
+
+    def hold(self, seconds: float):
+        """ปล่อยกล้อง seconds วินาที (0 = กลับมาจับหน้าคนทันที) — จอส่งซ้ำเรื่อย ๆ ระหว่างเปิดเว็บที่ใช้กล้อง"""
+        self.hold_until = time.time() + max(0.0, seconds)
+
+    def held(self) -> bool:
+        return time.time() < self.hold_until
 
     def start(self):
         threading.Thread(target=self._run, daemon=True, name="camera-greet").start()
 
     def _run(self):
         while True:
+            if self.held():                    # หน้าเว็บใช้กล้องอยู่ → ไม่เปิดกล้องแย่ง
+                time.sleep(0.5)
+                continue
             try:
-                self._loop()
+                self._loop()                   # คืนค่าปกติ = ถูกสั่งปล่อยกล้อง → วนรอข้างบน
             except Exception as e:             # กล้องหลุด/ยังไม่เสียบ → รอแล้วลองใหม่
                 self.log(f"[กล้อง] ใช้ไม่ได้: {e} — ลองใหม่ใน 10 วิ")
-            time.sleep(10)
+                time.sleep(10)
 
     def _loop(self):
         import cv2                             # มีแค่บน Pi (apt python3-opencv)
@@ -81,6 +92,9 @@ class CameraWatcher:
         self.log(f"[กล้อง] พร้อมจับหน้าคน (/dev/video{self.index})")
         try:
             while True:
+                if self.held():
+                    self.log("[กล้อง] ปล่อยกล้องให้หน้าเว็บใช้ (Photobooth)")
+                    return
                 t0 = time.time()
                 ok, frame = cam.read()
                 if not ok:

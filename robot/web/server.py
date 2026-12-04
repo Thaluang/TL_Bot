@@ -1163,6 +1163,22 @@ def lan_ips():
     return sorted(ip for ip in ips if not ip.startswith("127."))
 
 
+camera_watcher = None   # กล้องทักทาย (main() ตั้งให้เมื่อ config.CAMERA_GREET เปิด)
+CAMERA_HOLD_MAX = 600
+
+
+@app.post("/camera/hold")
+def camera_hold():
+    """จอขอให้หุ่นปล่อยกล้องชั่วคราว (เว็บ Photobooth ต้องใช้กล้องตัวเดียวกัน) — seconds=0 คือคืนกล้องให้หุ่น"""
+    try:
+        seconds = float((request.get_json(silent=True) or {}).get("seconds", 0))
+    except (TypeError, ValueError):
+        return jsonify(error="seconds ต้องเป็นตัวเลข"), 400
+    seconds = min(max(seconds, 0.0), CAMERA_HOLD_MAX)
+    if camera_watcher is not None:
+        camera_watcher.hold(seconds)
+    return jsonify(ok=True, camera=camera_watcher is not None, seconds=seconds)
+
 def main():
     problem = missing_key_error()
     if problem:
@@ -1171,9 +1187,11 @@ def main():
         print("!" * 70)
     port = config.WEB_PORT
     if getattr(config, "CAMERA_GREET", False):   # กล้องทักทาย — เริ่มตอนเปิดเซิร์ฟเวอร์จริงเท่านั้น (เทสต์ import ไม่เปิดกล้อง)
+        global camera_watcher
         from presence import CameraWatcher
-        CameraWatcher(request_greet, index=config.CAMERA_INDEX, min_frac=config.CAMERA_FACE_MIN_FRAC,
-                      empty_seconds=config.CAMERA_EMPTY_SECONDS, log=lambda m: print(m, flush=True)).start()
+        camera_watcher = CameraWatcher(request_greet, index=config.CAMERA_INDEX, min_frac=config.CAMERA_FACE_MIN_FRAC,
+                                       empty_seconds=config.CAMERA_EMPTY_SECONDS, log=lambda m: print(m, flush=True))
+        camera_watcher.start()
     print(f"เปิดหุ่นที่  http://127.0.0.1:{port}/screen  และ  /face")
     if config.WEB_HOST == "0.0.0.0":
         for ip in lan_ips():

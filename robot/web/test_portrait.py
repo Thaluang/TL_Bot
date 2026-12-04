@@ -98,7 +98,7 @@ def test_systems_endpoint_marks_embed(monkeypatch):
     ps.clear_cache()
     rows = make_client().get("/pv/systems").get_json()
     by = {r["key"]: r for r in rows}
-    assert set(by) == {"admit", "mis", "sch", "dee", "room"}
+    assert set(by) == {"admit", "mis", "sch", "dee", "room", "photo"}
     assert by["mis"]["url"] == blocked and by["mis"]["embed"] is False
     assert by["admit"]["embed"] is True
     assert by["admit"]["url"] == "https://tctatc.github.io/thaluang-admission/"

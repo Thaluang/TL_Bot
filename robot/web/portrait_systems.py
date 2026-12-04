@@ -22,6 +22,9 @@ SYSTEMS = [
     # จองห้องประชุม: ปุ่มแถบล่าง (.quick) ของหน้าแรก ไม่ใช่ปุ่มใหญ่ 2–5 แล้ว
     {"key": "room", "title": "ระบบจองห้องประชุม", "sub": "จองห้อง ส่งคำขอ และอนุมัติ ครบในที่เดียว",
      "url": "https://tctatc.github.io/nasakorn-thaluang-room-booking2/#/", "color": "#1a73e8", "icon": "i-board"},
+    # ถ่ายรูป AI: ปุ่มแถบล่างคู่กับจองห้องประชุม (ใช้กล้อง — iframe ใน screen_v.html เปิดสิทธิ์ camera ให้)
+    {"key": "photo", "title": "TCTA AI Photobooth", "sub": "ถ่ายรูปกับ AI แล้วสแกนรับรูปในโทรศัพท์",
+     "url": "https://tcta-ai-photobooth.onrender.com/", "color": "#d0356c", "icon": "i-camera"},
 ]
 CACHE_SECONDS = 10 * 60
 RETRY_SECONDS = 60

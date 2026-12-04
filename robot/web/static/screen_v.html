@@ -410,8 +410,8 @@
   .now .wx .ic{position:absolute;right:10px;top:8px;width:76px;height:76px}
 
   /* ---------- ปุ่ม 8 ปุ่ม ---------- */
-  .menu{position:absolute;left:32px;right:32px;top:870px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}
-  .mb{all:unset;cursor:pointer;box-sizing:border-box;position:relative;height:152px;border-radius:32px;display:flex;align-items:center;gap:20px;padding:0 22px 0 20px;background:#fff;overflow:hidden;
+  .menu{position:absolute;left:32px;right:32px;top:870px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+  .mb{all:unset;cursor:pointer;box-sizing:border-box;position:relative;height:140px;border-radius:30px;display:flex;align-items:center;gap:20px;padding:0 22px 0 20px;background:#fff;overflow:hidden;
     box-shadow:0 18px 34px -16px #04123acc;transition:transform .12s}
   .mb::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--c2),var(--c))}
   .mb:active{transform:scale(.98)}
@@ -436,16 +436,16 @@
   @keyframes pulse{50%{box-shadow:0 0 0 4px #fff,0 0 0 12px #f7d77c99,0 18px 34px -16px #a77a14cc}}
 
   /* ---------- ปุ่มรอง + ท้ายจอ ---------- */
-  .quick{position:absolute;left:32px;right:32px;top:1574px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .qb{all:unset;cursor:pointer;box-sizing:border-box;height:86px;border-radius:24px;display:flex;align-items:center;gap:12px;padding:0 16px;font:500 23px/1.2 var(--head);color:#fff;
+  .quick{position:absolute;left:32px;right:32px;top:1498px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .qb{all:unset;cursor:pointer;box-sizing:border-box;height:76px;border-radius:22px;display:flex;align-items:center;gap:14px;padding:0 20px;font:500 23px/1.2 var(--head);color:#fff;
     background:#ffffff14;border:1.5px solid #ffffff55}
   .qb .qi{width:48px;height:48px;flex:none;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px}
   .qb .go{display:none}
   .qb:active{background:#ffffff26}
   /* ระบบจองห้องประชุม: เด่นกว่าปุ่มรองอื่นนิดหน่อย — พื้นฟ้าสด ไอคอนสีเดียวกับแถบหัวตอนเปิดระบบ */
-  .qb[data-pv-sys="room"]{background:linear-gradient(135deg,#1a73e8,#3b8cff);border-color:#9cc3ff;box-shadow:0 12px 26px -12px #1a73e8;font-weight:600}
-  .qb[data-pv-sys="room"] .qi{color:#1a73e8}
-  .qb[data-pv-sys="room"]:active{background:#1560c4}
+  .qb.hi{background:linear-gradient(135deg,#1a73e8,#3b8cff);border-color:#9cc3ff;box-shadow:0 12px 26px -12px #1a73e8;font-weight:600}
+  .qb.hi .qi{color:#1a73e8}  .qb[data-pv-sys="photo"]{background:linear-gradient(135deg,#d0356c,#ff6f91);border-color:#ffb3c8;box-shadow:0 12px 26px -12px #d0356c}  .qb[data-pv-sys="photo"] .qi{color:#d0356c}
+  .qb.hi:active{filter:brightness(.92)}
   .ft{position:absolute;left:0;right:0;bottom:0;height:240px}
   .ft::before{content:"";position:absolute;left:32px;right:32px;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffffff55,transparent)}
   .slogan{position:absolute;left:40px;top:62px}
@@ -662,6 +662,7 @@
   <symbol id="i-gov" viewBox="0 0 24 24"><path d="M3 22h18M5 22V11M19 22V11M9 22V11M15 22V11M2 11l10-7 10 7z"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
   <symbol id="i-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
 </svg>
 
@@ -739,10 +740,12 @@
       <button type="button" class="mb c8" data-pv="more"><span class="ic"><span class="n">8</span><svg class="i"><use href="#i-grid"/></svg></span><span class="tx" data-en="&lt;b&gt;More&lt;/b&gt;&lt;small&gt;Places · Food · Stays&lt;/small&gt;"><b>เมนูอื่นๆ</b><small>ที่เที่ยว · ร้านอาหาร · ที่พัก</small></span><span class="go"><svg class="i"><use href="#i-chev"/></svg></span></button>
     </section>
 
+    <!-- แถวบน: คู่มือ + แบบประเมิน · แถวล่าง: ระบบจองห้อง + ถ่ายรูป AI -->
     <section class="quick">
       <button type="button" class="qb" data-action="showGuide" data-img="/static/guides/user-guide.jpg" data-msg="guideMsg"><span class="qi"><svg class="i"><use href="#i-book"/></svg></span><span data-en="User guide">คู่มือการใช้งาน</span><svg class="i go"><use href="#i-chev"/></svg></button>
-      <button type="button" class="qb" data-action="showSurvey"><span class="qi"><svg class="i"><use href="#i-star"/></svg></span><span data-en="Satisfaction&lt;br&gt;survey">แบบประเมิน<br>ความพึงพอใจ</span><svg class="i go"><use href="#i-chev"/></svg></button>
-      <button type="button" class="qb" data-pv-sys="room"><span class="qi"><svg class="i"><use href="#i-board"/></svg></span><span data-en="Meeting room booking">ระบบจองห้องประชุม</span><svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb" data-action="showSurvey"><span class="qi"><svg class="i"><use href="#i-star"/></svg></span><span data-en="Satisfaction survey">แบบประเมินความพึงพอใจ</span><svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb hi" data-pv-sys="room"><span class="qi"><svg class="i"><use href="#i-board"/></svg></span><span data-en="Meeting room booking">ระบบจองห้องประชุม</span><svg class="i go"><use href="#i-chev"/></svg></button>
+      <button type="button" class="qb hi" data-pv-sys="photo"><span class="qi"><svg class="i"><use href="#i-camera"/></svg></span><span data-en="AI Photobooth">ถ่ายรูป AI Photobooth</span><svg class="i go"><use href="#i-chev"/></svg></button>
     </section>
 
     <footer class="ft">
@@ -855,7 +858,7 @@
       <div><b id="pvWebTitle">ทัวร์วิทยาลัย 3 มิติ</b><small id="pvWebSub">ชมวิทยาลัยแบบเสมือนจริง</small></div>
       <div id="pvWebQr"><span data-en="Easier on your phone&lt;br&gt;Scan now">กรอกในมือถือ<br>สะดวกกว่า สแกนเลย</span><i></i></div>
       <button type="button" class="pill light" data-pv="home"><svg class="i"><use href="#i-home"/></svg><span data-en="Back to home">กลับหน้าแรก</span></button></div>
-    <iframe title="ระบบของวิทยาลัย" allow="fullscreen"></iframe>
+    <iframe title="ระบบของวิทยาลัย" allow="fullscreen; camera; microphone"></iframe>
   </div>
 
   <!-- วิดีโอหน้ารอ -->

@@ -108,6 +108,19 @@
     return origOpenTour.apply(this, arguments);
   };
 
+  // เว็บที่ใช้กล้อง (Photobooth): ขอให้หุ่นปล่อยกล้องจับหน้าคนระหว่างเปิด แล้วคืนเมื่อปิด
+  // ส่งซ้ำทุก 60 วิ (ขอครั้งละ 90 วิ) — จอค้าง/ปิดเบราว์เซอร์ หุ่นได้กล้องคืนเองไม่เกิน 90 วิ
+  const CAMERA_SYS = ["photo"];
+  let camHeld = false, camSent = 0;
+  const holdCamera = (seconds) => fetch("/camera/hold", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ seconds }) }).catch(() => {});
+  setInterval(() => {
+    const src = tourOpen && tourFrame.src;
+    const want = !!src && CAMERA_SYS.some((k) => systems[k] && src.startsWith(systems[k].url.split("#")[0]));
+    if (want && (!camHeld || Date.now() - camSent > 60000)) { holdCamera(90); camHeld = true; camSent = Date.now(); }
+    else if (!want && camHeld) { holdCamera(0); camHeld = false; }
+  }, 1000);
+
   function showQr(s) {
     const box = $("pvQr");
     box.style.setProperty("--c", s.color);

@@ -1299,3 +1299,40 @@ pollAnnouncements();
 setInterval(pollAnnouncements, 15000);
 
 newChat();   // เปิดหน้ามา: แชทมีคำทักทาย ฝั่งซ้ายเป็นหน้าข่าว
+
+// ---- แตะ QR ที่ไหนก็ได้บนจอ → ขยายใหญ่กลางจอ ให้สแกนจากโทรศัพท์ง่าย (แตะอีกครั้งเพื่อปิด) ----
+// QR ในคำตอบ (.link-qr) · QR เว็บวิทยาลัยท้ายจอ (#siteQr) · QR บนแถบหน้าเว็บ (#pvWebQr) · QR เว็บที่เปิดซ้อนไม่ได้ (#pvQrBox)
+const QR_ZOOM_SEL = ".link-qr, #siteQr, #pvWebQr, #pvQrBox";
+(function setupQrZoom() {
+  const css = document.createElement("style");
+  css.textContent =
+    "#qrZoom{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:28px;" +
+    "background:rgba(6,14,38,.9);cursor:pointer}" +
+    "#qrZoom.on{display:flex;animation:qrz-in .22s cubic-bezier(.2,.8,.2,1)}" +
+    "#qrZoom .box{background:#fff;border-radius:32px;padding:28px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}" +
+    "#qrZoom .box svg{display:block;width:min(78vw,78vh,860px);height:auto;aspect-ratio:1}" +
+    "#qrZoom p{color:#fff;font-size:34px;text-align:center;max-width:80vw;line-height:1.35}" +
+    "#qrZoom p small{display:block;font-size:24px;opacity:.75;margin-top:8px}" +
+    "@keyframes qrz-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}" +
+    QR_ZOOM_SEL.split(", ").map((s) => s + " svg").join(",") + "{cursor:zoom-in}";
+  document.head.append(css);
+  const el = document.createElement("div");
+  el.id = "qrZoom"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "QR code");
+  document.body.append(el);
+  const close = () => el.classList.remove("on");
+  el.addEventListener("click", close);
+  document.addEventListener("click", (e) => {
+    const host = e.target.closest && e.target.closest(QR_ZOOM_SEL);
+    if (!host || el.contains(host)) return;
+    const svg = host.querySelector("svg");
+    if (!svg) return;
+    e.preventDefault(); e.stopPropagation();
+    const card = host.closest(".link-card"), link = card && card.querySelector("a.md-link");
+    const label = link ? link.textContent.trim() : host.id === "siteQr" ? "www.tl.ac.th" : "";
+    const en = typeof lang !== "undefined" && lang === "en";
+    el.innerHTML = '<div class="box">' + svg.outerHTML + "</div><p>" + escapeHtml(label) +
+      "<small>" + (en ? "Scan with your phone camera · tap anywhere to close" : "สแกนด้วยกล้องโทรศัพท์ · แตะที่ไหนก็ได้เพื่อปิด") + "</small></p>";
+    el.classList.add("on");
+    clearTimeout(el._t); el._t = setTimeout(close, 60000);   // ลืมปิด → ปิดเองใน 1 นาที
+  }, true);
+})();

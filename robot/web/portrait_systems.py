@@ -1,5 +1,5 @@
 """
-ระบบภายนอกของวิทยาลัยที่ปุ่ม 2–5 + ปุ่มจองห้องประชุมแถบล่าง บนจอแนวตั้งเปิด (screen_v.html / portrait.js อ่านจาก GET /pv/systems)
+ระบบภายนอกที่ปุ่ม 2–8 (ยกเว้นข้อมูลพื้นฐาน) บนจอแนวตั้งเปิด (screen_v.html / portrait.js อ่านจาก GET /pv/systems)
 
 แต่ละเว็บอาจห้ามเปิดซ้อนในหน้าอื่น (X-Frame-Options / CSP frame-ancestors) — ถ้าห้าม จอต้องขึ้น QR ให้สแกน
 แทนการเปิด iframe ที่จะกลายเป็นจอว่าง เซิร์ฟเวอร์จึงเช็กหัวข้อตอบกลับของแต่ละเว็บให้ (จำผลไว้ CACHE_SECONDS)
@@ -14,15 +14,18 @@ SYSTEMS = [
     {"key": "admit", "title": "ระบบรับสมัครเรียน", "sub": "สมัครเรียน ปวช. และ ปวส. ออนไลน์",
      "url": "https://tctatc.github.io/thaluang-admission/", "color": "#e07b00", "icon": "i-clip"},
     {"key": "mis", "title": "TLMis ระบบบริการนักเรียน นักศึกษา", "sub": "ยื่นคำร้องและดูผลการเรียน ครบในที่เดียว",
-     "url": "https://tl-mis.vercel.app/login", "color": "#16924a", "icon": "i-users"},
+     "url": "https://tl-mis-web-i5eg.onrender.com/", "color": "#16924a", "icon": "i-users"},
     {"key": "sch", "title": "TL Scholarship", "sub": "ระบบบริหารจัดการและสรุปผลทุนการศึกษา",
      "url": "https://thaluangcementhaianusorn.github.io/scholarship-system/", "color": "#6b3fd1", "icon": "i-award"},
     {"key": "dee", "title": "TLDee ระบบคนดี", "sub": "จัดเก็บผลงานผู้เรียนด้านคุณธรรม จริยธรรม และจิตอาสา",
      "url": "https://thaluangcementhaianusorn.github.io/TLDee/#/", "color": "#0a8fb0", "icon": "i-heart"},
-    # จองห้องประชุม: ปุ่มแถบล่าง (.quick) ของหน้าแรก ไม่ใช่ปุ่มใหญ่ 2–5 แล้ว
+    # จองห้องประชุม: ปุ่มใหญ่ที่ 6 ของหน้าแรก
     {"key": "room", "title": "ระบบจองห้องประชุม", "sub": "จองห้อง ส่งคำขอ และอนุมัติ ครบในที่เดียว",
      "url": "https://tctatc.github.io/nasakorn-thaluang-room-booking2/#/", "color": "#1a73e8", "icon": "i-board"},
-    # ถ่ายรูป AI: ปุ่มแถบล่างคู่กับจองห้องประชุม (ใช้กล้อง — iframe ใน screen_v.html เปิดสิทธิ์ camera ให้)
+    # ท่าลานพร้อม (ปุ่ม 7): เว็บตั้ง frame-ancestors 'self' → จอขึ้น QR ให้สแกน
+    {"key": "thalan", "title": "ท่าลานพร้อม (Thalan Prompt)", "sub": "ระบบรับเรื่องและติดตามคำร้องออนไลน์ เทศบาลตำบลท่าลาน",
+     "url": "https://thalan-prompt.onrender.com/", "color": "#d0356c", "icon": "i-gov"},
+    # ถ่ายรูป AI: ปุ่มใหญ่ที่ 8 (ใช้กล้อง — iframe ใน screen_v.html เปิดสิทธิ์ camera ให้)
     {"key": "photo", "title": "TCTA AI Photobooth", "sub": "ถ่ายรูปกับ AI แล้วสแกนรับรูปในโทรศัพท์",
      "url": "https://tcta-ai-photobooth.onrender.com/", "color": "#d0356c", "icon": "i-camera"},
 ]

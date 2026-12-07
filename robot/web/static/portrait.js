@@ -27,9 +27,31 @@
   T.en.overviewMsg = "Here is how I work. Tap the picture to view it full screen.";
   T.en.guideMsg = "Here is my user guide. Tap the picture to view it full screen.";
 
+  // ไอคอนเมนูย่อย (screen.js ใส่อีโมจิในกล่องไอคอน .menu-btn em / .m-icon) → แปลงเป็นไอคอนเส้นก่อนโดนลบ ไม่งั้นกล่องว่าง
+  const EMOJI_ICON = {
+    "🏯": "i-temple", "🛕": "i-temple", "🏨": "i-bed", "🍜": "i-food", "🍲": "i-food", "☕": "i-coffee",
+    "🛒": "i-store", "🍯": "i-gift", "🧺": "i-gift", "🌿": "i-leaf", "💧": "i-drop", "🌻": "i-mount",
+    "📍": "i-pin", "🗺": "i-map", "👔": "i-tie",
+  };
+  function boxIcon(box) {
+    const raw = box.textContent.replace(/️/g, "").trim();
+    const btn = box.closest("button");
+    const label = btn ? btn.textContent : "";
+    const act = btn && btn.dataset.action;
+    let ic = EMOJI_ICON[raw];
+    if (act === "showDirectors") ic = /รัฐมนตรี/.test(label) ? "i-gov" : /สอศ/.test(label) ? "i-school" : "i-pin";
+    else if (act === "showStaff") ic = /ผู้บริหาร/.test(label) ? "i-tie" : /แผนก/.test(label) ? "i-layers" : "i-users";
+    box.innerHTML = ICON(ic || "i-grid");
+  }
+  function iconize(root) {
+    const boxes = root.matches && root.matches(".menu-btn em, .m-icon") ? [root] : root.querySelectorAll(".menu-btn em, .m-icon");
+    boxes.forEach((b) => { if (!b.querySelector("svg") && b.textContent.trim()) boxIcon(b); });
+  }
+
   function cleanNode(root) {
     if (root.nodeType === 3) { fix(root); return; }
     if (root.nodeType !== 1 || root.closest(".stars")) return;
+    iconize(root);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) fix(n);
   }
@@ -111,10 +133,11 @@
   // เว็บที่ใช้กล้อง (Photobooth): ขอให้หุ่นปล่อยกล้องจับหน้าคนระหว่างเปิด แล้วคืนเมื่อปิด
   // ส่งซ้ำทุก 60 วิ (ขอครั้งละ 90 วิ) — จอค้าง/ปิดเบราว์เซอร์ หุ่นได้กล้องคืนเองไม่เกิน 90 วิ
   const CAMERA_SYS = ["photo"];
-  let camHeld = false, camSent = 0;
+  let camHeld = false, camSent = 0, camPending = false;   // camPending = กำลังรอหุ่นปิดกล้องก่อนเปิดเว็บ
   const holdCamera = (seconds) => fetch("/camera/hold", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ seconds }) }).catch(() => {});
   setInterval(() => {
+    if (camPending) return;
     const src = tourOpen && tourFrame.src;
     const want = !!src && CAMERA_SYS.some((k) => systems[k] && src.startsWith(systems[k].url.split("#")[0]));
     if (want && (!camHeld || Date.now() - camSent > 60000)) { holdCamera(90); camHeld = true; camSent = Date.now(); }
@@ -129,7 +152,15 @@
     closeLayers(); box.classList.add("on");
   }
   function openSystem(key) {
-    const go = () => { const s = systems[key]; if (!s) return; if (s.embed) openTour(s.url); else showQr(s); };
+    const go = () => {
+      const s = systems[key]; if (!s) return;
+      if (!s.embed) { showQr(s); return; }
+      if (!CAMERA_SYS.includes(key)) { openTour(s.url); return; }
+      // เว็บที่ใช้กล้อง: ให้หุ่นปิดกล้องให้เสร็จก่อน แล้วค่อยเปิดเว็บ (เปิดก่อน = เว็บขอกล้องไม่ได้ ไม่ขึ้นภาพ)
+      camHeld = true; camSent = Date.now(); camPending = true;
+      Promise.race([holdCamera(90), new Promise((r) => setTimeout(r, 4000))])
+        .then(() => openTour(s.url)).finally(() => { camPending = false; });
+    };
     if (systems[key]) go(); else loadSystems().then(go);
   }
   function qrSvg(url) {

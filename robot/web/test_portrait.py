@@ -93,12 +93,12 @@ def test_frameable_frame_ancestors():
 
 
 def test_systems_endpoint_marks_embed(monkeypatch):
-    blocked = "https://tl-mis.vercel.app/login"
+    blocked = "https://tl-mis-web-i5eg.onrender.com/"
     monkeypatch.setattr(ps, "fetch_headers", lambda url: {"X-Frame-Options": "DENY"} if url == blocked else {})
     ps.clear_cache()
     rows = make_client().get("/pv/systems").get_json()
     by = {r["key"]: r for r in rows}
-    assert set(by) == {"admit", "mis", "sch", "dee", "room", "photo"}
+    assert set(by) == {"admit", "mis", "sch", "dee", "room", "thalan", "photo"}
     assert by["mis"]["url"] == blocked and by["mis"]["embed"] is False
     assert by["admit"]["embed"] is True
     assert by["admit"]["url"] == "https://tctatc.github.io/thaluang-admission/"

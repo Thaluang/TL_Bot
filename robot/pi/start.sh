@@ -58,9 +58,11 @@ for _ in $(seq 1 60); do
 done
 
 BROWSER="$(command -v chromium-browser || command -v chromium)"
+# WebRtcPipeWireCamera: Chromium 154 ขอกล้องผ่าน PipeWire + xdg-desktop-portal ซึ่ง Pi ไม่มี portal → getUserMedia ค้างเงียบ
+# (Photobooth จอดำ ไม่มีข้อความผิดพลาด) ปิดไว้ให้เปิดกล้องตรงผ่าน V4L2
 FLAGS="--kiosk --noerrdialogs --disable-infobars --disable-session-crashed-bubble \
   --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream \
-  --disk-cache-dir=/dev/shm/kiosk-cache --password-store=basic --ozone-platform=wayland --lang=th --disable-features=Translate,TranslateUI"
+  --disk-cache-dir=/dev/shm/kiosk-cache --password-store=basic --ozone-platform=wayland --lang=th --disable-features=Translate,TranslateUI,WebRtcPipeWireCamera"
 
 # รอ desktop (แถบ panel) ขึ้นก่อน — เปิดเร็วเกินไปหน้าต่างไม่โผล่
 for _ in $(seq 1 60); do
@@ -68,6 +70,12 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 sleep 4
+
+# ตัววาดเดสก์ท็อป (pcmanfm --desktop) ค้างกิน CPU ~100% ทำให้เครื่องช้า/ร้อน — labwc รัน autostart ของระบบด้วย
+# (/etc/xdg/labwc/autostart สั่ง lwrespawn pcmanfm-pi) ไฟล์ ~/.config/labwc/autostart จึงกันไม่อยู่ → ปิดตัวคุมก่อน แล้วฆ่าแรง (สั่งปิดธรรมดาไม่ตาย)
+pkill -f "[l]wrespawn /usr/bin/pcmanfm-pi" 2>/dev/null
+pkill -f "[b]in/pcmanfm-pi" 2>/dev/null
+pkill -9 -f "[p]cmanfm --desktop" 2>/dev/null
 
 # จอสัมผัสแนวตั้ง: config.py ตั้ง SCREEN_LAYOUT = "portrait" → หมุน HDMI-A-1 ตาม SCREEN_ROTATE (90/270)
 # การแตะหมุนตามเอง (labwc แมปทัช ILITEK กับ HDMI-A-1 ไว้ใน ~/.config/labwc/rc.xml) — ตั้งกลับ "landscape" = จอแนวนอนเหมือนเดิม
@@ -89,8 +97,12 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 echo "จอ: ${OUTS:-0}"
+# จอหน้าหุ่น (HDMI-A-2): หมุนตาม config.FACE_ROTATE (จอติดกลับหัว = "180") — ไม่มีจอหน้าก็ข้ามเงียบ ๆ
+FACE_ROTATE="$(cd "$APP/robot" && python3 -c 'import config; print(getattr(config, "FACE_ROTATE", "normal"))' 2>/dev/null)"
+wlr-randr --output HDMI-A-2 --transform "${FACE_ROTATE:-normal}" 2>/dev/null && echo "จอหน้า: หมุน ${FACE_ROTATE:-normal}"
 # --kiosk-printing: ปุ่มพิมพ์ในเว็บ (เช่น เกียรติบัตรระบบคนดี) ส่งเข้าเครื่องพิมพ์ค่าเริ่มต้นเลย ไม่ขึ้นหน้าต่างตั้งค่าพิมพ์
-"$BROWSER" $FLAGS --kiosk-printing --class=tlbot-screen --user-data-dir=/dev/shm/kiosk-screen "$URL/screen" &
+# --load-extension: ส่วนขยาย robot/pi/kiosk-ext ใส่ CSS ให้เว็บภายนอกในจอ (Photobooth เห็นภาพกล้องเต็ม ไม่ซูม)
+"$BROWSER" $FLAGS --kiosk-printing --load-extension="$APP/robot/pi/kiosk-ext" --class=tlbot-screen --user-data-dir=/dev/shm/kiosk-screen "$URL/screen" &
 if [ "${OUTS:-1}" -ge 2 ]; then
   sleep 3
   "$BROWSER" $FLAGS --class=tlbot-face --user-data-dir=/dev/shm/kiosk-face "$URL/face" &

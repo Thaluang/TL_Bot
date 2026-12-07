@@ -55,10 +55,18 @@ class CameraWatcher:
         self.log = log
         self.faces_seen = 0                    # ไว้ดูใน log ว่ากล้องเห็นอะไรบ้าง
         self.hold_until = 0.0                  # ปล่อยกล้องให้หน้าเว็บใช้ (เช่น Photobooth) จนถึงเวลานี้
+        self.cam_open = False                  # หุ่นเปิดกล้องค้างอยู่ไหม — หน้าเว็บต้องรอจน False ก่อนขอกล้อง
 
     def hold(self, seconds: float):
         """ปล่อยกล้อง seconds วินาที (0 = กลับมาจับหน้าคนทันที) — จอส่งซ้ำเรื่อย ๆ ระหว่างเปิดเว็บที่ใช้กล้อง"""
         self.hold_until = time.time() + max(0.0, seconds)
+
+    def wait_released(self, timeout: float = 3.0) -> bool:
+        """รอจนหุ่นปิดกล้องจริง (สูงสุด timeout วิ) — เปิดเว็บก่อนกล้องว่าง เว็บจะขอกล้องไม่ได้ (ไม่ขึ้นภาพ)"""
+        end = time.time() + timeout
+        while self.cam_open and time.time() < end:
+            time.sleep(0.05)
+        return not self.cam_open
 
     def held(self) -> bool:
         return time.time() < self.hold_until
@@ -89,6 +97,7 @@ class CameraWatcher:
         cam.set(cv2.CAP_PROP_BUFFERSIZE, 1)    # เอาภาพล่าสุด ไม่ใช่ภาพค้างในคิว
         w, h = 320, 240
         det = cv2.FaceDetectorYN.create(str(MODEL), "", (w, h), score_threshold=0.8)
+        self.cam_open = True
         self.log(f"[กล้อง] พร้อมจับหน้าคน (/dev/video{self.index})")
         try:
             while True:
@@ -110,3 +119,4 @@ class CameraWatcher:
                 time.sleep(max(0.0, self.period - (time.time() - t0)))
         finally:
             cam.release()
+            self.cam_open = False

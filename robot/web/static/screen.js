@@ -27,8 +27,8 @@ const T = {
     cContact: "ช่องทางติดต่อ", cTrips: "ที่เที่ยวสระบุรี", cSouvenir: "ของฝากสระบุรี",
     programsTitle: "แนะนำสาขาวิชา", programsSub: "แตะแผนกวิชาเพื่อดูป้ายแนะนำ",
     programMsg: "นี่คือป้ายแนะนำแผนกวิชา{name}ครับ แตะรูปเพื่อขยายเต็มจอ อยากรู้เรื่องไหนของสาขานี้ ถามต่อได้เลยครับ",
-    cDirectors: "ผู้บริหารอาชีวศึกษาภาคกลาง", cDirectorsShort: "ผู้บริหารภาคกลาง", cDirectorsSub: "ผู้อำนวยการวิทยาลัย 14 จังหวัด",
-    directorsTitle: "ผู้บริหารอาชีวศึกษาภาคกลาง", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน", directorsPick: "เลือกจังหวัด", directorsProv: "ผู้อำนวยการ จ.", dirCount: "ท่าน",
+    cDirectors: "ผู้บริหารอาชีวศึกษา", cDirectorsShort: "ผู้บริหารอาชีวศึกษา", cDirectorsSub: "ศธ. สอศ. และผู้อำนวยการวิทยาลัย 14 จังหวัด",
+    directorsTitle: "ผู้บริหารอาชีวศึกษา", directorsSub: "แตะที่ท่านเพื่อดูประวัติและผลงาน", directorsPick: "เลือกกลุ่มผู้บริหาร หรือจังหวัด", directorsProv: "ผู้อำนวยการ จ.", dirCount: "ท่าน",
     staffTitle: "บุคลากรวิทยาลัย", staffPick: "เลือกผู้บริหาร แผนกวิชา หรืองานสนับสนุน", staffSub: "แตะที่รายชื่อเพื่อดูหน้าที่", staffDept: "แผนกวิชา",
     cMapShort: "แผนผัง", cTripsShort: "สถานที่ท่องเที่ยว", cApplySub: "คุณสมบัติ วิธีสมัคร", cProgramsSub: "สาขาที่เปิดสอน",
     cMapSub: "อาคาร ห้องต่าง ๆ", cTourSub: "เดินชมวิทยาลัยเสมือนจริง", cTripsSub: "วัด น้ำตก ธรรมชาติ",
@@ -82,7 +82,7 @@ const T = {
     programsTitle: "Our programs", programsSub: "Tap a department to see its poster",
     programMsg: "Here is the poster for {name}. Tap it to view full screen, and feel free to ask me more about this program.",
     cDirectors: "Central region college directors", cDirectorsShort: "Directors", cDirectorsSub: "Vocational college directors in the central region",
-    directorsTitle: "Central region college directors", directorsSub: "Tap a director to see their profile", directorsPick: "Pick a province", directorsProv: "Directors · ", dirCount: "people",
+    directorsTitle: "Vocational education leaders", directorsSub: "Tap a director to see their profile", directorsPick: "Pick a group or a province", directorsProv: "Directors · ", dirCount: "people",
     staffTitle: "College staff", staffPick: "Pick executives, a department or support staff", staffSub: "Tap a name to see their duties", staffDept: "Dept. ",
     cMapShort: "Map", cTripsShort: "Places to visit", cApplySub: "Requirements, how to apply", cProgramsSub: "Programs offered",
     cMapSub: "Buildings and rooms", cTourSub: "Virtual campus walk", cTripsSub: "Temples, waterfalls, nature",
@@ -1020,7 +1020,7 @@ function showDirectors(prov) {
       "</div>", "", t().directorsPick);
     return;
   }
-  dirList(g.items, `${t().directorsProv}${g.province}`, 'data-action="showDirectors"');
+  dirList(g.items, g.title || `${t().directorsProv}${g.province}`, 'data-action="showDirectors"');
 }
 // บุคลากรวิทยาลัย: เลือกกลุ่ม (ผู้บริหาร / แผนกวิชา / เจ้าหน้าที่) → รายชื่อพร้อมรูป → แตะคน ถาม AI (คำตอบขึ้นรูปคนนั้นทางซ้ายเอง)
 function showStaff(gi) {

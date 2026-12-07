@@ -25,6 +25,7 @@ from ai import ask_ai, ask_ai_stream, is_quota_error, speak_wav, transcribe     
 from wayfinding import wants_map                               # noqa: E402
 from places import photos_for, menu_tree                       # noqa: E402
 import directors                                               # noqa: E402
+import directors_moe                                           # noqa: E402
 import staff                                                   # noqa: E402
 import offline                                                 # noqa: E402
 import portrait_systems                                        # noqa: E402
@@ -53,6 +54,7 @@ VIDEO_EXTS = (".mp4", ".webm", ".ogv")
 app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
 
 college_data = load_college_data()
+college_data[directors_moe.SECTION] = directors_moe.data_section()   # ผู้บริหาร ศธ./สอศ. ให้ AI ตอบได้
 saraburi_data = load_saraburi_data()
 staff_people = staff.load(college_data)   # บุคลากร 122 คน + รูป (เมนูบุคลากร / รูปตามชื่อในคำตอบ)
 state = {"value": "idle", "lang": "th"}   # value: idle | greeting | listening | thinking | answering | error
@@ -1175,9 +1177,12 @@ def camera_hold():
     except (TypeError, ValueError):
         return jsonify(error="seconds ต้องเป็นตัวเลข"), 400
     seconds = min(max(seconds, 0.0), CAMERA_HOLD_MAX)
+    released = True
     if camera_watcher is not None:
         camera_watcher.hold(seconds)
-    return jsonify(ok=True, camera=camera_watcher is not None, seconds=seconds)
+        if seconds > 0:                      # ตอบหลังกล้องว่างจริง — จอรอคำตอบนี้ก่อนเปิดเว็บที่ใช้กล้อง
+            released = camera_watcher.wait_released(3.0)
+    return jsonify(ok=True, camera=camera_watcher is not None, seconds=seconds, released=released)
 
 def main():
     problem = missing_key_error()

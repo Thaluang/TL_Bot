@@ -39,6 +39,11 @@ for _d in CENTRAL_DIRECTORS:   # ชื่อต้นตัดคำนำห�
             _d["first"] = _d["first"][len(_pre):]
             break
 
+# ผู้บริหาร ศธ. + สอศ. (directors_moe.py) — จับชื่อ+นามสกุลเท่านั้น ชื่อต้นอย่าง "ประเสริฐ" ซ้ำกับคนอื่นเยอะ
+import directors_moe   # noqa: E402
+
+MOE_DIRECTORS = [dict(d, moe=True) for d in directors_moe.people()]
+
 
 def _surname(d: dict) -> str:
     return d["name"].split()[-1]
@@ -49,8 +54,9 @@ def _find(text: str, short: bool) -> list[dict]:
     คำถาม (short=True): ชื่อต้นอย่างเดียวก็นับ — คนถามมักพิมพ์สั้น ๆ
     คำตอบ (short=False): ต้องมีชื่อ+นามสกุล — ชื่อต้นสั้น ๆ อย่าง 'ณรงค์' อาจเป็นคนอื่นในรายชื่อกรรมการ"""
     hits = []
-    for d in DIRECTORS + CENTRAL_DIRECTORS:
-        keys = [f"{d['first']} {_surname(d)}", f"{d['first']}{_surname(d)}"] + ([d["first"]] if short and not d.get("central") else [])
+    for d in DIRECTORS + CENTRAL_DIRECTORS + MOE_DIRECTORS:
+        keys = [f"{d['first']} {_surname(d)}", f"{d['first']}{_surname(d)}"] + (
+            [d["first"]] if short and not d.get("central") and not d.get("moe") else [])
         pos = [i for i in (text.find(k) for k in keys) if i >= 0]
         if pos:
             hits.append((min(pos), d))
@@ -68,6 +74,11 @@ def photos_for(question: str, answer: str, lang: str = "th") -> list[dict]:
 
 
 def _item(d: dict) -> dict:
+    if d.get("moe"):
+        return {"name": {"th": d["name"], "en": d["name"]}, "role": {"th": d["role"], "en": d["role_en"]},
+                "photo": d["photo"],
+                "q": {"th": f"{d['name']} {d['role']} คือใคร",
+                      "en": f"Who is {d['name']}, {d['role_en']}?"}}
     if d.get("central"):
         return {"name": {"th": d["name"], "en": d["name"]}, "role": {"th": d["role"], "en": d["role_en"]},
                 "photo": d["photo"],
@@ -83,8 +94,10 @@ def _item(d: dict) -> dict:
 
 
 def menu_groups() -> list[dict]:
-    """เมนูผู้บริหารภาคกลาง: เลือกจังหวัด → รายชื่อ (สระบุรีก่อน แล้วจังหวัดอื่นเรียงตามตัวอักษร)"""
-    groups = [{"province": "สระบุรี", "items": [_item(d) for d in DIRECTORS]}]
+    """เมนูผู้บริหาร: ศธ./สอศ. 3 กลุ่ม (มี title) ก่อน แล้วจังหวัด → รายชื่อ (สระบุรี แล้วจังหวัดอื่นเรียงตามตัวอักษร)"""
+    groups = [{"province": g, "title": g, "items": [_item(d) for d in MOE_DIRECTORS if d["group"] == g]}
+              for g in (directors_moe.GROUP_MIN, directors_moe.GROUP_OVEC, directors_moe.GROUP_OFFICE)]
+    groups.append({"province": "สระบุรี", "items": [_item(d) for d in DIRECTORS]})
     for prov in sorted({d["province"] for d in CENTRAL_DIRECTORS}, key=lambda p: p.lstrip("เแโใไ")):   # ไม่นับสระหน้า
         groups.append({"province": prov, "items": [_item(d) for d in CENTRAL_DIRECTORS if d["province"] == prov]})
     return groups

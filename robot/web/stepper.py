@@ -164,7 +164,10 @@ class StepperArms:
 
     # ไม่จำกัดองศาแขนแล้ว (ผู้ใช้ขอปลด 17 พ.ย. 69) — ระวัง: ยก 60° ขึ้นไปแขนชนโครงเหล็ก (วัดจริง 16 พ.ย. 69)
     # ทักทายตอนคนมาแตะจอ: ยกแขนแต่ละข้างไปกี่องศา (นับจากจุด 0 = ท่าพัก 5° จากห้อยตรง) — ผู้ใช้ตั้ง 17 พ.ย. 69
-    WAVE_POSE = {"L": 50, "R": 140}
+    # 9 ธ.ค. 69: ผู้ใช้ขอแขนซ้าย L5 อย่างเดียว — แขนขวาปิดไว้ก่อน (ดูเหมือนบัค) เคยเป็น {"L": 50, "R": 140}
+    WAVE_POSE = {"L": 5}
+    NECK_SWING = 20                     # ทักทาย: หันคอซ้าย +20° → ขวา −20° → กลับตรง (เฟิร์มแวร์ยอม ±60°)
+    NECK_SPEED = 30                     # องศา/วินาที ตอนหันคอทักทาย
     RAISE_HOLD = 1.0                    # ค้างท่ายกไว้กี่วินาทีก่อนเอาลง
     SPEED = 60                          # องศา/วินาที (ค่าเริ่มของ move)
     RAISE_SPEED = 30                    # ทักทาย: ยก/ลดแขนช้า ๆ กี่องศา/วินาที (60 ไวเกินไป)
@@ -271,7 +274,12 @@ class StepperArms:
                 return                      # ยังไม่ได้เสียบบอร์ด: ข้ามท่า (หน้าจอทักทายต่อได้ตามปกติ)
             try:
                 self.move(**self.WAVE_POSE, speed=self.RAISE_SPEED)   # ยกพร้อมกัน ถึงท่าพร้อมกัน
-                time.sleep(self.RAISE_HOLD)
+                if self.NECK_SWING:                                     # หันคอซ้าย → ขวา → ตรง ระหว่างยกแขนค้าง
+                    self.move(N=self.NECK_SWING, speed=self.NECK_SPEED)
+                    self.move(N=-self.NECK_SWING, speed=self.NECK_SPEED)
+                    self.move(N=0, speed=self.NECK_SPEED)
+                else:
+                    time.sleep(self.RAISE_HOLD)
                 # ลดลงช้า ๆ เอง (PARK ในเฟิร์มแวร์วิ่ง 60°/วิ ตายตัว) — ถึง 0 แล้ว PARK แทบไม่ขยับ แค่จดว่าจอด
                 self.move(**{k: 0 for k in self.WAVE_POSE}, speed=self.RAISE_SPEED)   # ลงกลับท่าพัก
                 # จบด้วย PARK (กลับ 0 + ESP32 จดว่าจอดแล้ว) ไม่ใช่แค่ MOVE R=0:

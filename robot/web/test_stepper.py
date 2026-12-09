@@ -130,9 +130,9 @@ def test_no_reply_times_out():
 
 
 def test_wave_pose_set_by_user():
-    """ทักทาย: ซ้าย 50° ขวา 140° (ผู้ใช้ตั้ง 17 พ.ย. 69) แล้วเอาลงจอดที่ท่าพัก"""
+    """ทักทาย: แขนซ้าย 5° อย่างเดียว แขนขวาปิดไว้ (ผู้ใช้ตั้ง 9 ธ.ค. 69) แล้วเอาลงจอดที่ท่าพัก"""
     a, esp = arms(limit=100000)
-    assert a.WAVE_POSE == {"L": 50, "R": 140}
+    assert a.WAVE_POSE == {"L": 5}
     a.wave()
     assert esp.parked
 
@@ -150,9 +150,11 @@ def test_wave_ends_parked():
     a.wave()
     cmds = [s.split(" ", 1)[1] for s in esp.sent if s and "PING" not in s]
     moves = [c for c in cmds if c.startswith("MOVE")]
-    assert len(moves) == 2                               # ยกขึ้น → ลดลงช้า ๆ (ไม่โบก) แล้ว PARK
-    assert "L=50.0 R=140.0 V=30" in moves[0]             # ทักทาย: ซ้าย 50° ขวา 140° พร้อมกัน ช้า ๆ
-    assert "L=0.0 R=0.0 V=30" in moves[1]                # ลดลงช้าเท่าขาขึ้น (PARK ของเฟิร์มแวร์เร็วกว่า)
+    assert len(moves) == 5                               # ยกแขน → หันคอซ้าย/ขวา/ตรง → ลดแขน แล้ว PARK
+    assert moves[0].endswith("MOVE L=5.0 V=30")          # ทักทาย: แขนซ้าย 5° อย่างเดียว (แขนขวาปิดไว้)
+    assert [m.split("MOVE ")[1] for m in moves[1:4]] == ["N=20.0 V=30", "N=-20.0 V=30", "N=0.0 V=30"]
+    assert moves[4].endswith("MOVE L=0.0 V=30")          # ลดลงช้าเท่าขาขึ้น (PARK ของเฟิร์มแวร์เร็วกว่า)
+    assert not any("R=" in m for m in moves)             # แขนขวาไม่ขยับ
     assert cmds[-2:] == ["PARK", "EN 1"]                 # จอดแล้วล็อกค้าง แขนไม่ตกไปกระแทกโครง
     assert esp.parked and esp.pos == {"L": 0.0, "R": 0.0, "N": 0.0}
 
